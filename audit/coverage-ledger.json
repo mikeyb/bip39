@@ -1,0 +1,2026 @@
+[
+  {
+    "coverage_id": "compile.py%23inliner::src%2Findex.html%23script-link-tags::build-and-release::SUPPLY-CHAIN-AND-RELEASE.md%23Mutable%20and%20unbound%20build%20inputs",
+    "canonical_refs": {
+      "surface": "compile.py#inliner",
+      "boundary": "src/index.html#script-link-tags",
+      "subsystem": "build-and-release",
+      "attack_class": "SUPPLY-CHAIN-AND-RELEASE.md#Mutable and unbound build inputs"
+    },
+    "surface": "compile.py standalone HTML builder and dev_env_setup.sh environment script",
+    "boundary": "Unescaped </script>/<style> replacement in compile.py, missing SRI hashes, unverified curl/wget installers in dev_env_setup.sh",
+    "subsystem": "build-and-release",
+    "attack_class": "Mutable and unbound build inputs",
+    "starting_paths": [
+      "compile.py",
+      "src/index.html",
+      "dev_env_setup.sh",
+      ".gitignore"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "SUPPLY-CHAIN-AND-RELEASE.md#Core discipline",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Mutable and unbound build inputs",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Universal moves",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Build-context inclusion",
+        "reason": "No container image, published npm package, or server bundle build context exists; compile.py only reads paths referenced in src/index.html."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Untrusted code in a privileged workflow",
+        "reason": "No CI workflow definitions (.github/workflows, etc.) exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Workflow command and expression confusion",
+        "reason": "No CI workflow definitions exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Cache, artifact, and workspace trust mixing",
+        "reason": "No CI pipeline or shared CI artifact cache exists in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Automation identity overreach",
+        "reason": "No CI/CD automation roles or workflow tokens exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Update metadata and rollback confusion",
+        "reason": "Static single-file HTML tool with no self-updater mechanism."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Plugin and extension trust expansion",
+        "reason": "No runtime plugin or extension loading mechanism exists."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-build2",
+    "reviewed_paths": [
+      "compile.py",
+      "dev_env_setup.sh",
+      "src/index.html",
+      "tests/package-lock.json",
+      "tests/package.json"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-build2",
+        "reviewed_paths": [
+          "compile.py",
+          "src/index.html"
+        ],
+        "invariant": "compile.py inlines only the script and stylesheet URLs named by src/index.html, and the current referenced bytes do not terminate those elements early.",
+        "method": "local",
+        "result": "Sandboxed exec of compile.py (network disabled, env -i, timeout 25s, prlimit cpu=20 fsize=16777216) wrote a 4555966-byte standalone file, sha256 129b03505824879b8a4429576e3de6951c8599644c1afcaae80840f79237695a. All 26 script src files and both stylesheets matched the output element bodies byte for byte, no external script src or stylesheet href remained, and none of those inputs contained a case-insensitive </script or </style end-tag prefix. A separate in-memory wrap using the same '<script>%s</script>' and '<style>%s</style>' operations, given a dummy end-tag prefix, closed the element at that prefix. os.path.join('src', '/tmp/evil.js') yields /tmp/evil.js; no current src or href is absolute or starts with ../.",
+        "artifact": "agents/hunter-build2/artifacts/bip39-standalone.html"
+      },
+      {
+        "agent_id": "hunter-build2",
+        "reviewed_paths": [
+          "dev_env_setup.sh",
+          "tests/package.json"
+        ],
+        "invariant": "Toolchain bytes that the release VM executes are bound to a reviewed digest before bash, sudo, or PATH unpack.",
+        "method": "local",
+        "result": "The script was not executed. A parse of dev_env_setup.sh found no sha256, sha512, checksum, or gpg check, and neither set -e nor pipefail. Remote execution lines are 29 (curl | sudo apt-key add), 32 (google-chrome-stable), 35 (curl | bash of nvm tag v0.36.0), 42 (nvm install node), 45 (npm install --global jasmine), 46 (npm install selenium-webdriver with no version), 48 (geckodriver tarball), and 51 (chromedriver zip). A dummy body 'echo UNVERIFIED_BODY_RAN' piped to bash printed that marker. tests/package.json declares jasmine ^3.9.0 and selenium-webdriver ^3.6.0; the shell commands do not pass those versions or an integrity flag.",
+        "artifact": "agents/hunter-build2/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-11",
+        "reviewed_paths": [
+          "dev_env_setup.sh",
+          "tests/package-lock.json",
+          "tests/package.json"
+        ],
+        "invariant": "Each downloaded installer, signing key, and driver is saved, checked against a digest committed in this repository, and passed to apt-key, bash, tar, or unzip only after that check succeeds. Node and Chrome are exact versions. Jasmine and selenium-webdriver are installed with npm ci so the integrity hashes in tests/package-lock.json apply.",
+        "method": "local",
+        "result": "The read-only scan of dev_env_setup.sh recorded integrity_token_present false, set_e false, and pipefail false. The only cd is line 44, after the bash pipeline at line 35. Piping echo UNVERIFIED_BODY_RAN to bash printed UNVERIFIED_BODY_RAN and exited 0. The real script was not executed and the remote URLs were not fetched. release_process.md, readme.md, and compile.py do not mention dev_env_setup.sh, and compile.py contains no URL.",
+        "artifact": "agents/verifier-11/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "dev_env_setup.sh:unverified-remote-exec"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "compile.py wraps each referenced file in raw <script> or <style> tags. An in-memory body that began with an end-tag prefix closed the element immediately and left the following markup outside it. The current 26 scripts and 2 stylesheets contain no such prefix, and the sandboxed compile inlined each of them byte for byte (sha256 129b03505824879b8a4429576e3de6951c8599644c1afcaae80840f79237695a). os.path.join('src', an absolute src) drops the src prefix; no current URL is absolute or begins with ../.",
+      "src/index.html loads same-directory stylesheets and scripts and has no integrity attributes. A digest on those relative URLs would not add a trust root beyond the directory that already serves the HTML.",
+      "tests/spec/support/jasmine.json spec_files is **/*[sS]pec.js, which does not match tests/spec/tests.js, so a bare jasmine run can exit without executing the suite. readme.md documents the explicit jasmine spec/tests.js command.",
+      "tests/spec/tests.js selects firefox.Channel.NIGHTLY while dev_env_setup.sh installs distro firefox. The test browser is a floating channel and is not the package the setup script installs."
+    ]
+  },
+  {
+    "coverage_id": "libs%2Fcombined%2Fpackage.json%23dependencies::libs%2Fcombined%2Fpackage-lock.json%23resolved-sources::libs::SUPPLY-CHAIN-AND-RELEASE.md%23Dependency%20source%20and%20namespace%20confusion",
+    "canonical_refs": {
+      "surface": "libs/combined/package.json#dependencies",
+      "boundary": "libs/combined/package-lock.json#resolved-sources",
+      "subsystem": "libs",
+      "attack_class": "SUPPLY-CHAIN-AND-RELEASE.md#Dependency source and namespace confusion"
+    },
+    "surface": "Dependency declarations across libs/combined, libs/*, and tests/package.json",
+    "boundary": "git:// and git+ssh:// dependency pins, version skew across sibling lockfiles, unused packages (jsrsasign), unpinned scripts",
+    "subsystem": "libs",
+    "attack_class": "Dependency source and namespace confusion",
+    "starting_paths": [
+      "libs/combined/package.json",
+      "libs/combined/package-lock.json",
+      "libs/base-x/package.json",
+      "libs/bitcoinjs-bip38/package.json",
+      "libs/bitcoinjs-lib/package.json",
+      "libs/ethereumjs-util/package.json",
+      "libs/nanocurrency-web/package.json",
+      "libs/nanocurrency-web/package-lock.json",
+      "libs/stellar-util/package.json",
+      "libs/stellar-util/package-lock.json",
+      "tests/package.json",
+      "tests/package-lock.json"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "SUPPLY-CHAIN-AND-RELEASE.md#Core discipline",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Dependency source and namespace confusion",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Universal moves",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Build-context inclusion",
+        "reason": "No container image, published npm package, or server bundle build context exists; compile.py only reads paths referenced in src/index.html."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Untrusted code in a privileged workflow",
+        "reason": "No CI workflow definitions (.github/workflows, etc.) exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Workflow command and expression confusion",
+        "reason": "No CI workflow definitions exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Cache, artifact, and workspace trust mixing",
+        "reason": "No CI pipeline or shared CI artifact cache exists in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Automation identity overreach",
+        "reason": "No CI/CD automation roles or workflow tokens exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Update metadata and rollback confusion",
+        "reason": "Static single-file HTML tool with no self-updater mechanism."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Plugin and extension trust expansion",
+        "reason": "No runtime plugin or extension loading mechanism exists."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunter-libs-pkg",
+    "reviewed_paths": [
+      "libs/combined/package-lock.json",
+      "libs/combined/package.json",
+      "libs/nanocurrency-web/package-lock.json",
+      "libs/stellar-util/package-lock.json",
+      "tests/package-lock.json"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-libs-pkg",
+        "reviewed_paths": [
+          "libs/combined/package.json",
+          "libs/combined/package-lock.json",
+          "libs/stellar-util/package-lock.json",
+          "libs/nanocurrency-web/package-lock.json",
+          "tests/package-lock.json"
+        ],
+        "invariant": "A git:// specifier, mutable tag, floating GitHub URL, or unscope registry range must not replace the lockfile commit or integrity-pinned tarball on the documented npm install that feeds the shipped bundle.",
+        "method": "source",
+        "result": "libs/combined/package.json requests five git:// dependencies. Three are full commits (bchaddrjs-slp, bip38grs, elastos-wallet-js) and are lock-resolved to the same commits over git+ssh with sha512 integrity. bitcoinjs-lib is tag v3.3.2_16bit and groestlcoinjs-lib is tag 3.3.2; the lockfile resolves them to commits ac212f04e81313ddfda7ed28856ac6c7dfbe6f75 and d4a4f41fa400965c08c8bc40a4925a1184cd7d39 and records no integrity. Transitive bs58grscheck is requested both as https://github.com/Groestlcoin/bs58grscheck (no ref, from bip38grs) and git+https://github.com/Groestlcoin/bs58grscheck.git (no ref, from wifgrs), while groestlcoinjs-lib requests the same name as ^2.1.2; the single lock entry is commit 8ff31333a7626161c1484b461c20710bb9f97b93 with no integrity. nebulas depends on jssha *. Registry packages in the combined and tests lockfiles use https and integrity. libs/stellar-util/package-lock.json has 24 http://registry.npmjs.org resolved URLs, all with sha512 integrity, on the legacy /tmp build.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-libs-pkg",
+        "reviewed_paths": [
+          "libs/combined/package.json",
+          "libs/combined/package-lock.json"
+        ],
+        "invariant": "npm 10.9.9 must treat the lockfile git+ssh commit as satisfying the package.json git:// tag or floating GitHub spec, so npm install does not re-resolve the mutable ref.",
+        "method": "local",
+        "result": "Using npm 10.9.9 npm-package-arg with the same host comparison as @npmcli/arborist dep-valid.js (git branch, noCommittish when the request is not a 40-hex commit), all five direct git specs match their lockfile resolved SSH URLs (lockAccepted true). Both unpinned bs58grscheck URL spellings match the locked commit's repository with noCommittish, and semver.satisfies('2.1.2','^2.1.2') is true. pacote git.js deletes integrity for every git dependency and then requests the commit named in the resolved URL, so the lockfile commit is the pin and the tag is not refetched.",
+        "artifact": "agents/hunter-libs-pkg/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "libs/combined/package.json still uses git:// for five dependencies, and bitcoinjs-lib (#v3.3.2_16bit) and groestlcoinjs-lib (#3.3.2) are tags. npm 10.9.9 accepts the lockfile git+ssh commits, so a normal npm install does not refetch the tags. Those two packages and transitive bs58grscheck also omit lockfile integrity; pacote discards git integrity in any case and trusts the commit URL over HTTPS. Replacing the lockfile or running npm update would make the tags and the unpinned https://github.com/Groestlcoin/bs58grscheck spec live inputs to the build that overwrites src/js/bip39-libs.js.",
+      "bip38grs and wifgrs request the name bs58grscheck from two different GitHub URL spellings with no commit, while groestlcoinjs-lib requests bs58grscheck@^2.1.2. The lockfile pins commit 8ff31333 and npm 10.9.9 keeps it. A same-name registry package would be selected only on a lockfile-less resolve.",
+      "libs/stellar-util/package-lock.json resolves 24 packages from http://registry.npmjs.org. Each has sha512 integrity, so a network substitution fails the checksum, and that build writes /tmp/stellar-util.js rather than the file src/index.html loads. The combined lockfile uses https only.",
+      "Sibling lockfiles disagree on caret ranges that the shipped combined build does not use: nanocurrency-web 1.3.0 versus 1.2.2, and ed25519-hd-key 1.2.0 (tweetnacl) versus 1.0.0 (js-nacl). libs/stellar-util and libs/nanocurrency-web readmes build to /tmp.",
+      "jsrsasign ^8.0.19 is a direct combined dependency but index.js never requires it. elastos-wallet-js does, the lockfile pins 8.0.24 with integrity, and the identifier is present in the shipped bundle. nebulas 0.5.6 depends on jssha * (locked to 3.2.0) and axios 0.18.1; the bundled client defaults to http://localhost:8685. elastos lists sync-request, which is not in the shipped bundle.",
+      "src/js/bip39-libs.js has no source map and no digest tying it to package-lock.json. The entry require list matches libs/combined/index.js. The build redirect truncates the destination before browserify finishes. Regeneration was not executed here.",
+      "Vendored jquery 3.2.1 still contains the pre-3.4.0 jQuery.extend (src/js/jquery-3.2.1.js:195) and the pre-3.5.0 htmlPrefilter (src/js/jquery-3.2.1.js:5821). Bootstrap's file header is v3.4.1. These are static copies; any DOM sink is outside this unit. sjcl-bip39.js is a hand-cut subset with no upstream version pin.",
+      "libs/bitcoinjs-lib/package.json depends on registry bitcoinjs-lib@3.3.2 and its readme says to manually apply an external commit onto /tmp/bitcoinjs-lib.js. That output is not what src/index.html loads."
+    ]
+  },
+  {
+    "coverage_id": "release_process.md%23release-steps::release_process.md%23checksum-and-gpg-verification::build-and-release::SUPPLY-CHAIN-AND-RELEASE.md%23Release%20authorization%20and%20signing-policy%20gaps",
+    "canonical_refs": {
+      "surface": "release_process.md#release-steps",
+      "boundary": "release_process.md#checksum-and-gpg-verification",
+      "subsystem": "build-and-release",
+      "attack_class": "SUPPLY-CHAIN-AND-RELEASE.md#Release authorization and signing-policy gaps"
+    },
+    "surface": "Release workflow (release_process.md) and test suite entry (tests/spec/tests.js, tests/spec/support/jasmine.json)",
+    "boundary": "Artifact provenance from build to GitHub release/hosting, manual sha256sum/gpg signing, test coverage vs standalone artifact",
+    "subsystem": "build-and-release",
+    "attack_class": "Release authorization and signing-policy gaps",
+    "starting_paths": [
+      "release_process.md",
+      "compile.py",
+      "tests/spec/tests.js",
+      "tests/spec/support/jasmine.json",
+      "readme.md",
+      "changelog.md"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "SUPPLY-CHAIN-AND-RELEASE.md#Core discipline",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Release authorization and signing-policy gaps",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Build-to-promotion substitution",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Universal moves",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Build-context inclusion",
+        "reason": "No container image, published npm package, or server bundle build context exists; compile.py only reads paths referenced in src/index.html."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Untrusted code in a privileged workflow",
+        "reason": "No CI workflow definitions (.github/workflows, etc.) exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Workflow command and expression confusion",
+        "reason": "No CI workflow definitions exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Cache, artifact, and workspace trust mixing",
+        "reason": "No CI pipeline or shared CI artifact cache exists in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Automation identity overreach",
+        "reason": "No CI/CD automation roles or workflow tokens exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Update metadata and rollback confusion",
+        "reason": "Static single-file HTML tool with no self-updater mechanism."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Plugin and extension trust expansion",
+        "reason": "No runtime plugin or extension loading mechanism exists."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-build2",
+    "reviewed_paths": [
+      ".gitignore",
+      "changelog.md",
+      "compile.py",
+      "readme.md",
+      "release_process.md",
+      "tests/spec/support/jasmine.json",
+      "tests/spec/tests.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-build2",
+        "reviewed_paths": [
+          "release_process.md",
+          "readme.md",
+          "changelog.md",
+          ".gitignore",
+          "tests/spec/tests.js",
+          "tests/spec/support/jasmine.json"
+        ],
+        "invariant": "The object that tests, the git tag, and gpg verification accept is the same bip39-standalone.html bytes a consumer opens.",
+        "method": "source",
+        "result": "release_process.md runs tests, then python compile.py, then sha256sum of bip39-standalone.html, then gpg --clearsign of /tmp/signature.txt, then attaches the html and signature.txt.asc as separate release files. The documented consumer check is gpg --verify signature.txt.asc. .gitignore lists bip39-standalone.html, so the git tag does not contain that file. tests/spec/tests.js loads src/index.html via file:// or http://localhost:8000. readme.md tells the consumer to download the html and open it. changelog.md records no artifact digest and no signature over the standalone file. jasmine.json spec_files '**/*[sS]pec.js' does not match tests.js. tests.js selects firefox.Channel.NIGHTLY.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-build2",
+        "reviewed_paths": [
+          "release_process.md"
+        ],
+        "invariant": "gpg --verify of the clearsigned notes fails when the standalone bytes differ from the bytes that were signed.",
+        "method": "local",
+        "result": "Inside the same sandbox, a throwaway ed25519 key clearsigned dummy notes that contain neither an artifact name nor a digest. gpg --verify of the clearsigned notes exited 0 and reported a good signature, with GnuPG's warning that it is not a detached signature and the neighboring file was not verified. sha256 of dummy bodies bip39-standalone-fixture-A and bip39-standalone-fixture-B differed (04ac3a8d69b29736319d3a13daa5a71ffd42af73928bf58c2a1d3411a7eedeb8 versus d54fc704e4fc0b281b2c48388dcfd4f6eb5ccfbff9d9bb4f5ba6afcba63b4803) and neither digest was an input to gpg.",
+        "artifact": "agents/hunter-build2/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "verifier-12",
+        "reviewed_paths": [
+          ".gitignore",
+          "compile.py",
+          "readme.md",
+          "release_process.md",
+          "tests/spec/tests.js"
+        ],
+        "invariant": "The detached signature and the consumer verification command succeed only for the exact standalone bytes that were published, and they fail when those bytes differ. Any hosted copy is published only when those same bytes verify.",
+        "method": "local",
+        "result": "gpg --verify signature.txt.asc exited 0 and reported a good signature from verifier-12-fixture. GnuPG printed: WARNING: not a detached signature; file 'signature.txt' was NOT verified! sha256 of bip39-standalone-fixture-A was 04ac3a8d69b29736319d3a13daa5a71ffd42af73928bf58c2a1d3411a7eedeb8 and sha256 of bip39-standalone-fixture-B was d54fc704e4fc0b281b2c48388dcfd4f6eb5ccfbff9d9bb4f5ba6afcba63b4803. Neither digest appeared in the clearsigned text, and neither artifact path was an argument to gpg.",
+        "artifact": "agents/verifier-12/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "release_process.md:signature-omits-standalone-artifact"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "compile.py wraps each referenced file in raw <script> or <style> tags. An in-memory body that began with an end-tag prefix closed the element immediately and left the following markup outside it. The current 26 scripts and 2 stylesheets contain no such prefix, and the sandboxed compile inlined each of them byte for byte (sha256 129b03505824879b8a4429576e3de6951c8599644c1afcaae80840f79237695a). os.path.join('src', an absolute src) drops the src prefix; no current URL is absolute or begins with ../.",
+      "src/index.html loads same-directory stylesheets and scripts and has no integrity attributes. A digest on those relative URLs would not add a trust root beyond the directory that already serves the HTML.",
+      "tests/spec/support/jasmine.json spec_files is **/*[sS]pec.js, which does not match tests/spec/tests.js, so a bare jasmine run can exit without executing the suite. readme.md documents the explicit jasmine spec/tests.js command.",
+      "tests/spec/tests.js selects firefox.Channel.NIGHTLY while dev_env_setup.sh installs distro firefox. The test browser is a floating channel and is not the package the setup script installs."
+    ]
+  },
+  {
+    "coverage_id": "repo%23static-hygiene-and-exposures::repo%23secrets-eval-links-and-headers::repo::ATTACK-CLASSES.md%23Obvious%20things",
+    "canonical_refs": {
+      "surface": "repo#static-hygiene-and-exposures",
+      "boundary": "repo#secrets-eval-links-and-headers",
+      "subsystem": "repo",
+      "attack_class": "ATTACK-CLASSES.md#Obvious things"
+    },
+    "surface": "Repository-wide obvious security checks: secrets, TODO/FIXME/HACK, dynamic eval/Function, HTTP links, CSP/headers, lockfile CVEs",
+    "boundary": "Literal static security checks across src/, libs/, tests/, and root scripts",
+    "subsystem": "repo",
+    "attack_class": "Obvious things",
+    "starting_paths": [
+      "src/index.html",
+      "src/js/index.js",
+      "src/js/bip39-libs.js",
+      "src/js/jquery-3.2.1.js",
+      "src/js/bootstrap.js",
+      "compile.py",
+      "dev_env_setup.sh",
+      "libs/combined/package.json"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Obvious things",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunter-repo-hygiene",
+    "reviewed_paths": [
+      ".gitignore",
+      "compile.py",
+      "dev_env_setup.sh",
+      "libs/bitcoinjs-bip38/index.js",
+      "libs/combined/index.js",
+      "libs/combined/package.json",
+      "libs/stellar-util/package-lock.json",
+      "libs/stellar-util/package.json",
+      "src/index.html",
+      "src/js/bip39-libs.js",
+      "src/js/bitcoinjs-extensions.js",
+      "src/js/index.js",
+      "src/js/jquery-3.2.1.js",
+      "src/js/sjcl-bip39.js",
+      "tests/package.json",
+      "tests/spec/tests.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "src/js/bip39-libs.js",
+          "tests/spec/tests.js",
+          "dev_env_setup.sh",
+          "compile.py"
+        ],
+        "invariant": "No hardcoded API keys, tokens, passwords, or private-key material are embedded for a principal other than the operator typing into the page.",
+        "method": "source",
+        "result": "No PEM blocks, cloud/API token prefixes, URL userinfo, or committed .env/key files. Phrase and passphrase fields start empty. The only password-like literals are the BIP39 wordlist, a Jasmine sendKeys dummy ('bip38password'), and a jsrsasign hash-field parser in the bundle. Account derivation reads operator input; it does not ship a working production credential.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/jquery-3.2.1.js",
+          "src/js/sjcl-bip39.js",
+          "src/js/bitcoinjs-extensions.js",
+          "libs/bitcoinjs-bip38/index.js",
+          "tests/spec/tests.js"
+        ],
+        "invariant": "TODO/FIXME/HACK/XXX comments do not disable an authorization or validation control in this unit.",
+        "method": "source",
+        "result": "No comment says to skip auth, permission, or input checks. index.js:1034 and the maxDepth/maxIndexValue TODOs sit on findDerivationPathErrors, which is peer-owned and was not re-audited. Remaining TODOs are library version notes, SHA-256 constant precompute, coin version bytes, and Selenium/Firefox test notes.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/index.html",
+          "dev_env_setup.sh"
+        ],
+        "invariant": "No debug or dev mode is enabled by query, hash, header, or environment and thereby relaxes secret handling.",
+        "method": "source",
+        "result": "There is no debug flag. console.log calls are unconditional and do not change derivation or disclosure policy. index.js:857 logs a word already returned in the on-page validation string. The dev setup script only runs after the operator types virtualmachine and does not gate the static page.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "compile.py",
+          "dev_env_setup.sh"
+        ],
+        "invariant": "The static page exposes no unprotected /debug, /admin, /status, /health, /metrics, /env, or /config route and no server error channel.",
+        "method": "source",
+        "result": "There is no HTTP server. Scripts and styles are same-directory relative URLs. Validation feedback uses jQuery .text(). No production stack, SQL, or internal-path response exists.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          ".gitignore"
+        ],
+        "invariant": "Secret, upload, and local-config filenames are not committed, and ignore rules match that tree.",
+        "method": "source",
+        "result": ".gitignore lists only node_modules and bip39-standalone.html. No .env, pem, p12, or private-key file is present, so nothing secret is currently tracked. The ignore list would not catch a future secret filename.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "src/js/bip39-libs.js",
+          "src/js/jquery-3.2.1.js",
+          "src/js/index.js",
+          "libs/combined/index.js"
+        ],
+        "invariant": "Dynamic eval/Function input from pasted phrases, entropy, hash, or other page fields is not executed.",
+        "method": "source",
+        "result": "First-party pages do not call eval or new Function. In the bundle, protobufjs inquire evals the constant require, and a global-this helper uses new Function('return this'). nebulas NVM.run does eval(source), and an axios browser helper assigns document.cookie, but index.js only calls libs.nebulas.Account.NewAccount/setPrivateKey/getAddressString/getPublicKeyString/getPrivateKeyString. Those Account methods do not call NVM, HTTP, or cookies. jQuery DOMEval/globalEval run only for HTML inserted through jQuery or for $.ajax script conversion; the page never calls $.ajax, $.getScript, or $.extend.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "src/js/jquery-3.2.1.js",
+          "libs/stellar-util/package-lock.json"
+        ],
+        "invariant": "The page does not set wildcard CORS, issue cookies, open-redirect, or load secret-bearing resources over cleartext HTTP.",
+        "method": "source",
+        "result": "No Access-Control-Allow-Origin and no document.cookie use in first-party code. No location assignment and no redirect/next/url/goto parameter. Subresources are relative. http://bip32.org/ and http://getbootstrap.com/ are user-clicked documentation anchors and do not receive keys. libs/stellar-util/package-lock.json has 24 resolved http://registry.npmjs.org URLs; that file is not loaded by the page. Combined lockfile source pins were left to the peer unit.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-repo-hygiene",
+        "reviewed_paths": [
+          "libs/combined/package.json",
+          "libs/stellar-util/package.json",
+          "tests/package.json",
+          "src/js/jquery-3.2.1.js"
+        ],
+        "invariant": "A known vulnerable dependency is reported only when this unit can trace it to a principal and resource.",
+        "method": "source",
+        "result": "No advisory database was queried. jQuery is vendored as v3.2.1 and htmlPrefilter only rewrites self-closing tags; whether page inputs reach .html() is the peer DOM-sink unit, so no CVE impact is claimed here. Pinning and resolved-source confusion for libs/combined were not re-audited.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      ".gitignore ignores only node_modules and bip39-standalone.html. No secret file is committed; a future .env, pem, or key file would not be ignored.",
+      "src/index.html has no Content-Security-Policy meta, and the repo has no server that could set CSP, CORS, or cookie attributes.",
+      "Documentation anchors at src/index.html:938 (http://bip32.org/) and src/index.html:1108 (http://getbootstrap.com/) are cleartext. They are not script or stylesheet loads and do not receive mnemonic or key material.",
+      "src/js/index.js:857 writes a rejected mnemonic word to console.log. The same word is already returned in the on-page validation string, and the console is the operator's own browser.",
+      "Vendored jQuery 3.2.1 (src/js/jquery-3.2.1.js:2, htmlPrefilter at line 5821) does not sanitize HTML before DOMEval (line 5788). This pass did not treat page .html() sinks as its finding.",
+      "src/js/bip39-libs.js bundles nebulas NVM.run, which evals its source argument, and an axios helper that writes document.cookie without HttpOnly. Neither is called by the page's Account-only nebulas use.",
+      "dev_env_setup.sh downloads the nvm installer, Chrome signing key, geckodriver, and chromedriver over HTTPS and pipes the nvm installer to bash, then runs unpinned nvm install node. The script is opt-in and does not read wallet secrets.",
+      "libs/stellar-util/package-lock.json records 24 dependencies with resolved http://registry.npmjs.org URLs. The shipped page does not install from that lockfile."
+    ]
+  },
+  {
+    "coverage_id": "src%2Findex.html%23external-links-and-dom-globals::src%2Fjs%2Findex.js%23global-state::src%2Fui::CLIENT-SIDE.md%23Client-side%20navigation%20confusion",
+    "canonical_refs": {
+      "surface": "src/index.html#external-links-and-dom-globals",
+      "boundary": "src/js/index.js#global-state",
+      "subsystem": "src/ui",
+      "attack_class": "CLIENT-SIDE.md#Client-side navigation confusion"
+    },
+    "surface": "External links (target=_blank), DOM IDs/names, jQuery/Bootstrap object handling, global namespace",
+    "boundary": "Window opener isolation (rel=noopener), DOM clobbering, prototype pollution gadgets in vendored UI libs",
+    "subsystem": "src/ui",
+    "attack_class": "Client-side navigation confusion",
+    "starting_paths": [
+      "src/index.html",
+      "src/js/index.js",
+      "src/js/jquery-3.2.1.js",
+      "src/js/bootstrap.js"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#Client-side navigation confusion",
+      "CLIENT-SIDE.md#Window and opener state disclosure",
+      "CLIENT-SIDE.md#DOM clobbering",
+      "CLIENT-SIDE.md#Prototype pollution and gadget chain",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "CLIENT-SIDE.md#postMessage origin and source trust",
+        "reason": "No postMessage calls or window message event listeners exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Cross-site WebSocket request use",
+        "reason": "No WebSocket clients or endpoints exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Credentialed CORS trust",
+        "reason": "Static client-only HTML/JS tool with no HTTP server or application network requests."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Service-worker registration and scope takeover",
+        "reason": "No serviceWorker.register calls exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Service-worker cache and identity confusion",
+        "reason": "No service worker or Cache Storage API usage exists in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Cross-context storage and broadcast confusion",
+        "reason": "No BroadcastChannel, storage event listener, or SharedWorker exists in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#XS-Leaks and cross-origin state oracles",
+        "reason": "No authenticated server responses or cross-origin credentialed endpoints exist."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunter-ui-client",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/bootstrap.js",
+      "src/js/entropy.js",
+      "src/js/index.js",
+      "src/js/jquery-3.2.1.js",
+      "src/js/jsbip39.js",
+      "src/js/wordlist_english.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js"
+        ],
+        "invariant": "External navigation must not give an attacker-controlled page window.opener or accept a javascript: or data: destination.",
+        "method": "local",
+        "result": "All 38 target=_blank anchors are hardcoded http(s) URLs. None set rel. None use javascript: or data:text/html. index.js does not call window.open or assign opener. The only non-https blank targets are http://bip32.org/ and http://getbootstrap.com/. Destinations are not attacker-controlled, and current browsers implicitly null opener on target=_blank, so reverse tabnabbing does not meet the attack-class conditions.",
+        "artifact": "agents/hunter-ui-client/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "src/js/wordlist_english.js",
+          "src/js/entropy.js",
+          "src/js/jsbip39.js"
+        ],
+        "invariant": "An attacker-supplied id or name must not shadow a security-relevant global that the page later trusts.",
+        "method": "source",
+        "result": "Static ids and names (entropy, phrase, strength, table, csv, bip32, bip44, entropy-type, bch-addr-type) do not match crypto, location, WORDLISTS, Mnemonic, sjcl, libs, or PBKDF2_ROUNDS. Application logic lives in an IIFE and reads those globals by those exact names. There is no markup-injection path that can add a clobbering id or name, so DOM clobbering has no source.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/js/jquery-3.2.1.js",
+          "src/js/bootstrap.js",
+          "src/js/index.js",
+          "src/index.html"
+        ],
+        "invariant": "An attacker-controlled key must not reach a recursive merge, and no gadget may consume a polluted prototype for navigation, rendering, or authorization.",
+        "method": "source",
+        "result": "jQuery 3.2.1 $.extend walks for-in and deep-merges when the first argument is true (animation options and ajaxExtend). The page never calls $.ajax, $.get, or $.fn.tooltip/popover/modal. Bootstrap data-api merges only static data attributes, and those merges are shallow. No attacker-controlled object reaches a recursive write, so the historical jQuery prototype-pollution bug has no gadget here. Tooltip HTML rendering is not initialized.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "Add rel=\"noopener noreferrer\" on all 38 target=\"_blank\" anchors. Two of them navigate to http://bip32.org/ and http://getbootstrap.com/. Destinations are hardcoded, and current browsers already null window.opener for target=_blank.",
+      "Set spellcheck=\"false\" and autocomplete=\"off\" on #phraseSplit and #bip85Field, matching the other secret fields. Default spellcheck is on-device; remote enhanced spellcheck is an opt-in browser setting.",
+      "Extend the privacy control past .private-data. The CSV textarea receives private keys from updateCsv, and .qr-container can still show a QR after privacyScreenToggled. Neither element is hidden by .visual-privacy.",
+      "On blank or invalid phrase, clear BIP49 and BIP84 account xprv/xpub, the seed, the extended private key, and the BIP85 field. clearDerivedKeys only clears the BIP44 account keys and the extended-key fields, and phraseChanged returns before that clear.",
+      "Add a CSP meta with frame-ancestors 'none' if this file is served over HTTP. Generating a mnemonic inside a cross-origin frame does not let the parent read the secret, so the missing header is defense in depth.",
+      "Upgrade vendored jQuery 3.2.1. Its $.extend and htmlPrefilter behaviors are not reachable with attacker-controlled keys or HTML from this page.",
+      "Stop logging the rejected mnemonic word in findPhraseErrors. The log line is one word, and nothing in the page forwards console output.",
+      "Write the split-card warning with .text(). The '<1 second' branch is a constant, and the phrase is not concatenated into it."
+    ]
+  },
+  {
+    "coverage_id": "src%2Findex.html%23inputs-and-url-hash::src%2Fjs%2Findex.js%23dom-sinks::src%2Fui::CLIENT-SIDE.md%23DOM-based%20XSS",
+    "canonical_refs": {
+      "surface": "src/index.html#inputs-and-url-hash",
+      "boundary": "src/js/index.js#dom-sinks",
+      "subsystem": "src/ui",
+      "attack_class": "CLIENT-SIDE.md#DOM-based XSS"
+    },
+    "surface": "Browser DOM inputs, URL hash language selector, entropy/split-card .html() sinks, QR canvas, CSV output",
+    "boundary": "DOM escaping (.text() vs .html()), URL hash matching, CSP absence, jQuery/Bootstrap HTML sinks",
+    "subsystem": "src/ui",
+    "attack_class": "DOM-based XSS",
+    "starting_paths": [
+      "src/index.html",
+      "src/js/index.js",
+      "src/js/entropy.js",
+      "src/js/jquery-3.2.1.js",
+      "src/js/bootstrap.js"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#DOM-based XSS",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "CLIENT-SIDE.md#postMessage origin and source trust",
+        "reason": "No postMessage calls or window message event listeners exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Cross-site WebSocket request use",
+        "reason": "No WebSocket clients or endpoints exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Credentialed CORS trust",
+        "reason": "Static client-only HTML/JS tool with no HTTP server or application network requests."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Service-worker registration and scope takeover",
+        "reason": "No serviceWorker.register calls exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Service-worker cache and identity confusion",
+        "reason": "No service worker or Cache Storage API usage exists in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Cross-context storage and broadcast confusion",
+        "reason": "No BroadcastChannel, storage event listener, or SharedWorker exists in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#XS-Leaks and cross-origin state oracles",
+        "reason": "No authenticated server responses or cross-origin credentialed endpoints exist."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunter-ui-client",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/bootstrap.js",
+      "src/js/entropy.js",
+      "src/js/index.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/js/entropy.js",
+          "src/js/index.js"
+        ],
+        "invariant": "User entropy and split-card text must not reach an HTML parser as markup.",
+        "method": "local",
+        "result": "Entropy.fromString on markup payloads, including card-forced mode, produced cleanHtml with no script, handler, or unexpected tags. Surviving angle brackets were only the fixed card-suit spans around ranks A,2-9,T,J,Q,K. The split-card warning string never contained the phrase; its only angle bracket is the constant '<1 second', which HTML treats as text because a tag name cannot start with a digit. index.js .html() call sites are lines 1608 (static address template), 1862 (that warning), 1948-1949 (nbsp), and 1972 (cleanHtml).",
+        "artifact": "agents/hunter-ui-client/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/index.html",
+          "src/js/bootstrap.js"
+        ],
+        "invariant": "location.hash, phrase errors, derived address cells, and QR text must not be written through an HTML or script sink.",
+        "method": "source",
+        "result": "getLanguageFromUrl returns only a WORDLISTS key whose name is a substring of location.hash, never the raw hash. Validation errors and address, pubkey, and privkey cells use .text(). createQr passes field text to kjua with render canvas; bip39-libs.js contains no innerHTML or document.write. Bootstrap tabs take static #bip32/#bip44/#bip49/#bip84/#bip141/#table/#csv hrefs, preventDefault, and do not load remote HTML. No data-toggle=modal, tooltip, or popover exists in the page.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "Add rel=\"noopener noreferrer\" on all 38 target=\"_blank\" anchors. Two of them navigate to http://bip32.org/ and http://getbootstrap.com/. Destinations are hardcoded, and current browsers already null window.opener for target=_blank.",
+      "Set spellcheck=\"false\" and autocomplete=\"off\" on #phraseSplit and #bip85Field, matching the other secret fields. Default spellcheck is on-device; remote enhanced spellcheck is an opt-in browser setting.",
+      "Extend the privacy control past .private-data. The CSV textarea receives private keys from updateCsv, and .qr-container can still show a QR after privacyScreenToggled. Neither element is hidden by .visual-privacy.",
+      "On blank or invalid phrase, clear BIP49 and BIP84 account xprv/xpub, the seed, the extended private key, and the BIP85 field. clearDerivedKeys only clears the BIP44 account keys and the extended-key fields, and phraseChanged returns before that clear.",
+      "Add a CSP meta with frame-ancestors 'none' if this file is served over HTTP. Generating a mnemonic inside a cross-origin frame does not let the parent read the secret, so the missing header is defense in depth.",
+      "Upgrade vendored jQuery 3.2.1. Its $.extend and htmlPrefilter behaviors are not reachable with attacker-controlled keys or HTML from this page.",
+      "Stop logging the rejected mnemonic word in findPhraseErrors. The log line is one word, and nothing in the page forwards console output.",
+      "Write the split-card warning with .text(). The '<1 second' branch is a constant, and the phrase is not concatenated into it."
+    ]
+  },
+  {
+    "coverage_id": "src%2Findex.html%23secret-fields-and-toggles::src%2Fjs%2Findex.js%23privacyScreenToggled::src%2Fui::CLIENT-SIDE.md%23Browser-storage%20disclosure%20and%20stale%20authorization",
+    "canonical_refs": {
+      "surface": "src/index.html#secret-fields-and-toggles",
+      "boundary": "src/js/index.js#privacyScreenToggled",
+      "subsystem": "src/ui",
+      "attack_class": "CLIENT-SIDE.md#Browser-storage disclosure and stale authorization"
+    },
+    "surface": "Secret retention in DOM, autocomplete/form history, visual-privacy CSS toggle, console.log, CSV/QR/split outputs",
+    "boundary": "Autocomplete attributes, DOM secret clearing on mode switch, visual-privacy CSS vs DOM visibility, console logging, framing/clickjacking",
+    "subsystem": "src/ui",
+    "attack_class": "Browser-storage disclosure and stale authorization",
+    "starting_paths": [
+      "src/index.html",
+      "src/js/index.js",
+      "src/css/app.css"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Feature abuse and data leakage",
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#Browser-storage disclosure and stale authorization",
+      "CLIENT-SIDE.md#Clickjacking",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "CLIENT-SIDE.md#postMessage origin and source trust",
+        "reason": "No postMessage calls or window message event listeners exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Cross-site WebSocket request use",
+        "reason": "No WebSocket clients or endpoints exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Credentialed CORS trust",
+        "reason": "Static client-only HTML/JS tool with no HTTP server or application network requests."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Service-worker registration and scope takeover",
+        "reason": "No serviceWorker.register calls exist in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Service-worker cache and identity confusion",
+        "reason": "No service worker or Cache Storage API usage exists in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#Cross-context storage and broadcast confusion",
+        "reason": "No BroadcastChannel, storage event listener, or SharedWorker exists in src/."
+      },
+      {
+        "block": "CLIENT-SIDE.md#XS-Leaks and cross-origin state oracles",
+        "reason": "No authenticated server responses or cross-origin credentialed endpoints exist."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunter-ui-client",
+    "reviewed_paths": [
+      "src/css/app.css",
+      "src/index.html",
+      "src/js/index.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/index.html"
+        ],
+        "invariant": "Secrets must not be written to origin storage that another same-origin page or later account can read.",
+        "method": "local",
+        "result": "index.js does not reference localStorage, sessionStorage, indexedDB, or document.cookie. Form submit is cancelled in disableForms. Primary secret fields set autocomplete=off and spellcheck=false. No storage record is created for another account or a post-logout reader.",
+        "artifact": "agents/hunter-ui-client/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-ui-client",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/css/app.css",
+          "src/js/index.js"
+        ],
+        "invariant": "The privacy toggle, autocomplete and spellcheck hints, and framing policy must hide secrets from a less-trusted principal.",
+        "method": "source",
+        "result": "visual-privacy only sets display:none on .private-data. The CSV textarea, which updateCsv fills with private keys, and .qr-container are outside that selector. phraseSplit and bip85Field omit spellcheck=false and autocomplete=off. There is no CSP meta or frame-ancestors. These gaps stay on the same operator: default spellcheck is local, script-filled values are not an autofill store, and a cross-origin frame cannot read the DOM. clearDerivedKeys also leaves BIP49 and BIP84 account xprv, the seed, and the BIP85 field in place when phraseChanged returns early on a blank or invalid phrase; that retains the same operator's previous secrets in this document, with no second reader.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "Add rel=\"noopener noreferrer\" on all 38 target=\"_blank\" anchors. Two of them navigate to http://bip32.org/ and http://getbootstrap.com/. Destinations are hardcoded, and current browsers already null window.opener for target=_blank.",
+      "Set spellcheck=\"false\" and autocomplete=\"off\" on #phraseSplit and #bip85Field, matching the other secret fields. Default spellcheck is on-device; remote enhanced spellcheck is an opt-in browser setting.",
+      "Extend the privacy control past .private-data. The CSV textarea receives private keys from updateCsv, and .qr-container can still show a QR after privacyScreenToggled. Neither element is hidden by .visual-privacy.",
+      "On blank or invalid phrase, clear BIP49 and BIP84 account xprv/xpub, the seed, the extended private key, and the BIP85 field. clearDerivedKeys only clears the BIP44 account keys and the extended-key fields, and phraseChanged returns before that clear.",
+      "Add a CSP meta with frame-ancestors 'none' if this file is served over HTTP. Generating a mnemonic inside a cross-origin frame does not let the parent read the secret, so the missing header is defense in depth.",
+      "Upgrade vendored jQuery 3.2.1. Its $.extend and htmlPrefilter behaviors are not reachable with attacker-controlled keys or HTML from this page.",
+      "Stop logging the rejected mnemonic word in findPhraseErrors. The log line is one word, and nothing in the page forwards console output.",
+      "Write the split-card warning with .text(). The '<1 second' branch is a constant, and the phrase is not concatenated into it."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Fbip39-libs.js%23bundle::libs%2Fcombined%2Fpackage-lock.json%23integrity::libs::SUPPLY-CHAIN-AND-RELEASE.md%23Generated-source%20and%20codegen%20provenance%20gaps",
+    "canonical_refs": {
+      "surface": "src/js/bip39-libs.js#bundle",
+      "boundary": "libs/combined/package-lock.json#integrity",
+      "subsystem": "libs",
+      "attack_class": "SUPPLY-CHAIN-AND-RELEASE.md#Generated-source and codegen provenance gaps"
+    },
+    "surface": "Vendored prebuilt bundle (src/js/bip39-libs.js), vendored jquery/bootstrap/sjcl, and libs/* sources",
+    "boundary": "Bundle provenance, source-to-bundle reproducibility, manual patches (libs/bitcoinjs-lib), known CVEs in vendored JS libs",
+    "subsystem": "libs",
+    "attack_class": "Generated-source and codegen provenance gaps",
+    "starting_paths": [
+      "src/js/bip39-libs.js",
+      "libs/combined/index.js",
+      "libs/combined/package.json",
+      "libs/combined/package-lock.json",
+      "libs/bitcoinjs-lib/readme.md",
+      "src/js/jquery-3.2.1.js",
+      "src/js/bootstrap.js",
+      "src/js/sjcl-bip39.js"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "SUPPLY-CHAIN-AND-RELEASE.md#Core discipline",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Generated-source and codegen provenance gaps",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Universal moves",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Build-context inclusion",
+        "reason": "No container image, published npm package, or server bundle build context exists; compile.py only reads paths referenced in src/index.html."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Untrusted code in a privileged workflow",
+        "reason": "No CI workflow definitions (.github/workflows, etc.) exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Workflow command and expression confusion",
+        "reason": "No CI workflow definitions exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Cache, artifact, and workspace trust mixing",
+        "reason": "No CI pipeline or shared CI artifact cache exists in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Automation identity overreach",
+        "reason": "No CI/CD automation roles or workflow tokens exist in the repository."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Update metadata and rollback confusion",
+        "reason": "Static single-file HTML tool with no self-updater mechanism."
+      },
+      {
+        "block": "SUPPLY-CHAIN-AND-RELEASE.md#Plugin and extension trust expansion",
+        "reason": "No runtime plugin or extension loading mechanism exists."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunter-libs-pkg",
+    "reviewed_paths": [
+      "libs/bitcoinjs-lib/bitcoinjs-lib.js",
+      "libs/bitcoinjs-lib/readme.md",
+      "libs/combined/index.js",
+      "libs/combined/package.json",
+      "src/index.html",
+      "src/js/bip39-libs.js",
+      "src/js/bootstrap.js",
+      "src/js/jquery-3.2.1.js",
+      "src/js/sjcl-bip39.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-libs-pkg",
+        "reviewed_paths": [
+          "libs/combined/package.json",
+          "libs/combined/index.js",
+          "libs/bitcoinjs-lib/readme.md",
+          "libs/bitcoinjs-lib/bitcoinjs-lib.js",
+          "src/index.html",
+          "src/js/jquery-3.2.1.js",
+          "src/js/bootstrap.js",
+          "src/js/sjcl-bip39.js"
+        ],
+        "invariant": "The script src/index.html loads must be the browserify output of libs/combined/index.js, and vendored jquery/bootstrap/sjcl must be static reviewed files rather than an unbound download.",
+        "method": "source",
+        "result": "The only build that writes src/js/bip39-libs.js is libs/combined package.json script browserify index.js --standalone libs piped through uglifyjs. src/index.html loads that file plus static jquery-3.2.1.js, bootstrap.js (header says v3.4.1), and sjcl-bip39.js. libs/bitcoinjs-lib is a different recipe: it depends on registry bitcoinjs-lib 3.3.2, browserifies to /tmp/bitcoinjs-lib.js, and tells the operator to apply an external patch by hand. jquery 3.2.1 still has the pre-3.4.0 jQuery.extend loop and htmlPrefilter's rxhtmlTag replace; those sinks are outside this unit and the file is a committed copy, not a live resolution.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-libs-pkg",
+        "reviewed_paths": [
+          "src/js/bip39-libs.js",
+          "libs/combined/index.js"
+        ],
+        "invariant": "The committed bundle entry must require the same modules as libs/combined/index.js, and the bundle must not contain an unexpected remote endpoint that receives key material.",
+        "method": "local",
+        "result": "The minified bundle is 3467444 bytes. Its entry require list matches libs/combined/index.js exactly, including both nebulas and base32.js requires. URL literals are documentation links plus one Nebulas client default of http://localhost:8685. The string sync-request is absent. axios is present as that local client. No git:// URL remains in the bundle. Full regeneration against the lockfile was not run because it needs network and GitHub SSH, which this review cannot use.",
+        "artifact": "agents/hunter-libs-pkg/artifacts/check-output.txt"
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "libs/combined/package.json still uses git:// for five dependencies, and bitcoinjs-lib (#v3.3.2_16bit) and groestlcoinjs-lib (#3.3.2) are tags. npm 10.9.9 accepts the lockfile git+ssh commits, so a normal npm install does not refetch the tags. Those two packages and transitive bs58grscheck also omit lockfile integrity; pacote discards git integrity in any case and trusts the commit URL over HTTPS. Replacing the lockfile or running npm update would make the tags and the unpinned https://github.com/Groestlcoin/bs58grscheck spec live inputs to the build that overwrites src/js/bip39-libs.js.",
+      "bip38grs and wifgrs request the name bs58grscheck from two different GitHub URL spellings with no commit, while groestlcoinjs-lib requests bs58grscheck@^2.1.2. The lockfile pins commit 8ff31333 and npm 10.9.9 keeps it. A same-name registry package would be selected only on a lockfile-less resolve.",
+      "libs/stellar-util/package-lock.json resolves 24 packages from http://registry.npmjs.org. Each has sha512 integrity, so a network substitution fails the checksum, and that build writes /tmp/stellar-util.js rather than the file src/index.html loads. The combined lockfile uses https only.",
+      "Sibling lockfiles disagree on caret ranges that the shipped combined build does not use: nanocurrency-web 1.3.0 versus 1.2.2, and ed25519-hd-key 1.2.0 (tweetnacl) versus 1.0.0 (js-nacl). libs/stellar-util and libs/nanocurrency-web readmes build to /tmp.",
+      "jsrsasign ^8.0.19 is a direct combined dependency but index.js never requires it. elastos-wallet-js does, the lockfile pins 8.0.24 with integrity, and the identifier is present in the shipped bundle. nebulas 0.5.6 depends on jssha * (locked to 3.2.0) and axios 0.18.1; the bundled client defaults to http://localhost:8685. elastos lists sync-request, which is not in the shipped bundle.",
+      "src/js/bip39-libs.js has no source map and no digest tying it to package-lock.json. The entry require list matches libs/combined/index.js. The build redirect truncates the destination before browserify finishes. Regeneration was not executed here.",
+      "Vendored jquery 3.2.1 still contains the pre-3.4.0 jQuery.extend (src/js/jquery-3.2.1.js:195) and the pre-3.5.0 htmlPrefilter (src/js/jquery-3.2.1.js:5821). Bootstrap's file header is v3.4.1. These are static copies; any DOM sink is outside this unit. sjcl-bip39.js is a hand-cut subset with no upstream version pin.",
+      "libs/bitcoinjs-lib/package.json depends on registry bitcoinjs-lib@3.3.2 and its readme says to manually apply an external commit onto /tmp/bitcoinjs-lib.js. That output is not what src/index.html loads."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Fentropy.js%23Entropy.fromString::src%2Fjs%2Findex.js%23setMnemonicFromEntropy::src%2Fentropy::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "canonical_refs": {
+      "surface": "src/js/entropy.js#Entropy.fromString",
+      "boundary": "src/js/index.js#setMnemonicFromEntropy",
+      "subsystem": "src/entropy",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "Manual entropy parsing, base autodetect, charset filtering, SHA-256 truncation",
+    "boundary": "Alphabet filtering, uneven bit-length mappings, raw vs hashed bit extraction, weak-entropy warning",
+    "subsystem": "src/entropy",
+    "attack_class": "Cryptography and secrets",
+    "starting_paths": [
+      "src/js/entropy.js",
+      "src/js/index.js",
+      "src/js/jsbip39.js",
+      "src/index.html"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-entropy",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/entropy.js",
+      "src/js/index.js",
+      "src/js/jsbip39.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-entropy",
+        "reviewed_paths": [
+          "src/js/entropy.js",
+          "src/js/jsbip39.js"
+        ],
+        "invariant": "Manual entropy alphabets must extract unbiased bits and explicit hexadecimal entropy must round-trip through Mnemonic.toMnemonic.",
+        "method": "local",
+        "result": "BIP39 test vectors including all-zero, 0x7f, and 0xff entropy matched both toMnemonic and Entropy.fromString in hexadecimal mode. Base-6, dice, base-10, and card symbol maps are complete dyadic sets, and 20000 dice-derived leading bytes had chi-square 243. Autodetect still selects a lower base for an all-decimal hex string: 17354137449721678802176252727057 becomes base 10, 90 bits truncated to 64, mnemonic \"exercise describe angry torch road blood\", while explicit hex keeps 128 bits and \"blame present evidence matrix improve record cactus drill girl near orchard puppy\".",
+        "artifact": "agents/hunter-entropy/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-entropy",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "A non-blank entropy string that contributes no symbols must not leave the previous mnemonic displayed as if it belonged to that string.",
+        "method": "local",
+        "result": "Entropy.fromString(\"zzzz\"), \"????\", and \"gggg\" returns an empty binary string. setMnemonicFromEntropy clears the entropy feedback and then returns on that empty string without clearing the phrase. entropyChanged only clears the phrase when the textarea trims to empty, so the previous mnemonic and derived addresses stay.",
+        "artifact": "agents/hunter-entropy/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "verifier-02",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/entropy.js",
+          "src/js/index.js"
+        ],
+        "invariant": "Hexadecimal produced by the generator is the encoding of the bytes already passed to toMnemonic. Showing it must keep that same mnemonic and the same bit length, from 32 through 256 bits in steps of 32. Ambiguous manual entry can still autodetect. The phrase-to-entropy path already protects generated-looking hex by pinning hexadecimal.",
+        "method": "local",
+        "result": "17354137 autodetects as base 10, 24 bits truncated to 0, and yields no mnemonic, while toMnemonic of those bytes and explicit hexadecimal both yield blame present evidence. 17354137449721678802176252727057 autodetects as base 10, 90 bits truncated to 64, and yields exercise describe angry torch road blood, while explicit hexadecimal yields blame present evidence matrix improve record cactus drill girl near orchard puppy.",
+        "artifact": "agents/verifier-02/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-01",
+        "reviewed_paths": [
+          "src/js/entropy.js",
+          "src/js/index.js"
+        ],
+        "invariant": "If the current entropy value yields no symbols in the active alphabet, the page should clear the mnemonic, split cards, and derived keys and show an error, as it already does for a blank field.",
+        "method": "local",
+        "result": "The hex value autodetected as hexadecimal, kept 128 bits, and Mnemonic.toMnemonic set the phrase to \"abuse boss fly battle rubber wasp afraid hamster guide essence vibrant tattoo\", after which phraseChanged ran. Entropy.fromString(\"zzzz\") returned the card alphabet with zero events and an empty bit string. setMnemonicFromEntropy then returned without changing that phrase, after setting the bit and word counts to 0. entropyChanged called only hidePending: clearDisplay and phraseChanged did not run, so the phrase and the address list from the hex value stayed and no validation error was shown. ???? and gggg did the same. A whitespace-only value took the blank branch, cleared the phrase, and showed Blank entropy.",
+        "artifact": "agents/verifier-01/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "bip39.entropy.generator-hex-autodetect-reparse",
+      "bip39.entropy.filtered-empty-keeps-prior-mnemonic"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "hasStrongRandom and Mnemonic.generate test that window.crypto is non-null, not that getRandomValues is a function. A missing function throws before a phrase is saved, so there is no Math.random fallback, but the in-page warning described in the entropy notes is not shown.",
+      "Raw entropy keeps the tail of the bit string so the length is a multiple of 32. The comment above that slice says the trailing bits are discarded. The kept tail of an unbiased stream is unbiased; the comment and the slice disagree.",
+      "Hashed mnemonic-length mode hashes entropy.cleanStr. Hex case is preserved there, while raw mode lowercases before the bit lookup, so AA and aa differ only in the non-default hashed mode. The 256-bit padding through javascript-biginteger matched all 200 checked digests.",
+      "The split-card crack time uses wordCount*10/3, which is the missing-word entropy after the checksum, and it is conservative for ordinary 12, 15, 18, 21, and 24 word phrases. zxcvbn on the filtered events saturates at centuries for random 32-digit strings and correctly rates patterned strings as fast; it is a password estimate of the character string, not a PBKDF2 cost for the mnemonic."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Findex.js%23TableRow::src%2Fjs%2Fbitcoinjs-extensions.js%23networks::src%2Fcoins::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "canonical_refs": {
+      "surface": "src/js/index.js#TableRow",
+      "boundary": "src/js/bitcoinjs-extensions.js#networks",
+      "subsystem": "src/coins",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "Per-coin HD key derivation and address/pubkey/WIF encoding across 205 network entries",
+    "boundary": "Coin-specific network parameters, segwit prefixes, and address encoders (BTC/BCH/SLP/ETH/RSK/XRP/XLM/NANO/COSMOS/EOS/FIO/XWC/GRS/ELA/HNS/TRX/ZBC/NAS)",
+    "subsystem": "src/coins",
+    "attack_class": "Cryptography and secrets",
+    "starting_paths": [
+      "src/js/index.js",
+      "src/js/bitcoinjs-extensions.js",
+      "src/js/segwit-parameters.js",
+      "src/js/ripple-util.js",
+      "src/js/jingtum-util.js",
+      "src/js/casinocoin-util.js",
+      "src/js/cosmos-util.js",
+      "src/js/eos-util.js",
+      "src/js/fio-util.js",
+      "src/js/xwc-util.js",
+      "tests/spec/tests.js"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [
+      {
+        "wave": 1,
+        "status": "candidate",
+        "agent_id": "hunter-coins",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/segwit-parameters.js",
+          "tests/spec/tests.js",
+          "src/js/bitcoinjs-extensions.js"
+        ],
+        "local_checks": [
+          {
+            "agent_id": "hunter-coins",
+            "reviewed_paths": [
+              "src/js/index.js",
+              "src/js/segwit-parameters.js",
+              "tests/spec/tests.js",
+              "src/js/bitcoinjs-extensions.js"
+            ],
+            "invariant": "[1] A selected coin's address column must be that coin's encoding of the same key as the private-key column, including when a BIP49 or BIP84 tab is active. [2] Selecting BCH or SLP must encode that coin with Bitcoin Cash version bytes regardless of the previously selected network. [3] Displayed secp256k1 private keys must be the full 32-byte scalar, matching the Ethereum encoder and the padding test in tests/spec/tests.js. [4] Crown's new-address checksum must cover the 23-byte CRW payload the bundled Buffer actually allocates.",
+            "method": "local",
+            "result": "[1] The published seed for phrase 'abandon abandon ability' matches the BIP44 test vectors (ETH 0xe5815d5902Ad612d49283DEdEc02100Bd44C2772, BCH legacy 1JKvb6wKtsjNoCRxpZ4DGrbniML7z5U16A, BCH cashaddr bitcoincash:qzlquk7w4hkudxypl4fgv8x279r754dkvur7jpcsps). On the BIP84 network parameters the same libraries then replace the coin address: ETH 0xb8b1a2fDb317e3f0aF7F814418101E1a158BB057 becomes bc1q0pmcxkhf0y0qrrqsctc0kdvfcjcmjzpunnazpf while the private key stays 0x-hex; ETC (segwitAvailable false) becomes bc1qp82x5v6yyu20qklfatqc0z6m0yc05qtsanez0m; XRP rVm9NYaSHC1M24npbjqzh9r9Th9Px4uxp becomes bc1qq4c8a2wtdyxxyantsh6fuy7dhufhhazyjhwwg5 while the private key stays 32-byte hex; BCH cashaddr becomes bc1qwqjlydfhjrytafxlygy8yh34pl8qkqyk56aydf. networkHasSegwit() is true because those coins borrow bitcoin.networks.bitcoin, which has p2wpkh. [2] BCH and SLP onSelect never assign network. With Dogecoin parameters left in place, m/44'/145'/0'/0/0 encodes legacy DNU28MsyCHdfLCcZZ93mpcmPbV4RPkQ6C8 and WIF QPz7rVNihbjBNXNoALF6tge41p1cTnhXXeA131zytCScK4VU5pZf. The Bitcoin-parameter legacy address and WIF are 1JKvb6wKtsjNoCRxpZ4DGrbniML7z5U16A and KxbCheZjSzF48zyka4QK1ToSYmz3REZiePU6FPc99qqFs8WuHyVY. bchaddr.toCashAddress, toBitpayAddress, and bchaddrSlp.toSlpAddress all throw 'Received an invalid Bitcoin Cash address as input.' TRX recomputes the address and hex scalar, so the same leak leaves TA891Fu7vVz595BGQpNX2MCzr7yBcxuoC7 unchanged. [3] At m/44'/137'/0'/0 index 46, keyPair.d.toBuffer() is 31 bytes. RSK/TRX hex display is 0x7f4d11505adbf6bac1583db2da9a9b4957a579a839641e07a5058d650b6b2f; the 32-byte form is 0x007f4d11505adbf6bac1583db2da9a9b4957a579a839641e07a5058d650b6b2f. ATOM/IOV base64 of the short buffer is f00RUFrb9rrBWD2y2pqbSVeleag5ZB4HpQWNZQtrLw== and does not decode to the 32-byte scalar AH9NEVBa2/a6wVg9stqam0lXpXmoOWQeB6UFjWULay8=. [4] libs.buffer.Buffer.from(Uint16Array) uses the typed-array length, so toNewAddress builds a 27-byte payload. For the Crown test key it returns CRWKnVmVhvH1KWTYe6sq8xV4dFGcFpBEEkPQ, the checksum matches hash256, and the legacy address matches 18pWSwSUAQdiwMHUfFZB1fM2xue9X1FqE5.",
+            "artifact": "agents/hunter-coins/artifacts/check-result.json"
+          }
+        ],
+        "result_fingerprints": [
+          "coin-encoder/segwit-replaces-coin-address",
+          "coin-encoder/unbound-network-version",
+          "coin-encoder/unpadded-private-scalar"
+        ],
+        "unresolved": [],
+        "reassignment_reason": "Wave 1 hunter-coins checks covered BTC/ETH/BCH/SLP/XRP/RSK/TRX/ATOM/RUNE/LUNA/IOV/CRW in index.js and segwit-parameters.js, but did not record check ownership over coin encoder utility modules (ripple-util.js, jingtum-util.js, casinocoin-util.js, cosmos-util.js, eos-util.js, fio-util.js, xwc-util.js) or remaining coin encoders (ZBC, XLM, NANO, NAS, ELA, HNS, etc.)."
+      }
+    ],
+    "wave": 2,
+    "status": "candidate",
+    "agent_id": "hunter-coins-w2",
+    "reviewed_paths": [
+      "libs/combined/index.js",
+      "src/index.html",
+      "src/js/bip39-libs.js",
+      "src/js/bitcoinjs-extensions.js",
+      "src/js/casinocoin-util.js",
+      "src/js/cosmos-util.js",
+      "src/js/eos-util.js",
+      "src/js/fio-util.js",
+      "src/js/index.js",
+      "src/js/jingtum-util.js",
+      "src/js/ripple-util.js",
+      "src/js/segwit-parameters.js",
+      "src/js/xwc-util.js",
+      "tests/spec/tests.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-coins-w2",
+        "reviewed_paths": [
+          "src/js/bip39-libs.js",
+          "src/js/bitcoinjs-extensions.js",
+          "src/js/casinocoin-util.js",
+          "src/js/cosmos-util.js",
+          "src/js/eos-util.js",
+          "src/js/fio-util.js",
+          "src/js/index.js",
+          "src/js/jingtum-util.js",
+          "src/js/ripple-util.js",
+          "src/js/segwit-parameters.js",
+          "src/js/xwc-util.js"
+        ],
+        "invariant": "For each coin encoder, the address, public key, and private key in one table row must be the same derived scalar, and a private-key field that already holds BIP38 ciphertext must stay that ciphertext.",
+        "method": "local",
+        "result": "Sandboxed node (unshare --net --mount, env -i, timeout 25s, prlimit --cpu=20) loaded bip39-libs.js plus the coin util files and called the same library entry points TableRow uses. PBKDF2-HMAC-SHA512 (2048, empty passphrase) of the repo phrases reproduced the published account-0 vectors for ELA, XRP, SWTC, CSC, EOS, FIO, XWC, ATOM, XLM, and NANO. ELA account 0 coin 2305 matched tests/spec/tests.js (address EMccDcsn3SwPDcfeQMf3w7utqi8ioWYtkg, the displayed public key matched the private key). ELA account 1 coin 2305 kept that same address and public key while getDerivedPrivateKey changed; that private key's own address was ELFkmhJdwpsLEqLfwFufUkdKyC5EYgfzPm. Passing getAccountExtendedPublicKey(seed, coin, account) into getDerivedPublicKey produced the private key's address for account 1 and for coin 118. Coin 0 collapsed to the coin-2305 private key because the helper uses coinType||2305, so address and key still matched each other. Change 1 at account 0 stayed consistent. XRP/SWTC/CSC WIF conversion matched the test vectors. With BIP38 enabled, encrypt() returned a 58-character 6P string and convertRipplePriv sliced it to a different 64-hex scalar than keyPair.d. convertRipplePriv('NA') returned cb. A last-character WIF edit stayed in the checksum region and was not rejected. EOS, FIO, XWC, and ATOM encoders matched their test vectors and the ATOM address recomputed as bech32(ripemd160(sha256(compressed pubkey))). Stellar and Nano index 0 matched their test vectors. Handshake fromPublic returned an hs1 address for the compressed pubkey. Nebulas failed to construct in node because its initializer reads location.href, so ZBC sha3 and NAS Account were not executed here.",
+        "artifact": "agents/hunter-coins-w2/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-coins-w2",
+        "reviewed_paths": [
+          "libs/combined/index.js",
+          "src/index.html",
+          "src/js/bip39-libs.js",
+          "src/js/index.js",
+          "src/js/segwit-parameters.js",
+          "tests/spec/tests.js"
+        ],
+        "invariant": "Coin handlers that replace the Bitcoin row must bind the displayed path, address, and secret to one derivation, and cached or random key state must be cleared before the address is shown.",
+        "method": "source",
+        "result": "src/index.html makes the BIP44 tab active, so TableRow reads bip44 coin, account, and change. calcAddressForELA passes coin and account only to getDerivedPrivateKey. getMasterPublicKey(seed) is defined as m/44'/2305'/0' and getDerivedPublicKey walks only change/index from that extended key. displayBip44InfoForELA separately shows getAccountExtendedPublicKey(seed, coin, account), so the account xpub and the address row diverge once account or coin changes. Nano's row calls nanoUtil.getKeypair(index, seed), which derives SLIP-0010 m/44'/165'/index', and does not assign indexText, unlike the Stellar and ZooBC branches. NAS Account.prototype.setPrivateKey stores a 32-byte key and nulls pubKey and address; NewAccount's random key is discarded before getAddressString. ZooBC slices the leading 0x00 from ed25519-hd-key's 33-byte public key before sha3. Groestlcoin has p2wpkh and p2wpkhInP2sh parameters and no p2wsh parameters; fromOutputScript sends network.bech32 straight to bech32.encode. The existing tests lock only the default account-0 row for these coins. The already captured segwit overwrite, unbound network version, and unpadded scalar paths were not re-filed.",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-07",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/bip39-libs.js",
+          "src/js/index.js",
+          "tests/spec/tests.js"
+        ],
+        "invariant": "The Elastos address, public key, and private key in a row must all be m/44'/coin'/account'/change/index for the BIP44 coin, account, change, and row index on screen, and the address must be the address of that private key.",
+        "method": "local",
+        "result": "Account 0 and coin 2305 matched address EMccDcsn3SwPDcfeQMf3w7utqi8ioWYtkg, public key 02c936d5025b06acc283bf9562700279fd1ea3ce7ee204afca0c07be77bc3b4822, and private key 608f7e64b46a1df51ba6b5b38b0599196afd1f36572b1ec696d7aae65d05045d. Account 1 kept that address and public key. The account-1 private key b75163119a5a8127a02bf60db7c92a729d539c6f1f5987dcef2404e93b83343f has compressed address ELFkmhJdwpsLEqLfwFufUkdKyC5EYgfzPm. Deriving from getAccountExtendedPublicKey(seed, 2305, 1) produced that same address and public key. A direct call with coin 118 at account 0 kept the coin-2305 address, and the private key's address was EZg4QfqizzrnfdNdsDs8TL2GdiYxwoXe8H. Coin 0 kept the account-0 match. Account 0 at index 1 stayed internally matched, while account 1 at change 1 still paired an account-0 address with the account-1 private key.",
+        "artifact": "agents/verifier-07/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-06",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/casinocoin-util.js",
+          "src/js/index.js",
+          "src/js/jingtum-util.js",
+          "src/js/ripple-util.js",
+          "tests/spec/tests.js"
+        ],
+        "invariant": "Those coins should show the 32-byte scalar hex only when the value being converted is a checksum-valid WIF of that scalar. A BIP38 ciphertext must remain the ciphertext, and an xpub row must keep the NA placeholder.",
+        "method": "local",
+        "result": "The WIF path matched address rLTFnqbmCVPGx6VfaygdtuKWJgcN4v1zRS and scalar a869f16215c3cd7b6c5f448344bc8688cba70b734bbe189b2c48098a2c15dd53. The WIF decoded to 38 bytes and its checksum was valid. libs.bip38.encrypt of the uncompressed scalar with password dummy-password and compressed false returned 6PRNgWUP5G2MrcJ1QeuW1UwuUqyeCZw6skD8t6CMNh5BcsXPCPv4JhaWcq, 58 characters with prefix 6P and 43 decoded bytes. convertRipplePriv returned 42c05ff1644b544f2cf88fe87f39775c2f8275b21cfb666dcf6543b2979345cd. convertJingtumPriv and convertCasinoCoinPriv returned that same hex. The uncompressed address was rn91sgegnudcdgv42kEdF8noVpy9KmYYBA and the compressed address remained rLTFnqbmCVPGx6VfaygdtuKWJgcN4v1zRS. An uncompressed ECPair of the sliced hex encoded to rBrBD6b98azMPUxSR1Ni1hWR9thA3zehSd. convertRipplePriv, convertJingtumPriv, and convertCasinoCoinPriv of NA each returned cb. SWTC m/44'/3",
+        "artifact": "agents/verifier-06/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "coin-encoder/elastos-address-not-bound-to-account",
+      "coin-encoder/base58-priv-slice-non-wif"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "Crown toNewAddress allocates with Buffer.from(Uint16Array). The bundled Buffer copies the typed-array length, producing the 27-byte payload whose checksum matches the Crown test vector CRWKnVmVhvH1KWTYe6sq8xV4dFGcFpBEEkPQ. The allocation is brittle if Buffer.from is ever changed to use byteLength.",
+      "Axe scriptHash and the Elastos wif and scriptHash fields are marked TODO. The default Axe row uses pubKeyHash, and Elastos replaces the row through elastosjs, so those TODO fields are not on the displayed account path.",
+      "CESC onSelect assigns the Cannacoin network object. That object's pubKeyHash, scriptHash, and wif match the separately defined cryptoescudo parameters, so the address and WIF bytes are the same.",
+      "Coins whose custom encoders run after the segwit block (EOS, FIO, ATOM, RUNE, XWC, LUNA, IOV, ELA) write the final address themselves. Stellar and Nano use dummy networks without p2wpkh, so networkHasSegwit is false and the segwit tab does not emit a Bitcoin address for them.",
+      "Nano rows derive SLIP-0010 m/44'/165'/index' through nanoUtil.getKeypair and leave indexText on the BIP44 address path. The address and private key match each other and the tests/spec/tests.js Nano vector, so a standard Nano restore of the mnemonic finds the account. Stellar and ZooBC overwrite indexText with the path they actually derive.",
+      "EOS, FIO, XWC, ATOM, Stellar, and the XRP-family WIF paths matched their tests/spec/tests.js vectors. ATOM's address recomputed as bech32 of ripemd160(sha256(compressed pubkey)). The unpadded toBuffer() scalar on ATOM remains the already captured coin-encoder/unpadded-private-scalar root cause; this vector's scalar was already 32 bytes.",
+      "Nebulas Account.setPrivateKey stores the 32-byte key and clears the cached public key and address, so NewAccount's random key does not remain in the shown account. ZooBC drops the leading 0x00 from the 33-byte ed25519 public key before the address hash. Node could not construct the nebulas package because it reads location.href, so those two hashes were not executed in the sandbox.",
+      "libs.bitcoin.networks.elastos sets wif to 0xef and scriptHash to 0xc4. The displayed Elastos private key comes from elastosjs, and the account-0 vector is hex from that library. Groestlcoin's segwit parameters define p2wpkh and p2wpkhInP2sh with bech32 HRP grs and do not define p2wsh; fromOutputScript passes network.bech32 into bech32.encode.",
+      "Segwit replacement of earlier coin addresses, the BCH/SLP/HNS/TRX network assignment gap, and the unpadded scalar on RSK/TRX/ATOM/RUNE/LUNA/IOV were left on their existing fingerprints."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Findex.js%23calcBip32ExtendedKey::src%2Fjs%2Findex.js%23findDerivationPathErrors::src%2Fderivation::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/js/index.js#calcBip32ExtendedKey",
+      "boundary": "src/js/index.js#findDerivationPathErrors",
+      "subsystem": "src/derivation",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "BIP32/44/49/84/141/85 derivation paths, xprv/xpub root-key & raw seed entry, BIP38 WIF encryption",
+    "boundary": "Path syntax/bounds/hardening checks, xpub hardened rejection, seed/root switch state, BIP85/BIP38 parameters",
+    "subsystem": "src/derivation",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/js/index.js",
+      "src/index.html",
+      "libs/bitcoinjs-bip38/index.js",
+      "libs/combined/index.js"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-deriv32",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/bip39-libs.js",
+      "src/js/index.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-deriv32",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/index.html"
+        ],
+        "invariant": "A BIP32/BIP141 path is derived only when every component is a canonical 31-bit index, and the extended key is cleared when that check fails.",
+        "method": "source",
+        "result": "findDerivationPathErrors accepts an empty component because the character filter keeps a zero-length string and isNaN(depth) tests the loop counter. calcBip32ExtendedKey then skips every NaN component, including empties. A failed check returns after clearAddressesList without assigning bip32ExtendedKey, and showMore derives whatever extended key remains while labeling rows with the current path and clearing the error on the last row.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-deriv32",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/bip39-libs.js"
+        ],
+        "invariant": "Canonical BIP32 paths match the published vector and the vendored HDNode.derivePath, and non-canonical paths are rejected before a key is shown.",
+        "method": "local",
+        "result": "Sandboxed node harness (unshare --net --mount, env -i, timeout 25s, prlimit cpu=20 fsize=16MiB) loaded src/js/bip39-libs.js and the extracted functions. BIP32 test vector 1 seed 000102030405060708090a0b0c0d0e0f matched the published master xprv and xpub. Path m/0'/1/2'/2 matched HDNode.derivePath. Path m/0//1 passed validation and its xprv equalled m/0/1, while derivePath threw Expected BIP32 derivation path. Path m/0'/1/ passed validation and equalled m/0'/1. Path m/2147483649 was rejected. Path m/0' on an xpub returned Hardened derivation path is invalid with xpub key. After a successful m/0 derivation, rejected path m/1/0wrong1/1 left the extended key in place, and deriving start index 0 produced 12CL4K2eVqj7hQTix7dM7CVHCkpP17Pry3 labeled m/1/0wrong1/1/0.",
+        "artifact": "agents/hunter-deriv32/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-deriv32",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/index.html"
+        ],
+        "invariant": "BIP85 index and byte-length fields are used only when the entire field is the integer that is derived.",
+        "method": "source",
+        "result": "calcBip85 passes the raw text through parseInt with radix 10 and then calls deriveBIP39, deriveWIF, deriveXPRV, or deriveHex. parseInt accepts a numeric prefix and stops. The index and bytes fields are not rewritten to the integer that was derived.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-deriv32",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/bip39-libs.js"
+        ],
+        "invariant": "The official BIP85 English 12-word child at index 0 is produced for index 0, and a non-canonical index string does not select that child or another prefix child.",
+        "method": "local",
+        "result": "The same sandbox run executed the extracted calcBip85 against the vendored BIP85 module. Mnemonic install scatter logic circle pencil average fall shoe quantum disease suspect usage at index 0 produced girl mad pet galaxy egg matter matrix prison refuse sense ordinary nose, matching the direct BIP85 call. Field 0x10 parsed to 0 and produced that same index-0 mnemonic. Field 1.5 parsed to 1 and produced the index-1 mnemonic. Field 1e2 parsed to 1. Field 10abc parsed to 10. Field -1 and an empty index raised BIP39 invalid index. Bytes field 32abc parsed to 32 and matched a 32-byte derivation.",
+        "artifact": "agents/hunter-deriv32/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-16",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js"
+        ],
+        "invariant": "An empty path segment is rejected. A non-hardened or hardened index must be in 0 through 2^31-1. The address row path matches the key that was derived.",
+        "method": "local",
+        "result": "m/44'//0, m/2147483648, and m/2147483648' returned no validation error. On the public test seed, m/44'//0 and m/44'/0 produced the same extended key and the same node address 1JWXtpmSCTEJgNAmx9mAiZmEpxT5yKHxjK; the first address row was 19WrNkbFMPZWwzX2BcAX2rfjX3XvbM7V4v, labeled m/44'//0/0. m/2147483648 and m/0' produced the same extended key and the same node address 15E71CDmjirqPGsS9bzuvKXHPCwnwwn93T; the first address row was 1Q5FHbm75ZYDnHkGgBC2y8cCn8cTrqK37v, labeled m/2147483648/0. m/2147483648' then threw Expected UInt31, got Number 2147483648. On BIP32 test vector 1, m/0//1 matched m/0/1 and m/0'/1/ matched m/0'/1, while HDNode.derivePath rejected both raw strings.",
+        "artifact": "agents/verifier-16/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-14",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js"
+        ],
+        "invariant": "The index is the integer written in the field, in 0..2147483647, and the byte length is an integer in 16..64. Any other string is rejected and no child secret is displayed.",
+        "method": "local",
+        "result": "Index 0 produced girl mad pet galaxy egg matter matrix prison refuse sense ordinary nose, matching a direct BIP85 index-0 derivation. Index 0x10 stayed 0x10, parsed to 0, and produced that same mnemonic; it did not match a direct index-16 derivation. Index 1.5 stayed 1.5, parsed to 1, and produced mystery car occur shallow stable order number feature else best trigger curious. Index 1e2 stayed 1e2, parsed to 1, and matched index 1 rather than index 100. Bytes 32abc stayed 32abc, parsed to 32, and matched the 64-hex-character entropy of a 32-byte derivation. Blank and negative indexes raised BIP85: BIP39 invalid index and cleared the child field.",
+        "artifact": "agents/verifier-14/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-15",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "A path that fails validation or throws during derivation leaves no usable extended key. Generating more rows keeps the error visible and does not derive addresses for that path.",
+        "method": "local",
+        "result": "The extended key remained the m/0 key, while the extended-key fields stayed blank. Row start 0 derived address 12CL4K2eVqj7hQTix7dM7CVHCkpP17Pry3, the same address as m/0/0, and the row label was m/1/0wrong1/1/0. The next row was 13Q3u97PKtyERBpXg31MLoJbQsECgJiMMw, the m/0/1 address, labeled m/1/0wrong1/1/1. Both rows carried a private key. hidePending cleared the feedback text when the last new row finished. The same stale key remained when m/2147483648' threw Expected UInt31, got Number 2147483648, and more rows then labeled that m/0/0 address as m/2147483648'/0.",
+        "artifact": "agents/verifier-15/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "src/js/index.js:findDerivationPathErrors.isnan-depth-and-2e31",
+      "src/js/index.js:calcBip85:parseInt-prefix",
+      "src/js/index.js:calcForDerivationPath:stale-bip32ExtendedKey"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "Index 2147483648 passes the bounds check because the comparison is greater-than 2^31. Without an apostrophe, calcBip32ExtendedKey and HDNode.derivePath both treat it as the hardened index 0x80000000. With an apostrophe, deriveHardened throws Expected UInt31. An xpub plus m/2147483648 is not caught by the apostrophe test; derive throws Could not derive hardened child key and returns no alternate key.",
+      "Leading zeros such as m/00 are accepted and derived with parseInt, and that result matches the vendored derivePath.",
+      "Cancelling a root-key edit while a mnemonic or passphrase is present calls DOM.rootKey.val on the HDNode object at src/js/index.js:432. HDNode has no toString override, so the field value becomes [object Object]. The mnemonic and the in-memory key stay in place. The seed-cancel path restores the previous hex string.",
+      "BIP38 encryption calls keyPair.d.toBuffer() with no length at src/js/index.js:1270. For BIP32 vector 1, child index 121 produces a 31-byte buffer and libs/bitcoinjs-bip38/index.js:51 throws Invalid private key length, so that row is omitted. toBuffer(32) pads the key. A Node decrypt of the official BIP38 vector failed inside assert on two 4-byte salts with the same visible bytes; that mismatch is between the bundle Buffer and Node assert, and was not used as an application failure.",
+      "The hardened-address checkbox is part of the xpub rejection only when the BIP32 tab is selected. On the other tabs the checkbox still makes TableRow call deriveHardened, which throws on an xpub.",
+      "Blank and negative BIP85 indexes are rejected with BIP39 invalid index, and BIP85 byte length 0x20 parses to 0 and is rejected with HEX invalid byte length."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Findex.js%23cross-feature-flows::src%2Fjs%2Findex.js%23networkChanged-and-tabChanged::src%2Fui::ATTACK-CLASSES.md%23Chained%20vulnerabilities%20and%20trust%20boundaries",
+    "canonical_refs": {
+      "surface": "src/js/index.js#cross-feature-flows",
+      "boundary": "src/js/index.js#networkChanged-and-tabChanged",
+      "subsystem": "src/ui",
+      "attack_class": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries"
+    },
+    "surface": "Cross-component interactions: BCH/SLP/LTC network overrides, segwit prefix fallback catches, seed/root/entropy transitions, compile.py output",
+    "boundary": "Component-to-component assumptions (network state across coin switches, PBKDF2 falsy count fallback, compile.py unescaped script inlining)",
+    "subsystem": "src/ui",
+    "attack_class": "Chained vulnerabilities and trust boundaries",
+    "starting_paths": [
+      "src/js/index.js",
+      "src/js/jsbip39.js",
+      "src/js/sjcl-bip39.js",
+      "src/index.html",
+      "compile.py"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-ui-flows",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/bip39-libs.js",
+      "src/js/bitcoinjs-extensions.js",
+      "src/js/index.js",
+      "src/js/jsbip39.js",
+      "src/js/sjcl-bip39.js",
+      "tests/spec/tests.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "Selecting BCH, SLP, HNS, or TRX must install that coin's network parameters before address and extended-key encoding.",
+        "method": "local",
+        "result": "Those four onSelect handlers never assign network. After Litecoin, the public BIP39 test seed at m/44'/145'/0'/0/0 encodes as L-address LKzTMsX4SPZuU6cW6wEArfQieRMqNfjdzH and root prefix Ltpv, not BCH 1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg / xprv. bchaddr and bchaddrSlp reject the L-address. A fresh Bitcoin network still produces bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6.",
+        "artifact": "agents/hunter-ui-flows/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "A segwit tab must not replace an address already encoded for the selected coin, and segwitAvailable false must be honored.",
+        "method": "local",
+        "result": "segwitAvailable on the coin entry is never read. networkHasSegwit follows the bitcoinjs object, so the shared bitcoin network enables BIP49/84/141. TableRow writes coin-specific addresses and then fromOutputScript overwrites them. For the test child key, cashaddr bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6 was replaced by bc1qpp4fwlra45e226vk4ukwjznjwgudfzvckuugk8.",
+        "artifact": "agents/hunter-ui-flows/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "The Litecoin prefix checkbox must not replace Litecoin testnet parameters with mainnet parameters.",
+        "method": "local",
+        "result": "LTCt shows the same checkbox. litecoinUseLtubChanged assigns litecoin or litecoinXprv. At m/44'/1'/0'/0/0 the testnet address is mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV (pubKeyHash 111) and both toggle states produce mainnet LQXZfi7AAfevb15bGnjRkKcqErnwc4SVq5 (pubKeyHash 48).",
+        "artifact": "agents/hunter-ui-flows/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/jsbip39.js",
+          "src/js/sjcl-bip39.js"
+        ],
+        "invariant": "The PBKDF2 iteration count passed into mnemonic-to-seed must be the integer shown in the rounds control.",
+        "method": "local",
+        "result": "The select and custom input store a string. sjcl uses count || 1000, and a truthy non-numeric string stops the iteration loop. For the public TREZOR vector, empty string and numeric 0 match 1000 rounds (prefix 68124db554a3e7ba), while strings 0, 00, and abc match 1 round (prefix 93b97bc5354ec701). None match 2048 rounds (prefix c55257c360c07c72).",
+        "artifact": "agents/hunter-ui-flows/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "Stellar and ZooBC segwit tabs must not replace their coin addresses, and a root-key paste must not be overwritten by a stale seed after the seed field is cleared.",
+        "method": "source",
+        "result": "stellarUtil.dummyNetwork and zoobc have no p2wpkh, so calcForDerivationPath returns before TableRow on a segwit tab. Both encoders set indexText to the path they derive. jQuery val(null) clears the seed field when displayBip32Info runs after a root-key edit, so a stale seed survives only if a tab switch happens inside the 400ms debounce. That window is not reported as a candidate. Segwit prefix fallback tries distinct version bytes and was not shown to accept a mismatched prefix for the same coin.",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-09",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/bitcoinjs-extensions.js",
+          "src/js/index.js"
+        ],
+        "invariant": "Choosing a coin installs that coin's network parameters before the root key, WIF, and addresses are encoded. BCH and SLP use Bitcoin version bytes and then apply their cashaddr, BitPay, or SLP conversion. Handshake and Tron start from those same Bitcoin version bytes, then apply their own address encoding, and Tron also replaces the private-key text with the hex scalar.",
+        "method": "local",
+        "result": "The public test seed at m/44'/145'/0'/0/0 encodes under Bitcoin as address 1mW6fDEMjKrDHvLvoEsaeLxSCzZBf3Bfg, WIF prefix Kx, root prefix xprv, and cashaddr bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6. Under the Litecoin network it encodes as address LKzTMsX4SPZuU6cW6wEArfQieRMqNfjdzH, WIF T4RWMnYpx6edMW3gf3B2Mmb4thGmFLx47VzcRvMZ1iwjKqieLeF1, and root prefix Ltpv. toCashAddress, toBitpayAddress, and toSlpAddress throw Received an invalid Bitcoin Cash address as input. Handshake address hs1qykxx73mpzz84n2l2dc943mf3vr0cur7p4yhr8m is the same under both networks, while the WIF changes. Tron address TAWBwqYrBuzyryZ4yLjXW94p2VQHzFRtNj and hex private key 28e9c4f61f735a059af93e0d9aca0b640126c827975841ad83723ccef295e659 are the same under both networks, while the root prefix changes from xprv to Ltpv. For the mnemonic abandon abandon ability, Bitcoin parameters produce legacy address",
+        "artifact": "agents/verifier-09/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-08",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "tests/spec/tests.js"
+        ],
+        "invariant": "For a coin whose account encoding is not Bitcoin segwit, the address column remains that coin's address for the displayed private key, and the segwit tabs stay unavailable.",
+        "method": "local",
+        "result": "The BIP44 Ethereum address and private key match tests.js, and the BIP44 Bitcoin Cash cashaddr is bitcoincash:qzlquk7w4hkudxypl4fgv8x279r754dkvur7jpcsps. On BIP84 the displayed addresses are bc1q0pmcxkhf0y0qrrqsctc0kdvfcjcmjzpunnazpf, bc1qp82x5v6yyu20qklfatqc0z6m0yc05qtsanez0m, bc1qq4c8a2wtdyxxyantsh6fuy7dhufhhazyjhwwg5, and bc1qwqjlydfhjrytafxlygy8yh34pl8qkqyk56aydf. The coin addresses replaced by those strings are 0xb8b1a2fDb317e3f0aF7F814418101E1a158BB057, 0x9428ddEB6675925aB2E695F86Fc0eab761d51058, rVm9NYaSHC1M24npbjqzh9r9Th9Px4uxp, and bitcoincash:qpcztu34x7gv304ymu3qsuj7x58uuzcqjcq6ylyp8y. The Ethereum and Ethereum Classic private keys remain 0x hex and the Ripple and Bitcoin Cash private keys remain their coin encodings. On BIP49 the Ethereum address 0x6Bc0C1d7b88697eD99468bb0cbc6E73855a7D477 is replaced by 3Jyu289JLbamBpzChCnTNiKnCSgoJ1w43y. networkHasSegwit stays true for both t",
+        "artifact": "agents/verifier-08/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-17",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/bip39-libs.js",
+          "src/js/bitcoinjs-extensions.js",
+          "src/js/index.js"
+        ],
+        "invariant": "The prefix checkbox changes only Litecoin mainnet extended-key version bytes. Litecoin testnet keeps litecointestnet parameters.",
+        "method": "local",
+        "result": "Testnet produces mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV with pubKeyHash 111 and root prefix tprv. Both checkbox assignments produce LQXZfi7AAfevb15bGnjRkKcqErnwc4SVq5 with pubKeyHash 48. The checked network uses BIP32 public version 27108450 and root prefix Ltpv. The cleared network uses BIP32 public version 76067358 and root prefix xprv. The child public key is identical on all three networks, and neither mainnet network remains testnet.",
+        "artifact": "agents/verifier-17/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-05",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "src/js/jsbip39.js",
+          "src/js/sjcl-bip39.js"
+        ],
+        "invariant": "Seed derivation uses a validated positive integer iteration count equal to the value shown in the rounds control. The BIP39 default is 2048. A blank, zero, negative, or non-numeric count is rejected and does not change the displayed seed. Constructing a mnemonic helper for another language keeps the count the operator entered.",
+        "method": "local",
+        "result": "String and numeric 2048 each made 2048 HMAC-SHA512 calls and matched the published TREZOR seed c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04 and Node crypto.pbkdf2Sync. The string 4096 made 4096 calls and the string 5000 made 5000 calls, each matching Node at that count. The count custom made 1 call and matched the 1-iteration seed prefix 93b97bc5354ec701. An empty string, numeric 0, null, and undefined each made 1000 calls and matched the 1000-iteration seed prefix 68124db554a3e7ba. The strings 0, 00, and abc each made 1 call and matched the 1-iteration seed. After the count was 5000, constructing Mnemonic while the select value was custom replaced it with custom, and toSeed on the new mnemonic and on the cached English mnemonic performed 1 iteration. With the custom value 2048, loose equality hid the inc",
+        "artifact": "agents/verifier-05/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "coin-encoder/unbound-network-version",
+      "coin-encoder/segwit-replaces-coin-address",
+      "src/js/index.js:litecoinUseLtubChanged.testnet",
+      "bip39.pbkdf2.unvalidated-iteration-count"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "tabChanged declares a local seed from the seed field and can outrun a root-key edit only during the 400ms debounce. displayBip32Info then clears the field with jQuery val(null), so the stale seed does not remain after that edit finishes.",
+      "Stellar and ZooBC set the row path to the BIP44 path they actually derive, and their networks have no p2wpkh, so a segwit tab returns before those encoders run.",
+      "The segwit extended-key fallback tries base, p2wpkh, nested p2wpkh, p2wsh, and nested p2wsh version bytes. Those prefixes differ for the coins inspected, and the first successful parse is the matching prefix.",
+      "Selecting the custom PBKDF2 option without editing the field uses the displayed default of 1 round. That string is truthy and is not the falsy fallback.",
+      "compile.py script inlining is owned by the build-and-release coverage unit and was not reviewed here."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Findex.js%23edge-and-legacy-paths::src%2Fjs%2Findex.js%23unused-and-anomalous-code::src%2Fui::ATTACK-CLASSES.md%23Wildcard",
+    "canonical_refs": {
+      "surface": "src/js/index.js#edge-and-legacy-paths",
+      "boundary": "src/js/index.js#unused-and-anomalous-code",
+      "subsystem": "src/ui",
+      "attack_class": "ATTACK-CLASSES.md#Wildcard"
+    },
+    "surface": "Anomalous/legacy/half-finished paths: isNaN(depth), Elastos/ZBC/XLM path overrides, 2^31 index boundary, unused networks/deps",
+    "boundary": "Divergences between UI controls, hardcoded special cases, and test coverage gaps",
+    "subsystem": "src/ui",
+    "attack_class": "Wildcard",
+    "starting_paths": [
+      "src/js/index.js",
+      "src/js/bitcoinjs-extensions.js",
+      "src/js/segwit-parameters.js",
+      "tests/spec/tests.js"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Wildcard",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-ui-flows",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/bitcoinjs-extensions.js",
+      "src/js/index.js",
+      "tests/spec/tests.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "findDerivationPathErrors must reject an empty path segment and an index greater than or equal to 2^31, and derivation must follow the path text that is displayed.",
+        "method": "local",
+        "result": "isNaN(depth) tests the loop counter, so m/44'//0, m//0, and m/44'/0'/0'/ are accepted. calcBip32ExtendedKey skips NaN segments, so m/44'//0 derives the same address as m/44'/0 (1JWXtpmSCTEJgNAmx9mAiZmEpxT5yKHxjK) while the row label keeps the empty segment. Index 2147483648 is accepted and HDNode.derive treats it as hardened, producing the same address as m/0' (15E71CDmjirqPGsS9bzuvKXHPCwnwwn93T). Index 2147483648' is also accepted, then deriveHardened throws Expected UInt31.",
+        "artifact": "agents/hunter-ui-flows/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "Elastos address rows must be labeled with the BIP44 path calcAddressForELA actually derives.",
+        "method": "source",
+        "result": "indexText is set from getDerivationPath before the Elastos override and is not updated. calcAddressForELA always uses BIP44 coin, account, change, and the row index. On the BIP32 tab the label is the editable BIP32 path. getDerivedPrivateKey(seed, 0, ...) matched coin 2305 and differed from coin 1, but the coin field is readonly and setHdCoin(2305) runs on select, so the reachable mismatch is the BIP32 path label.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-ui-flows",
+        "reviewed_paths": [
+          "tests/spec/tests.js",
+          "src/js/index.js"
+        ],
+        "invariant": "Existing UI tests cover BCH only from the default Bitcoin network on the BIP44 tab, and Litecoin prefix tests cover mainnet only.",
+        "method": "source",
+        "result": "tests/spec/tests.js selects BCH from a fresh page and checks cashaddr, bitpay, and legacy. It does not select BCH after another coin, does not open BIP84 for BCH, and the ltub test uses LTC mainnet only. That gap matches the failures above.",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-16",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js"
+        ],
+        "invariant": "An empty path segment is rejected. A non-hardened or hardened index must be in 0 through 2^31-1. The address row path matches the key that was derived.",
+        "method": "local",
+        "result": "m/44'//0, m/2147483648, and m/2147483648' returned no validation error. On the public test seed, m/44'//0 and m/44'/0 produced the same extended key and the same node address 1JWXtpmSCTEJgNAmx9mAiZmEpxT5yKHxjK; the first address row was 19WrNkbFMPZWwzX2BcAX2rfjX3XvbM7V4v, labeled m/44'//0/0. m/2147483648 and m/0' produced the same extended key and the same node address 15E71CDmjirqPGsS9bzuvKXHPCwnwwn93T; the first address row was 1Q5FHbm75ZYDnHkGgBC2y8cCn8cTrqK37v, labeled m/2147483648/0. m/2147483648' then threw Expected UInt31, got Number 2147483648. On BIP32 test vector 1, m/0//1 matched m/0/1 and m/0'/1/ matched m/0'/1, while HDNode.derivePath rejected both raw strings.",
+        "artifact": "agents/verifier-16/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-13",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/bitcoinjs-extensions.js",
+          "src/js/index.js"
+        ],
+        "invariant": "The Path column and the CSV path show the path that produced the Elastos address. On the BIP32 tab the tool stops and tells the operator that Elastos derivation stays on the BIP44 path.",
+        "method": "local",
+        "result": "For the public BIP39 test seed of abandon x11 about with an empty passphrase, coin 2305, account 0, change 0, and index 0, the BIP32 row label is m/0/0. getDerivedPrivateKey(seed, 2305, 0, 0, 0) matches an explicit P-256 derivation of m/44'/2305'/0'/0/0 (private-key prefix 73779ab9fef6, address prefix EZSCocwg) and differs from a same-curve derivation of m/0/0 (private-key prefix 296966f124f7, address prefix Eb16kvNr). getBip32ExtendedPrivateKey for those BIP44 fields is the parent of that child, so the extended key and the address agree with each other and disagree with the path label. Coin type 0 yields the same helper key as 2305 because the library treats a zero coin as 2305; coin type 1 differs (prefix 31a0b7df8fea). Selecting Elastos writes 2305 into the readonly coin field, so the reachable mismatch is the BIP32 path label.",
+        "artifact": "agents/verifier-13/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "src/js/index.js:findDerivationPathErrors.isnan-depth-and-2e31",
+      "src/js/index.js:calcAddressForELA.bip32-path-label"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "tabChanged declares a local seed from the seed field and can outrun a root-key edit only during the 400ms debounce. displayBip32Info then clears the field with jQuery val(null), so the stale seed does not remain after that edit finishes.",
+      "Stellar and ZooBC set the row path to the BIP44 path they actually derive, and their networks have no p2wpkh, so a segwit tab returns before those encoders run.",
+      "The segwit extended-key fallback tries base, p2wpkh, nested p2wpkh, p2wsh, and nested p2wsh version bytes. Those prefixes differ for the coins inspected, and the first successful parse is the matching prefix.",
+      "Selecting the custom PBKDF2 option without editing the field uses the displayed default of 1 round. That string is truthy and is not the falsy fallback.",
+      "compile.py script inlining is owned by the build-and-release coverage unit and was not reviewed here."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Findex.js%23generateRandomPhrase::src%2Fjs%2Findex.js%23hasStrongRandom::src%2Fentropy::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "canonical_refs": {
+      "surface": "src/js/index.js#generateRandomPhrase",
+      "boundary": "src/js/index.js#hasStrongRandom",
+      "subsystem": "src/entropy",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "CSPRNG mnemonic generation (#generate, generateRandomPhrase, Mnemonic.generate)",
+    "boundary": "window.crypto.getRandomValues presence check and entropy byte sizing",
+    "subsystem": "src/entropy",
+    "attack_class": "Cryptography and secrets",
+    "starting_paths": [
+      "src/js/index.js",
+      "src/js/jsbip39.js",
+      "src/index.html"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-entropy",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/entropy.js",
+      "src/js/index.js",
+      "src/js/jsbip39.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-entropy",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/jsbip39.js"
+        ],
+        "invariant": "Mnemonic generation must use crypto.getRandomValues and must not fall back to a non-CSPRNG when that call is unavailable.",
+        "method": "source",
+        "result": "generateRandomPhrase and Mnemonic.generate both call crypto.getRandomValues after a window.crypto presence check. There is no Math.random fallback on this path. If getRandomValues is missing the call throws and the new phrase is not applied. The presence check does not itself test getRandomValues, so the documented warning is not the path taken, but the failure stays closed. Official BIP39 vectors passed through toMnemonic.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-entropy",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/entropy.js"
+        ],
+        "invariant": "Hex written by the CSPRNG generator must be read back as hexadecimal so the generated mnemonic and its entropy do not change.",
+        "method": "local",
+        "result": "generateRandomPhrase stores uint8ArrayToHex output and sets mnemonic length to raw, but unlike delayedPhraseChanged it does not select hexadecimal or clear entropyTypeAutoDetect. Bytes 17 35 41 37 encode to hex 17354137 and toMnemonic \"blame present evidence\". The same hex autodetects as base 10, yields 24 bits, and produces an empty mnemonic. A 32-digit decimal hex string drops from a 12-word hex mnemonic to a 6-word base-10 mnemonic.",
+        "artifact": "agents/hunter-entropy/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-02",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/entropy.js",
+          "src/js/index.js"
+        ],
+        "invariant": "Hexadecimal produced by the generator is the encoding of the bytes already passed to toMnemonic. Showing it must keep that same mnemonic and the same bit length, from 32 through 256 bits in steps of 32. Ambiguous manual entry can still autodetect. The phrase-to-entropy path already protects generated-looking hex by pinning hexadecimal.",
+        "method": "local",
+        "result": "17354137 autodetects as base 10, 24 bits truncated to 0, and yields no mnemonic, while toMnemonic of those bytes and explicit hexadecimal both yield blame present evidence. 17354137449721678802176252727057 autodetects as base 10, 90 bits truncated to 64, and yields exercise describe angry torch road blood, while explicit hexadecimal yields blame present evidence matrix improve record cactus drill girl near orchard puppy.",
+        "artifact": "agents/verifier-02/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "bip39.entropy.generator-hex-autodetect-reparse"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "hasStrongRandom and Mnemonic.generate test that window.crypto is non-null, not that getRandomValues is a function. A missing function throws before a phrase is saved, so there is no Math.random fallback, but the in-page warning described in the entropy notes is not shown.",
+      "Raw entropy keeps the tail of the bit string so the length is a multiple of 32. The comment above that slice says the trailing bits are discarded. The kept tail of an unbiased stream is unbiased; the comment and the slice disagree.",
+      "Hashed mnemonic-length mode hashes entropy.cleanStr. Hex case is preserved there, while raw mode lowercases before the bit lookup, so AA and aa differ only in the non-default hashed mode. The 256-bit padding through javascript-biginteger matched all 200 checked digests.",
+      "The split-card crack time uses wordCount*10/3, which is the missing-word entropy after the checksum, and it is conservative for ordinary 12, 15, 18, 21, and 24 word phrases. zxcvbn on the filtered events saturates at centuries for random 32-digit strings and correctly rates patterned strings as fast; it is a password estimate of the character string, not a PBKDF2 cost for the mnemonic."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Findex.js%23writeSplitPhrase::src%2Fjs%2Findex.js%23entropyChanged::src%2Fentropy::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/js/index.js#writeSplitPhrase",
+      "boundary": "src/js/index.js#entropyChanged",
+      "subsystem": "src/entropy",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "Entropy edge states, raw trailing bit truncation, split-card LCG shuffle, zxcvbn crack-time display",
+    "boundary": "Raw multiple-of-32 bit slicing, empty/short input handling, split-card 2-of-3 generation and time estimate",
+    "subsystem": "src/entropy",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/js/index.js",
+      "src/js/entropy.js",
+      "src/index.html"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-entropy",
+    "reviewed_paths": [
+      "src/js/entropy.js",
+      "src/js/index.js",
+      "src/js/sjcl-bip39.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-entropy",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "Each 2-of-3 split card must omit one third of the words, and one card must not contain the full mnemonic.",
+        "method": "local",
+        "result": "The writeSplitPhrase shuffle was run verbatim. Two thousand random 12-word mnemonics reconstructed from every pair, with four words hidden on each card. Math.abs(hashWord) % 2147483647 is 0 for hash words 0, 2147483647, and -2147483647. Those seeds stick at 0, selected becomes -1, splice removes entries without recording them, and every card keeps the full phrase with no XXXX while the crack-time formula still runs on the original word count.",
+        "artifact": "agents/hunter-entropy/artifacts/check-output.txt"
+      },
+      {
+        "agent_id": "hunter-entropy",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/sjcl-bip39.js"
+        ],
+        "invariant": "Hashed mnemonic-length mode must preserve all 256 SHA-256 bits before truncation, including leading zero bits.",
+        "method": "local",
+        "result": "javascript-biginteger parse of 200 SHA-256 hex digests, padded while length % 256 != 0, matched the integer bit strings with 0 mismatches. This includes digests whose minimal binary form is shorter than 256 bits.",
+        "artifact": "agents/hunter-entropy/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-03",
+        "reviewed_paths": [
+          "src/js/index.js"
+        ],
+        "invariant": "Each card hides exactly one third of the word indexes, any two cards reconstruct the phrase, and one card does not contain the mnemonic. A degenerate shuffle should fail closed and show an error instead of three full copies.",
+        "method": "local",
+        "result": "All three hash words produce seed 0. On the abandon fixture every selected index is -1, each card missing count is 0, and each card text is the full phrase. The warning is still Time to hack with only one card: 109 seconds. That fixture's real sjcl word hides 4 words per card and reconstructs from every pair. The same loop on 2000 other 12-word phrases, hashed with this repository's sjcl, hid 4 words per card and reconstructed from every pair, with no seed of 0.",
+        "artifact": "agents/verifier-03/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-01",
+        "reviewed_paths": [
+          "src/js/entropy.js",
+          "src/js/index.js"
+        ],
+        "invariant": "If the current entropy value yields no symbols in the active alphabet, the page should clear the mnemonic, split cards, and derived keys and show an error, as it already does for a blank field.",
+        "method": "local",
+        "result": "The hex value autodetected as hexadecimal, kept 128 bits, and Mnemonic.toMnemonic set the phrase to \"abuse boss fly battle rubber wasp afraid hamster guide essence vibrant tattoo\", after which phraseChanged ran. Entropy.fromString(\"zzzz\") returned the card alphabet with zero events and an empty bit string. setMnemonicFromEntropy then returned without changing that phrase, after setting the bit and word counts to 0. entropyChanged called only hidePending: clearDisplay and phraseChanged did not run, so the phrase and the address list from the hex value stayed and no validation error was shown. ???? and gggg did the same. A whitespace-only value took the blank branch, cleared the phrase, and showed Blank entropy.",
+        "artifact": "agents/verifier-01/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "bip39.entropy.split-card-lcg-zero-seed",
+      "bip39.entropy.filtered-empty-keeps-prior-mnemonic"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "hasStrongRandom and Mnemonic.generate test that window.crypto is non-null, not that getRandomValues is a function. A missing function throws before a phrase is saved, so there is no Math.random fallback, but the in-page warning described in the entropy notes is not shown.",
+      "Raw entropy keeps the tail of the bit string so the length is a multiple of 32. The comment above that slice says the trailing bits are discarded. The kept tail of an unbiased stream is unbiased; the comment and the slice disagree.",
+      "Hashed mnemonic-length mode hashes entropy.cleanStr. Hex case is preserved there, while raw mode lowercases before the bit lookup, so AA and aa differ only in the non-default hashed mode. The 256-bit padding through javascript-biginteger matched all 200 checked digests.",
+      "The split-card crack time uses wordCount*10/3, which is the missing-word entropy after the checksum, and it is conservative for ordinary 12, 15, 18, 21, and 24 word phrases. zxcvbn on the filtered events saturates at centuries for random 32-digit strings and correctly rates patterned strings as fast; it is a password estimate of the character string, not a PBKDF2 cost for the mnemonic."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fjs%2Fjsbip39.js%23Mnemonic.toSeed::src%2Fjs%2Findex.js%23findPhraseErrors::src%2Fderivation::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "canonical_refs": {
+      "surface": "src/js/jsbip39.js#Mnemonic.toSeed",
+      "boundary": "src/js/index.js#findPhraseErrors",
+      "subsystem": "src/derivation",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "BIP39 mnemonic normalization, wordlist validation, checksum check, PBKDF2-HMAC-SHA512",
+    "boundary": "NFKD normalization, 2048-word membership, SHA-256 checksum bits, PBKDF2_ROUNDS / sjcl count || 1000",
+    "subsystem": "src/derivation",
+    "attack_class": "Cryptography and secrets",
+    "starting_paths": [
+      "src/js/jsbip39.js",
+      "src/js/sjcl-bip39.js",
+      "src/js/index.js",
+      "src/js/wordlist_english.js",
+      "src/js/wordlist_japanese.js",
+      "src/index.html"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "Single-operator offline HTML tool with no authentication, sessions, or multi-tenant authorization boundary."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Resource and file handling",
+        "reason": "No runtime filesystem reads/writes or network SSRF; compile.py static file inlining is covered under supply-chain build inputs."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-deriv39",
+    "reviewed_paths": [
+      "src/index.html",
+      "src/js/index.js",
+      "src/js/jsbip39.js",
+      "src/js/sjcl-bip39.js",
+      "src/js/wordlist_english.js",
+      "src/js/wordlist_french.js",
+      "src/js/wordlist_japanese.js",
+      "src/js/wordlist_korean.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-deriv39",
+        "reviewed_paths": [
+          "src/js/jsbip39.js",
+          "src/js/sjcl-bip39.js",
+          "src/js/wordlist_english.js",
+          "src/js/wordlist_japanese.js",
+          "src/js/wordlist_french.js",
+          "src/js/wordlist_korean.js"
+        ],
+        "invariant": "With PBKDF2_ROUNDS 2048, a BIP39 mnemonic is NFKD-normalized, checksummed with SHA-256, and stretched with PBKDF2-HMAC-SHA512 for 2048 iterations to the published 512-bit seed.",
+        "method": "local",
+        "result": "The published English vector abandon…about with passphrase TREZOR and with an empty passphrase matched Node crypto.pbkdf2Sync SHA-512 at 2048 iterations (2048 HMAC calls) for both the string \"2048\" and the number 2048. The string \"4096\" matched 4096 iterations. Random and high-bit entropies for English, Japanese, French, and Korean produced the same mnemonic, checksum accept/reject, and seed as an independent SHA-256 implementation. All ten wordlists have 2048 unique NFKD-stable words and no whitespace inside a word. Japanese ASCII spaces are rejoined as U+3000 before the KDF. Composed and decomposed passphrases derive the same seed.",
+        "artifact": "agents/hunter-deriv39/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-deriv39",
+        "reviewed_paths": [
+          "src/js/jsbip39.js",
+          "src/js/sjcl-bip39.js",
+          "src/js/index.js",
+          "src/index.html"
+        ],
+        "invariant": "The PBKDF2 iteration count must be the positive integer selected in the UI. A missing, zero, or non-numeric count must be rejected, and constructing a Mnemonic must not replace that integer.",
+        "method": "local",
+        "result": "On the official abandon/TREZOR vector, PBKDF2_ROUNDS \"custom\" ran 1 HMAC call and matched a 1-iteration seed; \"\" , numeric 0, null, and undefined ran 1000 calls and matched a 1000-iteration seed; the string \"0\" ran 1 call. None of those seeds matched the published 2048-round seed. Setting PBKDF2_ROUNDS to \"5000\" and then constructing Mnemonic while the rounds select value was \"custom\" replaced the global with \"custom\", and toSeed then ran 1 iteration. A negative count throws before any HMAC call.",
+        "artifact": "agents/hunter-deriv39/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "hunter-deriv39",
+        "reviewed_paths": [
+          "src/js/index.js",
+          "src/js/jsbip39.js",
+          "src/js/wordlist_korean.js"
+        ],
+        "invariant": "Wordlist membership and the SHA-256 checksum must be evaluated on the NFKD form of the phrase against the language of that normalized phrase.",
+        "method": "local",
+        "result": "Every sampled NFC Korean mnemonic (30/30, plus the 16-byte 0x5A fixture) was detected as english and rejected by findPhraseErrors with a not-in-wordlist error whose suggestion was the English word about. The same phrase in the wordlist's NFKD form was detected as korean and accepted. Mnemonic.toSeed of the NFC phrase matched the 2048-round BIP39 seed of the NFKD phrase, so the KDF would have been correct had membership used the normalized Korean list. Random NFC French and Japanese phrases were still detected as the correct language and accepted (0/30 rejected).",
+        "artifact": "agents/hunter-deriv39/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-05",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "src/js/jsbip39.js",
+          "src/js/sjcl-bip39.js"
+        ],
+        "invariant": "Seed derivation uses a validated positive integer iteration count equal to the value shown in the rounds control. The BIP39 default is 2048. A blank, zero, negative, or non-numeric count is rejected and does not change the displayed seed. Constructing a mnemonic helper for another language keeps the count the operator entered.",
+        "method": "local",
+        "result": "String and numeric 2048 each made 2048 HMAC-SHA512 calls and matched the published TREZOR seed c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04 and Node crypto.pbkdf2Sync. The string 4096 made 4096 calls and the string 5000 made 5000 calls, each matching Node at that count. The count custom made 1 call and matched the 1-iteration seed prefix 93b97bc5354ec701. An empty string, numeric 0, null, and undefined each made 1000 calls and matched the 1000-iteration seed prefix 68124db554a3e7ba. The strings 0, 00, and abc each made 1 call and matched the 1-iteration seed. After the count was 5000, constructing Mnemonic while the select value was custom replaced it with custom, and toSeed on the new mnemonic and on the cached English mnemonic performed 1 iteration. With the custom value 2048, loose equality hid the inc",
+        "artifact": "agents/verifier-05/artifacts/check-result.json"
+      },
+      {
+        "agent_id": "verifier-04",
+        "reviewed_paths": [
+          "src/index.html",
+          "src/js/index.js",
+          "src/js/wordlist_korean.js"
+        ],
+        "invariant": "Language detection, 2048-word membership, and the SHA-256 checksum all run on the NFKD form of the mnemonic. A Korean mnemonic typed or pasted in NFC is accepted as Korean and derives the same seed as its NFKD form. A phrase that matches no list does not select English merely because every score is zero.",
+        "method": "local",
+        "result": "The NFC sentence was detected as english and findPhraseErrors returned \"비닐 not in wordlist, did you mean able?\". The NFKD sentence was detected as korean and accepted. toSeed of the NFC sentence matched the 2048-iteration BIP39 seed of the NFKD sentence, including Node crypto.pbkdf2Sync SHA-512 and 2048 HMAC-SHA512 calls. The same english detection and rejection happened for all 30 distinct 16-byte NFC Korean mnemonics. The unmatched NFKD word was passed to console.log. location.hash #korean left the detection as english.",
+        "artifact": "agents/verifier-04/artifacts/check-result.json"
+      }
+    ],
+    "result_fingerprints": [
+      "bip39.pbkdf2.unvalidated-iteration-count",
+      "bip39.mnemonic.membership-before-nfkd"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "Mnemonic.check compares checksum bit strings with ==. The comparison is local to the page and is not presented to a remote oracle.",
+      "Selecting the numeric preset 4096 produces 4096 PBKDF2 iterations and matched the independent oracle. An explicit positive custom integer is likewise honored for a language whose Mnemonic object is already cached.",
+      "findPhraseErrors logs the unmatched token with console.log. For an ordinary typo that token is the mistyped word.",
+      "U+00A8 and the other spacing accents decompose under NFKD into a space plus a combining mark, so normalizing before splitting disagrees with splitting before normalizing. No official wordlist word contains those characters.",
+      "findPhraseErrors accepts any non-empty multiple of 3 words, including 3, 6, and 9. The generator control already warns that fewer than 12 words are guessable, and those lengths are offered there on purpose."
+    ]
+  }
+]
