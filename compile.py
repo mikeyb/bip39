@@ -31,10 +31,13 @@ for script in scripts:
 stylesFinder = re.compile("""<link rel="stylesheet" href="(.*)">""")
 styles = stylesFinder.findall(page)
 
+fontFaceFinder = re.compile(r"@font-face\s*\{[^}]*\}", re.DOTALL)
+
 for style in styles:
     filename = os.path.join("src", style)
     s = open(filename, "r", encoding="utf-8")
-    styleContent = "<style>%s</style>" % s.read()
+    css = fontFaceFinder.sub("", s.read())
+    styleContent = "<style>%s</style>" % css
     s.close()
     styleTag = """<link rel="stylesheet" href="%s">""" % style
     page = page.replace(styleTag, styleContent)

@@ -7,7 +7,7 @@
     var bip32RootKey = null;
     var bip32ExtendedKey = null;
     var network = libs.bitcoin.networks.bitcoin;
-    var addressRowTemplate = $("#address-row-template");
+    var addressRowTemplateEl = document.getElementById("address-row-template");
 
     var showIndex = true;
     var showAddress = true;
@@ -160,17 +160,17 @@
     }
 
     function clearDerivedStateFromInvalidEntropy() {
+        clearStaleDerivedFromValidation();
+    }
+
+    function clearStaleDerivedFromValidation() {
         seed = null;
         bip32RootKey = null;
         bip32ExtendedKey = null;
         DOM.seed.val("");
+        DOM.phraseSplit.val("");
         clearAddressesList();
         clearKeys();
-        DOM.bip49accountXprv.val("");
-        DOM.bip49accountXpub.val("");
-        DOM.bip84accountXprv.val("");
-        DOM.bip84accountXpub.val("");
-        DOM.bip85Field.val("");
     }
 
     function rejectPbkdf2Rounds() {
@@ -360,6 +360,7 @@
         var phrase = DOM.phrase.val();
         var errorText = findPhraseErrors(phrase);
         if (errorText) {
+            clearStaleDerivedFromValidation();
             showValidationError(errorText);
             return;
         }
@@ -384,6 +385,7 @@
             // Calculate and display for mnemonic
             var errorText = findPhraseErrors(phrase);
             if (errorText) {
+                clearStaleDerivedFromValidation();
                 showValidationError(errorText);
                 return;
             }
@@ -403,6 +405,7 @@
             var rootKeyBase58 = DOM.rootKey.val();
             var errorText = validateRootKey(rootKeyBase58);
             if (errorText) {
+                clearStaleDerivedFromValidation();
                 showValidationError(errorText);
                 return;
             }
@@ -527,6 +530,7 @@
         DOM.rootKey.val(rootKeyBase58);
         var errorText = validateRootKey(rootKeyBase58);
         if (errorText) {
+            clearStaleDerivedFromValidation();
             showValidationError(errorText);
             return;
         }
@@ -541,6 +545,7 @@
         var rootKeyBase58 = DOM.rootKey.val();
         var errorText = validateRootKey(rootKeyBase58);
         if (errorText) {
+            clearStaleDerivedFromValidation();
             showValidationError(errorText);
             return;
         }
@@ -1720,10 +1725,16 @@
         DOM.extendedPubKey.val("");
         DOM.bip44accountXprv.val("");
         DOM.bip44accountXpub.val("");
+        DOM.bip49accountXprv.val("");
+        DOM.bip49accountXpub.val("");
+        DOM.bip84accountXprv.val("");
+        DOM.bip84accountXpub.val("");
+        DOM.bip85Field.val("");
     }
 
     function addAddressToList(indexText, address, pubkey, privkey) {
-        var row = $(addressRowTemplate.html());
+        var rowNode = addressRowTemplateEl.content.querySelector("tr").cloneNode(true);
+        var row = $(rowNode);
         // Elements
         var indexCell = row.find(".index span");
         var addressCell = row.find(".address span");

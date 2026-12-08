@@ -2,6 +2,7 @@
 <html>
     <head lang="en">
         <meta charset="utf-8" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
         <title>BIP39 - Mnemonic Code</title>
         <link rel="stylesheet" href="css/bootstrap.css">
         <link rel="stylesheet" href="css/app.css">
@@ -27,7 +28,7 @@
                                 <p>You can enter an existing BIP39 mnemonic, or generate a new random one. Typing your own twelve words will probably not work how you expect, since the words require a particular structure (the last word contains a checksum).</p>
                                 <p>
                                     For more info see the
-                                    <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki" target="_blank">BIP39 spec</a>.
+                                    <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki" target="_blank" rel="noopener noreferrer">BIP39 spec</a>.
                                 </p>
 
                                 <p>
@@ -245,7 +246,7 @@
                             <div  class="splitMnemonic hidden">
                                 <label for="phrase" class="col-sm-2 control-label">BIP39 Split Mnemonic</label>
                                 <div class="col-sm-10">
-                                    <textarea id="phraseSplit" class="phraseSplit private-data form-control" title="Only 2 of 3 cards needed to recover." rows="3"></textarea>
+                                    <textarea id="phraseSplit" class="phraseSplit private-data form-control" title="Only 2 of 3 cards needed to recover." rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
                                     <p class="help-block">
                                         <span id="phraseSplitWarn" class="phraseSplitWarn"></span>
                                     </p>
@@ -317,7 +318,7 @@
                                     </p>
                                     <p>
                                     Please read the
-                                    <a href="https://github.com/bitcoin/bips/blob/master/bip-0085.mediawiki" target="_blank">
+                                    <a href="https://github.com/bitcoin/bips/blob/master/bip-0085.mediawiki" target="_blank" rel="noopener noreferrer">
                                         BIP85 spec
                                     </a>
                                     for more information.
@@ -389,6 +390,10 @@
                                     class="bip85Field private-data form-control"
                                     title="BIP85 Child Key"
                                     rows="3"
+                                    autocomplete="off"
+                                    autocorrect="off"
+                                    autocapitalize="off"
+                                    spellcheck="false"
                                 ></textarea>
                             </div>
                         </div>
@@ -436,12 +441,12 @@
                                 <div class="col-sm-10">
                                     <p>
                                         For more info see the
-                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki" target="_blank">BIP44 spec</a>.
+                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki" target="_blank" rel="noopener noreferrer">BIP44 spec</a>.
                                     </p>
                                 </div>
                                 <div class="form-group">
                                     <label for="purpose-bip44" class="col-sm-2 control-label">
-                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#purpose" target="_blank">Purpose</a>
+                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#purpose" target="_blank" rel="noopener noreferrer">Purpose</a>
                                     </label>
                                     <div class="col-sm-10">
                                         <input id="purpose-bip44" type="text" class="purpose form-control" value="44" readonly>
@@ -449,7 +454,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="coin-bip44" class="col-sm-2 control-label">
-                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#registered-coin-types" target="_blank">Coin</a>
+                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#registered-coin-types" target="_blank" rel="noopener noreferrer">Coin</a>
                                     </label>
                                     <div class="col-sm-10">
                                         <input id="coin-bip44" type="text" class="coin form-control" value="0" readonly>
@@ -457,7 +462,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="account-bip44" class="col-sm-2 control-label">
-                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#account" target="_blank">Account</a>
+                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#account" target="_blank" rel="noopener noreferrer">Account</a>
                                     </label>
                                     <div class="col-sm-10">
                                         <input id="account-bip44" type="text" class="account form-control" value="0">
@@ -465,7 +470,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="change-bip44" class="col-sm-2 control-label">
-                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#change" target="_blank">External / Internal</a>
+                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#change" target="_blank" rel="noopener noreferrer">External / Internal</a>
                                     </label>
                                     <div class="col-sm-10">
                                       <input id="change-bip44" type="text" class="change form-control" value="0">
@@ -516,7 +521,7 @@
                                 <div class="col-sm-10">
                                     <p>
                                         For more info see the
-                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" target="_blank">BIP32 spec</a>
+                                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" target="_blank" rel="noopener noreferrer">BIP32 spec</a>
                                     </p>
                                 </div>
                                 <div class="form-group">
@@ -542,7 +547,7 @@
                                         </p>
                                         <p class="form-control no-border">
                                             For more info see the
-                                            <a href="https://github.com/bitcoin/bitcoin/pull/8035" target="_blank">Bitcoin Core BIP32 implementation</a>
+                                            <a href="https://github.com/bitcoin/bitcoin/pull/8035" target="_blank" rel="noopener noreferrer">Bitcoin Core BIP32 implementation</a>
                                         </p>
                                     </div>
                                 </div>
@@ -555,7 +560,7 @@
                                         </p>
                                         <p class="form-control no-border">
                                             <span>For more info see</span>
-                                            <a href="https://multibit.org/" target="_blank">MultiBit HD</a>
+                                            <a href="https://multibit.org/" target="_blank" rel="noopener noreferrer">MultiBit HD</a>
                                         </p>
                                     </div>
                                 </div>
@@ -568,7 +573,7 @@
                                         </p>
                                         <p class="form-control no-border">
                                             <span>Can be used with</span>:
-                                            <a href="https://blockchain.info/" target="_blank">blockchain.info</a>
+                                            <a href="https://blockchain.info/" target="_blank" rel="noopener noreferrer">blockchain.info</a>
                                         </p>
                                     </div>
                                 </div>
@@ -590,12 +595,12 @@
                                     <div class="col-sm-10">
                                         <p>
                                             For more info see the
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0049.mediawiki" target="_blank">BIP49 spec</a>.
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0049.mediawiki" target="_blank" rel="noopener noreferrer">BIP49 spec</a>.
                                         </p>
                                     </div>
                                     <div class="form-group">
                                         <label for="purpose-bip49" class="col-sm-2 control-label">
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#purpose" target="_blank">Purpose</a>
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#purpose" target="_blank" rel="noopener noreferrer">Purpose</a>
                                         </label>
                                         <div class="col-sm-10">
                                             <input id="purpose-bip49" type="text" class="purpose form-control" value="49" readonly>
@@ -603,7 +608,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="coin-bip49" class="col-sm-2 control-label">
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#registered-coin-types" target="_blank">Coin</a>
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#registered-coin-types" target="_blank" rel="noopener noreferrer">Coin</a>
                                         </label>
                                         <div class="col-sm-10">
                                             <input id="coin-bip49" type="text" class="coin form-control" value="0" readonly>
@@ -611,7 +616,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="account-bip49" class="col-sm-2 control-label">
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#account" target="_blank">Account</a>
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#account" target="_blank" rel="noopener noreferrer">Account</a>
                                         </label>
                                         <div class="col-sm-10">
                                             <input id="account-bip49" type="text" class="account form-control" value="0">
@@ -619,7 +624,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="change-bip49" class="col-sm-2 control-label">
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#change" target="_blank">External / Internal</a>
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki#change" target="_blank" rel="noopener noreferrer">External / Internal</a>
                                         </label>
                                         <div class="col-sm-10">
                                             <input id="change-bip49" type="text" class="change form-control" value="0">
@@ -680,7 +685,7 @@
                                     <div class="col-sm-10">
                                         <p>
                                             For more info see the
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank">BIP141 spec</a>
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener noreferrer">BIP141 spec</a>
                                         </p>
                                     </div>
                                     <div class="form-group">
@@ -719,7 +724,7 @@
                                     <div class="col-sm-10">
                                         <p>
                                             For more info see the
-                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki" target="_blank">BIP84 spec</a>.
+                                            <a href="https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki" target="_blank" rel="noopener noreferrer">BIP84 spec</a>.
                                         </p>
                                     </div>
                                     <div class="form-group">
@@ -931,26 +936,26 @@
                     <h3>BIP32 <span class="small">Hierarchical Deterministic Wallets</span></h3>
                     <p>
                         Read more at the
-                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" target="_blank">official BIP32 spec</a>
+                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" target="_blank" rel="noopener noreferrer">official BIP32 spec</a>
                     </p>
                     <p>
                         See the demo at
-                        <a href="http://bip32.org/" target="_blank">bip32.org</a>
+                        <a href="https://bip32.org/" target="_blank" rel="noopener noreferrer">bip32.org</a>
                     </p>
                     <h3>BIP44 <span class="small">Multi-Account Hierarchy for Deterministic Wallets</span></h3>
                     <p>
                         Read more at the
-                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki" target="_blank">official BIP44 spec</a>
+                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki" target="_blank" rel="noopener noreferrer">official BIP44 spec</a>
                     </p>
                     <h3>BIP49 <span class="small">Derivation scheme for P2WPKH-nested-in-P2SH based accounts</span></h3>
                     <p>
                         Read more at the
-                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0049.mediawiki" target="_blank">official BIP49 spec</a>
+                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0049.mediawiki" target="_blank" rel="noopener noreferrer">official BIP49 spec</a>
                     </p>
                     <h3>BIP85 <span class="small">Deterministic Entropy From BIP32 Keychains</span></h3>
                     <p>
                         Read more at the
-                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0085.mediawiki" target="_blank">official BIP85 spec</a>
+                        <a href="https://github.com/bitcoin/bips/blob/master/bip-0085.mediawiki" target="_blank" rel="noopener noreferrer">official BIP85 spec</a>
                     </p>
                     <h3 id="entropy-notes">Entropy</h3>
                     <p>
@@ -959,7 +964,7 @@
                     <p>
                         <span>
                             Entropy values must be sourced from a
-                            <a href="https://en.wikipedia.org/wiki/Random_number_generation" target="_blank">strong source of randomness</a>.
+                            <a href="https://en.wikipedia.org/wiki/Random_number_generation" target="_blank" rel="noopener noreferrer">strong source of randomness</a>.
                         </span>
                         <span>This means flipping a fair coin, rolling a fair dice, noise measurements etc.</span>
                         <span>
@@ -974,19 +979,19 @@
                     <p>
                         <span>Storing entropy (such as keeping a deck of cards in a specific shuffled order) is unreliable compared to storing a mnemonic.</span>
                         <span>Instead of storing entropy, store the mnemonic generated from the entropy.</span>
-                        <span><a href="https://en.wikipedia.org/wiki/Steganography#Physical" target="_blank">Steganography</a> may be beneficial when storing the mnemonic.</span>
+                        <span><a href="https://en.wikipedia.org/wiki/Steganography#Physical" target="_blank" rel="noopener noreferrer">Steganography</a> may be beneficial when storing the mnemonic.</span>
                     </p>
                     <p>
                         <span>
                             The random mnemonic generator on this page uses a
-                            <a href="https://developer.mozilla.org/en-US/docs/Web/API/RandomSource/getRandomValues" target="_blank">cryptographically secure random number generator</a>.
+                            <a href="https://developer.mozilla.org/en-US/docs/Web/API/RandomSource/getRandomValues" target="_blank" rel="noopener noreferrer">cryptographically secure random number generator</a>.
                         </span>
                         <span>The built in random generator can generally be trusted more than your own intuition about randomness.</span>
                         <span>If cryptographic randomness isn't available in your browser, this page will show a warning and the generate button will not work.</span>
                         <span>In that case you might choose to use your own source of entropy.</span>
                     </p>
                     <p>
-                        <a href="https://bitcointalk.org/index.php?topic=311000.msg3345309#msg3345309" target="_blank">You are not a good source of entropy.</a>
+                        <a href="https://bitcointalk.org/index.php?topic=311000.msg3345309#msg3345309" target="_blank" rel="noopener noreferrer">You are not a good source of entropy.</a>
                     </p>
                     <p>
                         <span>Card entropy has been implemented assuming cards are replaced, not drawn one after another.</span>
@@ -1002,14 +1007,14 @@
                         </span>
                     </p>
                     <h3 id="PBKDF2-notes">PBKDF2</h3>
-                    <p><a href="https://learnmeabitcoin.com/technical/mnemonic#pbkdf2---password-based-key-derivation-function-2   " target="_blank">What is PBKDF2 (Password Based Key Derivation Function 2) ?</a></p>
-                    <p><span>Please refer to this <a href="https://en.wikipedia.org/wiki/PBKDF2" target="_blank">wikipedia article</a> for more detail.
-                    <span>Mail about PBKDF2 security <a href="https://lists.linuxfoundation.org/pipermail/bitcoin-dev/2016-July/012902.html" target="_blank">here</a>.</p>
-                    <p>Wallet software that implement BIP39 only use 2048 iterations as a norm. Increasing this parameter will increase security against brute force attack, but you will need to store this new parameter. However, as long as you back up your BIP39 seed there will not be risk to lost your fund. To access them with custom PBKDF2 iterations, use this file (or <a href="https://stuff.birkenstab.de/pbkdf2/" target="_blank">other</a>) to compute your targeted BIP39 seed.</p>
+                    <p><a href="https://learnmeabitcoin.com/technical/mnemonic#pbkdf2---password-based-key-derivation-function-2   " target="_blank" rel="noopener noreferrer">What is PBKDF2 (Password Based Key Derivation Function 2) ?</a></p>
+                    <p><span>Please refer to this <a href="https://en.wikipedia.org/wiki/PBKDF2" target="_blank" rel="noopener noreferrer">wikipedia article</a> for more detail.
+                    <span>Mail about PBKDF2 security <a href="https://lists.linuxfoundation.org/pipermail/bitcoin-dev/2016-July/012902.html" target="_blank" rel="noopener noreferrer">here</a>.</p>
+                    <p>Wallet software that implement BIP39 only use 2048 iterations as a norm. Increasing this parameter will increase security against brute force attack, but you will need to store this new parameter. However, as long as you back up your BIP39 seed there will not be risk to lost your fund. To access them with custom PBKDF2 iterations, use this file (or <a href="https://stuff.birkenstab.de/pbkdf2/" target="_blank" rel="noopener noreferrer">other</a>) to compute your targeted BIP39 seed.</p>
                     <p>Using less than 2048 PBKDF2 iterations is insecure without strong optional BIP39 Passphrase.</p>
                     <h3>License</h3>
                     <p>
-                    <span>Please refer to <a href="https://github.com/iancoleman/bip39/blob/master/LICENSE" target="_blank">the software license</a> for more detail.
+                    <span>Please refer to <a href="https://github.com/iancoleman/bip39/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">the software license</a> for more detail.
                     </span>
                     </p>
                     <p>The software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event shall the authors or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the software or the use or other dealings in the software.</p>
@@ -1068,7 +1073,7 @@
                     <p>
                         <span>Get the source code from the repository</span>
                         -
-                        <a href="https://github.com/iancoleman/bip39" target="_blank">
+                        <a href="https://github.com/iancoleman/bip39" target="_blank" rel="noopener noreferrer">
                             https://github.com/iancoleman/bip39
                         </a>
                     </p>
@@ -1077,35 +1082,35 @@
 
                     <p>
                         <span>BitcoinJS - </span>
-                        <a href="https://github.com/bitcoinjs/bitcoinjs-lib" target="_blank">
+                        <a href="https://github.com/bitcoinjs/bitcoinjs-lib" target="_blank" rel="noopener noreferrer">
                             https://github.com/bitcoinjs/bitcoinjs-lib
                         </a>
                     </p>
 
                     <p>
                         <span>jsBIP39 - </span>
-                        <a href="https://github.com/iancoleman/jsbip39" target="_blank">
+                        <a href="https://github.com/iancoleman/jsbip39" target="_blank" rel="noopener noreferrer">
                             https://github.com/iancoleman/jsbip39
                         </a>
                     </p>
 
                     <p>
                         <span>sjcl - </span>
-                        <a href="https://github.com/bitwiseshiftleft/sjcl" target="_blank">
+                        <a href="https://github.com/bitwiseshiftleft/sjcl" target="_blank" rel="noopener noreferrer">
                             https://github.com/bitwiseshiftleft/sjcl
                         </a>
                     </p>
 
                     <p>
                         <span>jQuery - </span>
-                        <a href="https://jquery.com/" target="_blank">
+                        <a href="https://jquery.com/" target="_blank" rel="noopener noreferrer">
                             https://jquery.com/
                         </a>
                     </p>
 
                     <p>
                         <span>Twitter Bootstrap - </span>
-                        <a href="http://getbootstrap.com/" target="_blank">
+                        <a href="https://getbootstrap.com/" target="_blank" rel="noopener noreferrer">
                             http://getbootstrap.com/
                         </a>
                     </p>
@@ -1128,14 +1133,14 @@
             <div class="feedback">Loading...</div>
         </div>
 
-        <script type="text/template" id="address-row-template">
+        <template id="address-row-template">
             <tr>
                 <td class="index"><span></span></td>
                 <td class="address"><span data-show-qr></span></td>
                 <td class="pubkey"><span data-show-qr></span></td>
                 <td class="privkey private-data"><span data-show-qr></span></td>
             </tr>
-        </script>
+        </template>
         <script src="js/jquery-3.2.1.js"></script>
         <script src="js/bootstrap.js"></script>
         <script src="js/bip39-libs.js"></script>
