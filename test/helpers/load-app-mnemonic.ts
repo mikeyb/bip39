@@ -24,8 +24,13 @@ export type AppMnemonicApi = {
 
 let cached: AppMnemonicApi | null = null;
 
+const DEFAULT_PBKDF2_ROUNDS = 2048;
+
 export function loadAppMnemonic(): AppMnemonicApi {
-  if (cached) return cached;
+  if (cached) {
+    cached.setPbkdf2Rounds(DEFAULT_PBKDF2_ROUNDS);
+    return cached;
+  }
 
   const window = new Window({ url: "http://localhost/" });
   const { document } = window;
@@ -92,5 +97,6 @@ export function loadAppMnemonic(): AppMnemonicApi {
       g.PBKDF2_ROUNDS = rounds;
     },
   };
+  cached.setPbkdf2Rounds(DEFAULT_PBKDF2_ROUNDS);
   return cached;
 }
