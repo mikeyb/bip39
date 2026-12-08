@@ -26,16 +26,25 @@ async function firstAddressInTable(page: import("@playwright/test").Page): Promi
 }
 
 test.describe("audit known bugs (expected failures)", () => {
-  test.fail("#2 custom PBKDF2 with empty custom field must use 2048-round seed", async ({ page }) => {
-    await openApp(page);
-    await page.locator(".use-entropy").click();
-    await page.locator(".pbkdf2-rounds").selectOption("custom");
-    await page.locator("#pbkdf2-custom-input").fill("");
-    await page.locator("#entropy").fill(ABANDON_ENTROPY_HEX);
-    await expect.poll(() => page.locator("#phrase").inputValue()).toContain("abandon");
-    const seed = await page.locator("#seed").inputValue();
-    expect(seed).toBe(STANDARD_BIP39_SEED_2048);
-  });
+  test.fail(
+    "#2 custom PBKDF2 with empty custom field must use 2048-round seed for hex zero entropy",
+    async ({ page }) => {
+      await openApp(page);
+      await page.locator(".use-entropy").click();
+      // User intent: 32-byte hex entropy (BIP39 test vector), not binary string "000…0".
+      await page.locator('input[name="entropy-type"][value="hexadecimal"]').check();
+      await page.locator(".pbkdf2-rounds").selectOption("custom");
+      await page.locator("#pbkdf2-custom-input").fill("");
+      await page.locator("#entropy").fill(ABANDON_ENTROPY_HEX);
+      await expect
+        .poll(() => page.locator("#phrase").inputValue(), { timeout: 3_000 })
+        .toMatch(/\S/);
+      const phrase = await page.locator("#phrase").inputValue();
+      const seed = await page.locator("#seed").inputValue();
+      expect(phrase).toBe(GOLDEN_MNEMONIC);
+      expect(seed).toBe(STANDARD_BIP39_SEED_2048);
+    },
+  );
 
   test.describe("with standard abandon mnemonic", () => {
     test.beforeEach(async ({ page }) => {
@@ -57,7 +66,13 @@ test.describe("audit known bugs (expected failures)", () => {
         await page.locator("#bip85-application").selectOption("bip39");
         await page.locator("#bip85-mnemonic-length").selectOption("12");
         await page.locator("#bip85-index").fill("0x10");
-        await expect.poll(() => page.locator("#bip85Field").inputValue()).not.toBe("");
+        // calcBip85 runs synchronously on input; settle after the handler runs.
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            }),
+        );
         const out = await page.locator("#bip85Field").inputValue();
         expect(out).toBe("");
       },
