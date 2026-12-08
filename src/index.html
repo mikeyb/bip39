@@ -17,6 +17,10 @@
 
             <h1 class="text-center">Mnemonic Code Converter</h1>
             <p class="version">v0.5.6</p>
+            <p class="text-muted text-center">
+                Removed coins: use unmaintained archive
+                <a href="https://github.com/mikeyb/bip39/releases/tag/v0.5.6-legacy" target="_blank" rel="noopener noreferrer">v0.5.6-legacy</a>.
+            </p>
             <hr>
             <div class="row">
                 <div class="col-md-12">
@@ -279,6 +283,24 @@
                                 <select id="network-phrase" class="network form-control">
                                     <!-- populated by javascript -->
                                 </select>
+                            </div>
+                        </div>
+                        <div class="form-group custom-slip44-banner hidden">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10">
+                                <div class="alert alert-info" role="alert">
+                                    SLIP-44 defines only the BIP44 coin index, not elliptic curve, hash function, or address prefix.
+                                    Keys below use Bitcoin-style secp256k1 encoding; no coin-specific address is shown.
+                                    See the
+                                    <a href="https://github.com/satoshilabs/slips/blob/master/slip-0044.md" target="_blank" rel="noopener noreferrer">SLIP-0044 registry</a>.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group custom-coin-id-container hidden">
+                            <label for="custom-coin-id" class="col-sm-2 control-label">Coin ID</label>
+                            <div class="col-sm-10">
+                                <input id="custom-coin-id" type="text" inputmode="numeric" class="form-control" value="0" pattern="[0-9]*" autocomplete="off">
+                                <p class="help-block custom-coin-id-error text-danger hidden"></p>
                             </div>
                         </div>
                         <div class="form-group">
@@ -1147,12 +1169,7 @@
         <script src="js/bitcoinjs-extensions.js"></script>
         <script src="js/segwit-parameters.js"></script>
         <script src="js/ripple-util.js"></script>
-        <script src="js/jingtum-util.js"></script>
-        <script src="js/casinocoin-util.js"></script>
         <script src="js/cosmos-util.js"></script>
-        <script src="js/eos-util.js"></script>
-        <script src="js/fio-util.js"></script>
-        <script src="js/xwc-util.js"></script>
         <script src="js/sjcl-bip39.js"></script>
         <script src="js/wordlist_english.js"></script>
         <script src="js/wordlist_japanese.js"></script>

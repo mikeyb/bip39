@@ -21,7 +21,7 @@ const COINS = [
   "BTC - Bitcoin",
   "BTC - Bitcoin Testnet",
   "BTC - Bitcoin RegTest",
-  "ETH - Ethereum",
+  "ETH (EVM Networks)",
   "LTC - Litecoin",
   "DOGE - Dogecoin",
   "BCH - Bitcoin Cash",

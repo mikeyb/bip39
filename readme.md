@@ -21,6 +21,9 @@ gpg --verify bip39-standalone.html.asc bip39-standalone.html
 
 Open the file in a browser by double clicking it.
 
+Need a coin removed from the default list? Use the unmaintained archive at git tag
+[`v0.5.6-legacy`](https://github.com/mikeyb/bip39/releases/tag/v0.5.6-legacy) (full pre-B1 coin list; no security updates).
+
 This can be compiled from source using the command `python compile.py`
 
 ## Usage
