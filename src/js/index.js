@@ -7,7 +7,7 @@
     var bip32RootKey = null;
     var bip32ExtendedKey = null;
     var network = libs.bitcoin.networks.bitcoin;
-    var addressRowTemplate = $("#address-row-template");
+    var addressRowTemplateEl = document.getElementById("address-row-template");
 
     var showIndex = true;
     var showAddress = true;
@@ -160,17 +160,29 @@
     }
 
     function clearDerivedStateFromInvalidEntropy() {
+        clearStaleDerivedFromValidation();
+    }
+
+    function clearDerivedOutputsOnly() {
+        bip32ExtendedKey = null;
+        clearAddressesList();
+        clearDerivedKeys();
+    }
+
+    function clearStaleDerivedFromValidation() {
         seed = null;
         bip32RootKey = null;
         bip32ExtendedKey = null;
         DOM.seed.val("");
+        DOM.phraseSplit.val("");
         clearAddressesList();
-        clearKeys();
-        DOM.bip49accountXprv.val("");
-        DOM.bip49accountXpub.val("");
-        DOM.bip84accountXprv.val("");
-        DOM.bip84accountXpub.val("");
-        DOM.bip85Field.val("");
+        clearDerivedKeys();
+        clearRootKey();
+    }
+
+    function clearStaleDerivedFromRootOrSeedValidation() {
+        bip32RootKey = null;
+        clearDerivedOutputsOnly();
     }
 
     function rejectPbkdf2Rounds() {
@@ -360,6 +372,7 @@
         var phrase = DOM.phrase.val();
         var errorText = findPhraseErrors(phrase);
         if (errorText) {
+            clearStaleDerivedFromValidation();
             showValidationError(errorText);
             return;
         }
@@ -384,6 +397,7 @@
             // Calculate and display for mnemonic
             var errorText = findPhraseErrors(phrase);
             if (errorText) {
+                clearStaleDerivedFromValidation();
                 showValidationError(errorText);
                 return;
             }
@@ -403,6 +417,7 @@
             var rootKeyBase58 = DOM.rootKey.val();
             var errorText = validateRootKey(rootKeyBase58);
             if (errorText) {
+                clearStaleDerivedFromRootOrSeedValidation();
                 showValidationError(errorText);
                 return;
             }
@@ -501,7 +516,7 @@
         // Warn if there is an existing mnemonic or passphrase.
         if (DOM.phrase.val().length > 0 || DOM.passphrase.val().length > 0) {
             if (!confirm("This will clear existing mnemonic and passphrase")) {
-                DOM.rootKey.val(bip32RootKey);
+                DOM.rootKey.val(bip32RootKey ? bip32RootKey.toBase58() : "");
                 return
             }
         }
@@ -511,6 +526,7 @@
         DOM.phrase.val("");
         DOM.phraseSplit.val("");
         DOM.passphrase.val("");
+        DOM.seed.val("");
         seed = null;
         if (rootKeyChangedTimeoutEvent != null) {
             clearTimeout(rootKeyChangedTimeoutEvent);
@@ -527,6 +543,7 @@
         DOM.rootKey.val(rootKeyBase58);
         var errorText = validateRootKey(rootKeyBase58);
         if (errorText) {
+            clearStaleDerivedFromRootOrSeedValidation();
             showValidationError(errorText);
             return;
         }
@@ -541,6 +558,7 @@
         var rootKeyBase58 = DOM.rootKey.val();
         var errorText = validateRootKey(rootKeyBase58);
         if (errorText) {
+            clearStaleDerivedFromRootOrSeedValidation();
             showValidationError(errorText);
             return;
         }
@@ -771,6 +789,7 @@
         // so catch all by adding visual privacy class to the root of the DOM
         if (DOM.privacyScreenToggle.prop("checked")) {
             $("body").addClass("visual-privacy");
+            destroyQr();
         }
         else {
             $("body").removeClass("visual-privacy");
@@ -1178,7 +1197,7 @@
         }
         // Check no hardened derivation path when using xpub keys
         var hardenedPath = path.indexOf("'") > -1;
-        var hardenedAddresses = bip32TabSelected() && DOM.hardenedAddresses.prop("checked");
+        var hardenedAddresses = DOM.hardenedAddresses.prop("checked");
         var hardened = hardenedPath || hardenedAddresses;
         var isXpubkey = bip32RootKey.isNeutered();
         if (hardened && isXpubkey) {
@@ -1371,11 +1390,11 @@
                     // BIP38 encode private key if required
                     if (useBip38) {
                         if(isGRS())
-                            privkey = libs.groestlcoinjsBip38.encrypt(keyPair.d.toBuffer(), false, bip38password, function(p) {
+                            privkey = libs.groestlcoinjsBip38.encrypt(keyPair.d.toBuffer(32), false, bip38password, function(p) {
                                 console.log("Progressed " + p.percent.toFixed(1) + "% for index " + index);
                             }, null, networks[DOM.network.val()].name.includes("Testnet"));
                         else
-                            privkey = libs.bip38.encrypt(keyPair.d.toBuffer(), false, bip38password, function(p) {
+                            privkey = libs.bip38.encrypt(keyPair.d.toBuffer(32), false, bip38password, function(p) {
                                 console.log("Progressed " + p.percent.toFixed(1) + "% for index " + index);
                             });
                     }
@@ -1720,10 +1739,16 @@
         DOM.extendedPubKey.val("");
         DOM.bip44accountXprv.val("");
         DOM.bip44accountXpub.val("");
+        DOM.bip49accountXprv.val("");
+        DOM.bip49accountXpub.val("");
+        DOM.bip84accountXprv.val("");
+        DOM.bip84accountXpub.val("");
+        DOM.bip85Field.val("");
     }
 
     function addAddressToList(indexText, address, pubkey, privkey) {
-        var row = $(addressRowTemplate.html());
+        var rowNode = addressRowTemplateEl.content.querySelector("tr").cloneNode(true);
+        var row = $(rowNode);
         // Elements
         var indexCell = row.find(".index span");
         var addressCell = row.find(".address span");
@@ -1753,7 +1778,11 @@
     }
 
     function hasStrongRandom() {
-        return 'crypto' in window && window['crypto'] !== null;
+        return (
+            typeof window.crypto !== "undefined" &&
+            window.crypto !== null &&
+            typeof window.crypto.getRandomValues === "function"
+        );
     }
 
     function disableForms() {
@@ -2188,6 +2217,9 @@
     }
 
     function createQr(e) {
+        if ($("body").hasClass("visual-privacy")) {
+            return;
+        }
         var content = e.target.textContent || e.target.value;
         if (content) {
             var qrEl = libs.kjua({

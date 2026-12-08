@@ -103,7 +103,9 @@ body {
     overflow-x: scroll;
     font-family: monospace;
 }
-.visual-privacy .private-data {
+.visual-privacy .private-data,
+.visual-privacy .csv,
+.visual-privacy .qr-container {
     display: none;
 }
 .text-weight-normal {
