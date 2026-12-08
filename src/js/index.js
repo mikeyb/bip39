@@ -703,8 +703,11 @@
         // try parsing using base network params
         // The bip85 lib only understands xpubs, so compute it
         var rootKey = HDNode.fromBase58(rootKeyBase58, network);
-        rootKey.keyPair.network = libs.bitcoin.networks['bitcoin']
-        var master = libs.bip85.BIP85.fromBase58(rootKey.toBase58());
+        var bip85RootBase58 = Bip32Scure.toBip85RootBase58(
+          rootKey,
+          libs.bitcoin.networks.bitcoin,
+        );
+        var master = libs.bip85.BIP85.fromBase58(bip85RootBase58);
 
         var result;
 

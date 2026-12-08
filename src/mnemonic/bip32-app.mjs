@@ -148,6 +148,24 @@ class CompatHDNode {
   }
 }
 
+/** Re-serialize root xprv with BIP32 version bytes (BIP85 only accepts xprv/xpub). */
+function toBip85RootBase58(compatNode, bip85Network) {
+  const hd = compatNode._hd;
+  if (!hd.privateKey) {
+    throw new Error("Neutered root key cannot be used for BIP85");
+  }
+  const versions = versionsFromNetwork(bip85Network);
+  const rebaked = new HDKey({
+    versions,
+    depth: hd.depth,
+    index: hd.index,
+    parentFingerprint: hd.parentFingerprint,
+    chainCode: hd.chainCode,
+    privateKey: hd.privateKey,
+  });
+  return rebaked.privateExtendedKey;
+}
+
 function fromSeedHex(seedHex, network) {
   const seed = hexToBytes(seedHex);
   const versions = versionsFromNetwork(network);
@@ -263,4 +281,5 @@ export {
   networkToBtcSigner,
   bytesToHex,
   uncompressedPubkeyFromPrivate,
+  toBip85RootBase58,
 };
