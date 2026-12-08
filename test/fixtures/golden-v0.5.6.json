@@ -66,7 +66,7 @@
         "privkey": "cNREak6acZyFCozMdabAUDCYaGmksJYgkG2i7QAWB4JcsyFaEhST"
       }
     ],
-    "ETH - Ethereum": [
+    "ETH (EVM Networks)": [
       {
         "index": "m/44'/60'/0'/0/0",
         "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",

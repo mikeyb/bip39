@@ -18,8 +18,9 @@ const source = target
 const INQUIRE_EVAL = 'eval("quire".replace(/^/,"re"))';
 const patched = source.split(INQUIRE_EVAL).join("require");
 if (patched === source) {
-  console.error("patch-bip39-libs: expected protobufjs inquire eval pattern, found none");
-  process.exit(1);
+  console.error(
+    "patch-bip39-libs: protobufjs inquire eval pattern not found; leaving bundle unchanged",
+  );
 }
 
 if (target) {

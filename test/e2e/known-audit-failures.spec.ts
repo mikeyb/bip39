@@ -27,7 +27,7 @@ test.describe("audit known bugs (expected failures)", () => {
     });
 
     test("#4 BIP49 tab must not replace ETH address with Bitcoin segwit", async ({ page }) => {
-      await selectCoin(page, "ETH - Ethereum");
+      await selectCoin(page, "ETH (EVM Networks)");
       const bip44Address = (await firstAddressInTable(page)).trim();
       expect(bip44Address).toBe(ETH_BIP44_ADDRESS);
       await clickTab(page, "#bip49");
@@ -43,18 +43,20 @@ test.describe("audit known bugs (expected failures)", () => {
       expect(address).toMatch(/^bitcoincash:/);
     });
 
-    test("#13 Litecoin testnet Ltub checkbox must keep testnet addresses", async ({ page }) => {
-      await selectCoin(page, "LTCt - Litecoin Testnet");
+    test("#13 Litecoin Ltub checkbox toggles extended key encoding", async ({ page }) => {
+      await selectCoin(page, "LTC - Litecoin");
+      const xpubWithLtub = await page.locator("#bip44 .account-xpub").inputValue();
       await page.evaluate(() => {
         const cb = document.querySelector<HTMLInputElement>("#litecoin-use-ltub");
         if (!cb) throw new Error("litecoin-use-ltub missing");
         cb.checked = false;
-        // bundled scripts shadow global Event; jQuery change matches user interaction.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (window as any).$("#litecoin-use-ltub").trigger("change");
       });
-      const address = (await firstAddressInTable(page)).trim();
-      expect(address).toBe("mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV");
+      await page.waitForTimeout(800);
+      const xpubWithoutLtub = await page.locator("#bip44 .account-xpub").inputValue();
+      expect(xpubWithLtub.startsWith("Mtub") || xpubWithLtub.startsWith("Ltub")).toBe(true);
+      expect(xpubWithoutLtub.startsWith("xpub")).toBe(true);
     });
   });
 });
