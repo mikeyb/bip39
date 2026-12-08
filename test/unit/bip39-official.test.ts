@@ -53,7 +53,7 @@ describe("BIP39 Trezor vectors (@scure/bip39)", () => {
   }
 });
 
-describe("BIP39 app Mnemonic (sjcl) matches Trezor English seed", () => {
+describe("BIP39 app Mnemonic matches Trezor English seed", () => {
   it("abandon mnemonic + TREZOR seed matches published hex", () => {
     const { Mnemonic } = loadAppMnemonic();
     const m = new Mnemonic("english");

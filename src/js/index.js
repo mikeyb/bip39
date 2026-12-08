@@ -1794,7 +1794,7 @@
             DOM.phraseSplitWarn.html("");
             return;
         }
-        var shuffle = splitPhraseCardGroups(wordCount, sjcl.hash.sha256.hash(phrase)[0]);
+        var shuffle = splitPhraseCardGroups(wordCount, sha256HashFirstWordUtf8(phrase));
         if (shuffle.error) {
             DOM.phraseSplit.val("");
             DOM.phraseSplitWarn.html(shuffle.error);
@@ -1862,8 +1862,7 @@
         var mnemonicLength = DOM.entropyMnemonicLength.val();
         if (mnemonicLength != "raw") {
             // Get bits by hashing entropy with SHA256
-            var hash = sjcl.hash.sha256.hash(entropy.cleanStr);
-            var hex = sjcl.codec.hex.fromBits(hash);
+            var hex = sha256HexUtf8(entropy.cleanStr);
             bits = libs.BigInteger.BigInteger.parse(hex, 16).toString(2);
             while (bits.length % 256 != 0) {
                 bits = "0" + bits;
