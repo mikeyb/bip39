@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "test:ci": "npm run build:standalone && npm run test && npm run test:e2e",
     "capture:golden": "node test/scripts/capture-golden.mjs",
-    "capture:bip32-parity": "node test/scripts/capture-bip32-parity.mjs"
+    "capture:bip32-parity": "node test/scripts/capture-bip32-parity.mjs",
+    "capture:per-coin-parity": "node test/scripts/capture-per-coin-parity.mjs"
   },
   "devDependencies": {
     "@noble/curves": "2.4.0",

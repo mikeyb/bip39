@@ -2361,6 +2361,14 @@
             },
         },
 {
+            name: "LTCt - Litecoin Testnet",
+            onSelect: function() {
+                network = libs.bitcoin.networks.litecointestnet;
+                setHdCoin(1);
+                DOM.litecoinLtubContainer.removeClass("hidden");
+            },
+        },
+{
             name: "TRX - Tron",
             onSelect: function() {
                 network = libs.bitcoin.networks.bitcoin;
