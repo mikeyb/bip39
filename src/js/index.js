@@ -526,6 +526,7 @@
         DOM.phrase.val("");
         DOM.phraseSplit.val("");
         DOM.passphrase.val("");
+        DOM.seed.val("");
         seed = null;
         if (rootKeyChangedTimeoutEvent != null) {
             clearTimeout(rootKeyChangedTimeoutEvent);

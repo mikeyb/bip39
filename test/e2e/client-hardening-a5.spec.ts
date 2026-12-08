@@ -129,6 +129,41 @@ test.describe("A5 client hardening", () => {
     expect(await page.locator("tbody.addresses tr").count()).toBe(0);
   });
 
+  test("confirming root-key edit clears seed so tab change cannot restore root from stale hex", async ({
+    page,
+  }) => {
+    await openApp(page);
+    await setPhrase(page, GOLDEN_MNEMONIC);
+    await expect(page.locator("#seed")).not.toHaveValue("");
+    const targetRoot = "not-a-valid-root-after-mnemonic-discard";
+    await page.evaluate(() => {
+      window.confirm = () => true;
+    });
+    await page.locator("#root-key").fill(targetRoot);
+    await page.waitForTimeout(1200);
+    await expect(page.locator("#phrase")).toHaveValue("");
+    await expect(page.locator("#seed")).toHaveValue("");
+    await clickTab(page, "#bip49");
+    await page.waitForTimeout(500);
+    await expect(page.locator("#seed")).toHaveValue("");
+    await expect(page.locator("#root-key")).toHaveValue(targetRoot);
+  });
+
+  test("failed seed validation does not clear the seed field via derived-state reset", async ({
+    page,
+  }) => {
+    await openApp(page);
+    await setPhrase(page, GOLDEN_MNEMONIC);
+    const goodSeed = await page.locator("#seed").inputValue();
+    await page.evaluate(() => {
+      window.confirm = () => true;
+    });
+    const badSeed = `${goodSeed}x`;
+    await page.locator("#seed").fill(badSeed);
+    await page.waitForTimeout(900);
+    await expect(page.locator("#seed")).toHaveValue(badSeed);
+  });
+
   test("privacy toggle hides CSV and blocks QR display", async ({ page }) => {
     await openApp(page);
     await setPhrase(page, GOLDEN_MNEMONIC);
