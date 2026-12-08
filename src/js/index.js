@@ -960,7 +960,6 @@
             var word = words[i];
             var language = getLanguage();
             if (WORDLISTS[language].indexOf(word) == -1) {
-                console.log("Finding closest match to " + word);
                 var nearestWord = findNearestWord(word);
                 return word + " not in wordlist, did you mean " + nearestWord + "?";
             }
@@ -1847,6 +1846,7 @@
             phrase = DOM.phrase.val();
         }
         if (phrase.length > 0) {
+            phrase = mnemonics.english.normalizeString(phrase);
             var words = phraseToWordArray(phrase);
             var languageMatches = {};
             for (l in WORDLISTS) {
@@ -1858,23 +1858,23 @@
                         languageMatches[l]++;
                     }
                 }
-                // Find languages with most word matches.
-                // This is made difficult due to commonalities between Chinese
-                // simplified vs traditional.
-                var mostMatches = 0;
-                var mostMatchedLanguages = [];
-                for (var l in languageMatches) {
-                    var numMatches = languageMatches[l];
-                    if (numMatches > mostMatches) {
-                        mostMatches = numMatches;
-                        mostMatchedLanguages = [l];
-                    }
-                    else if (numMatches == mostMatches) {
-                        mostMatchedLanguages.push(l);
-                    }
+            }
+            // Find languages with most word matches.
+            // This is made difficult due to commonalities between Chinese
+            // simplified vs traditional.
+            var mostMatches = 0;
+            var mostMatchedLanguages = [];
+            for (var l in languageMatches) {
+                var numMatches = languageMatches[l];
+                if (numMatches > mostMatches) {
+                    mostMatches = numMatches;
+                    mostMatchedLanguages = [l];
+                }
+                else if (numMatches == mostMatches && numMatches > 0) {
+                    mostMatchedLanguages.push(l);
                 }
             }
-            if (mostMatchedLanguages.length > 0) {
+            if (mostMatches > 0 && mostMatchedLanguages.length > 0) {
                 // Use first language and warn if multiple detected
                 language = mostMatchedLanguages[0];
                 if (mostMatchedLanguages.length > 1) {
@@ -1905,9 +1905,13 @@
     }
 
     function convertPhraseToNewLanguage() {
-        var oldLanguage = getLanguageFromPhrase();
+        var rawPhrase = DOM.phrase.val();
+        var oldPhrase = mnemonics.english.normalizeString(rawPhrase);
+        var oldLanguage = getLanguageFromPhrase(oldPhrase);
         var newLanguage = getLanguageFromUrl();
-        var oldPhrase = DOM.phrase.val();
+        if (!oldLanguage || !newLanguage) {
+            return rawPhrase;
+        }
         var oldWords = phraseToWordArray(oldPhrase);
         var newWords = [];
         for (var i=0; i<oldWords.length; i++) {
@@ -1944,20 +1948,22 @@
     }
 
     function writeSplitPhrase(phrase) {
-        var wordCount = phrase.split(/\s/g).length;
-        var left=[];
-        for (var i=0;i<wordCount;i++) left.push(i);
-        var group=[[],[],[]],
-            groupI=-1;
-        var seed = Math.abs(sjcl.hash.sha256.hash(phrase)[0])% 2147483647;
-        while (left.length>0) {
-            groupI=(groupI+1)%3;
-            seed = seed * 16807 % 2147483647;
-            var selected=Math.floor(left.length*(seed - 1) / 2147483646);
-            group[groupI].push(left[selected]);
-            left.splice(selected,1);
+        var words = phraseToWordArray(phrase);
+        var wordCount = words.length;
+        if (wordCount === 0) {
+            DOM.phraseSplit.val("");
+            DOM.phraseSplitWarn.html("");
+            return;
         }
-        var cards=[phrase.split(/\s/g),phrase.split(/\s/g),phrase.split(/\s/g)];
+        var shuffle = splitPhraseCardGroups(wordCount, sjcl.hash.sha256.hash(phrase)[0]);
+        if (shuffle.error) {
+            DOM.phraseSplit.val("");
+            DOM.phraseSplitWarn.html(shuffle.error);
+            DOM.phraseSplitWarn.addClass("text-danger");
+            return;
+        }
+        var group = shuffle.group;
+        var cards=[words.slice(), words.slice(), words.slice()];
         for (var i=0;i<3;i++) {
             for (var ii=0;ii<wordCount/3;ii++) cards[i][group[i][ii]]='XXXX';
             cards[i]='Card '+(i+1)+': '+wordArrayToPhrase(cards[i]);
@@ -2380,7 +2386,7 @@
     }
 
     function showWordIndexes() {
-        var phrase = DOM.phrase.val();
+        var phrase = mnemonics.english.normalizeString(DOM.phrase.val());
         var words = phraseToWordArray(phrase);
         var wordIndexes = [];
         var language = getLanguage();

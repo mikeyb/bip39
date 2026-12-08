@@ -233,7 +233,7 @@ var Mnemonic = function(language) {
         // idx = map(lambda x: bin(self.wordlist.index(x))[2:].zfill(11), mnemonic)
         var idx = [];
         for (var i=0; i<mnemonic.length; i++) {
-            var word = mnemonic[i];
+            var word = self.normalizeString(mnemonic[i]);
             var wordIndex = wordlist.indexOf(word);
             if (wordIndex == -1) {
                 return null;
