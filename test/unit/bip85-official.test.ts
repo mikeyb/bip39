@@ -38,6 +38,7 @@ describe("BIP85 official examples (bip85 package)", () => {
       derived_wif: string;
     };
     const engine = BIP85.fromBase58(v.root_xprv);
+    expect(engine.derive(v.path, 32)).toBe(v.derived_entropy_hex);
     expect(engine.deriveWIF(v.wif_index).toWIF()).toBe(v.derived_wif);
   });
 });

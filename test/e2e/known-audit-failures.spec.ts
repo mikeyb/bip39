@@ -13,15 +13,18 @@ import {
  * github.com/mikeyb/bip39 issues #2, #4, #5, #9, #13
  */
 
+const STANDARD_BIP39_SEED_2048 =
+  "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4";
+
+const ETH_BIP44_ADDRESS = "0x9858EfFD232B4033E47d90003D41EC34EcaEda94";
+
 test.describe("audit known bugs (expected failures)", () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
     await setPhrase(page, GOLDEN_MNEMONIC);
   });
 
-  test.fail("#2 custom PBKDF2 with empty custom field must not derive 1000-iteration seed", async ({
-    page,
-  }) => {
+  test.fail("#2 custom PBKDF2 with empty custom field must use 2048-round seed", async ({ page }) => {
     await page.locator(".use-entropy").click();
     await page.locator(".pbkdf2-rounds").selectOption("custom");
     await page.locator("#pbkdf2-custom-input").fill("");
@@ -29,16 +32,16 @@ test.describe("audit known bugs (expected failures)", () => {
     await page.locator(".phrase").fill(GOLDEN_MNEMONIC);
     await page.waitForTimeout(1000);
     const seed = await page.locator("#seed").inputValue();
-    const expected2048 =
-      "5eb00bbddcf069084889a8ab9155568165f5c0ccb342e3fe6b0461796c0529323dc83f140aaf0bc4bfe4b8679f0755a36a417ec64261e80dede060bf51cc7949";
-    expect(seed).toBe(expected2048);
+    expect(seed).toBe(STANDARD_BIP39_SEED_2048);
   });
 
   test.fail("#4 BIP49 tab must not replace ETH address with Bitcoin segwit", async ({ page }) => {
     await selectCoin(page, "ETH - Ethereum");
-    await clickTab(page, "#bip49-tab");
-    const rows = await readAddressRows(page, 1);
-    expect(rows[0].address).toMatch(/^0x[0-9a-fA-F]{40}$/);
+    const bip44 = (await readAddressRows(page, 1))[0].address;
+    expect(bip44).toBe(ETH_BIP44_ADDRESS);
+    await clickTab(page, "#bip49");
+    const bip49Address = await page.locator("#bip49 .address").first().innerText();
+    expect(bip49Address.trim()).toBe(ETH_BIP44_ADDRESS);
   });
 
   test.fail("#5 BIP85 index 0x10 must not be treated as index 0", async ({ page }) => {
@@ -52,6 +55,13 @@ test.describe("audit known bugs (expected failures)", () => {
     await page.waitForTimeout(500);
     const correct = await page.locator("#bip85Field").inputValue();
     expect(out).toBe(correct);
+    expect(out).not.toBe(
+      await (async () => {
+        await page.locator("#bip85-index").fill("0");
+        await page.waitForTimeout(500);
+        return page.locator("#bip85Field").inputValue();
+      })(),
+    );
   });
 
   test.fail("#9 BCH address after LTC must use BCH not Litecoin network params", async ({ page }) => {
@@ -62,14 +72,13 @@ test.describe("audit known bugs (expected failures)", () => {
     expect(rows[0].address).toMatch(/^bitcoincash:/);
   });
 
-  test.fail("#13 Litecoin testnet prefix checkbox must derive testnet addresses", async ({ page }) => {
-    await selectCoin(page, "LTC - Litecoin");
+  test.fail("#13 Litecoin testnet Ltub checkbox must keep testnet addresses", async ({ page }) => {
+    await selectCoin(page, "LTCt - Litecoin Testnet");
     await page.evaluate(() => {
       const cb = document.querySelector<HTMLInputElement>("#litecoin-use-ltub");
-      if (cb) {
-        cb.checked = false;
-        cb.dispatchEvent(new Event("change", { bubbles: true }));
-      }
+      if (!cb) throw new Error("litecoin-use-ltub missing");
+      cb.checked = false;
+      cb.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await page.waitForTimeout(800);
     const rows = await readAddressRows(page, 1);
