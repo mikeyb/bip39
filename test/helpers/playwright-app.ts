@@ -92,3 +92,9 @@ export async function readAddressRows(
 export async function readSeed(page: Page): Promise<string> {
   return page.locator("#seed").inputValue();
 }
+
+/** Hex is the default radio; picking another type first fires change and disables entropy autodetect. */
+export async function selectHexadecimalEntropyType(page: Page): Promise<void> {
+  await page.locator('input[name="entropy-type"][value="binary"]').click();
+  await page.locator('input[name="entropy-type"][value="hexadecimal"]').click();
+}

@@ -4,6 +4,7 @@ import {
   openApp,
   readAddressRows,
   selectCoin,
+  selectHexadecimalEntropyType,
   setPhrase,
   clickTab,
 } from "../helpers/playwright-app.js";
@@ -31,17 +32,14 @@ test.describe("audit known bugs (expected failures)", () => {
     async ({ page }) => {
       await openApp(page);
       await page.locator(".use-entropy").click();
-      // User intent: 32-byte hex entropy (BIP39 test vector), not binary string "000…0".
-      await page.locator('input[name="entropy-type"][value="hexadecimal"]').check();
+      await selectHexadecimalEntropyType(page);
       await page.locator(".pbkdf2-rounds").selectOption("custom");
       await page.locator("#pbkdf2-custom-input").fill("");
       await page.locator("#entropy").fill(ABANDON_ENTROPY_HEX);
       await expect
         .poll(() => page.locator("#phrase").inputValue(), { timeout: 3_000 })
-        .toMatch(/\S/);
-      const phrase = await page.locator("#phrase").inputValue();
+        .toBe(GOLDEN_MNEMONIC);
       const seed = await page.locator("#seed").inputValue();
-      expect(phrase).toBe(GOLDEN_MNEMONIC);
       expect(seed).toBe(STANDARD_BIP39_SEED_2048);
     },
   );
