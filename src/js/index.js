@@ -159,8 +159,7 @@
         }
     }
 
-    function rejectPbkdf2Rounds() {
-        PBKDF2_ROUNDS = null;
+    function clearDerivedStateFromInvalidEntropy() {
         seed = null;
         bip32RootKey = null;
         bip32ExtendedKey = null;
@@ -172,6 +171,11 @@
         DOM.bip84accountXprv.val("");
         DOM.bip84accountXpub.val("");
         DOM.bip85Field.val("");
+    }
+
+    function rejectPbkdf2Rounds() {
+        PBKDF2_ROUNDS = null;
+        clearDerivedStateFromInvalidEntropy();
         ispbkdf2Rounds2048();
         showValidationError("PBKDF2 rounds must be a positive integer");
     }
@@ -438,10 +442,10 @@
     function entropyChanged() {
         // If blank entropy, clear mnemonic, addresses, errors
         if (DOM.entropy.val().trim().length == 0) {
-            clearDisplay();
-            clearEntropyFeedback();
             DOM.phrase.val("");
             DOM.phraseSplit.val("");
+            clearEntropyFeedback();
+            clearDerivedStateFromInvalidEntropy();
             showValidationError("Blank entropy");
             return;
         }
@@ -453,9 +457,7 @@
         var newPhrase = DOM.phrase.val();
         if (newPhrase != phrase) {
             if (newPhrase.length == 0) {
-                clearAddressesList();
-                clearKeys();
-                DOM.seed.val("");
+                clearDerivedStateFromInvalidEntropy();
             }
             else {
                 phraseChanged();
@@ -1978,7 +1980,7 @@
         if (entropy.binaryStr.length == 0) {
             DOM.phrase.val("");
             DOM.phraseSplit.val("");
-            clearDisplay();
+            clearDerivedStateFromInvalidEntropy();
             showValidationError("Entropy contains no usable symbols");
             return;
         }

@@ -153,13 +153,58 @@ test.describe("A1 input validation regressions", () => {
     await expect(page.locator(".feedback")).toContainText("no usable symbols");
   });
 
-  test("generated mnemonic preserved when opening entropy details", async ({ page }) => {
+  for (const invalidEntropy of ["zzzz", ""]) {
+    test(`invalid entropy (${invalidEntropy === "" ? "cleared" : invalidEntropy}) does not leave stale derived state after path/More`, async ({
+      page,
+    }) => {
+      await openApp(page);
+      await setPhrase(page, GOLDEN_MNEMONIC);
+      const staleSeed = await page.locator("#seed").inputValue();
+      const staleRoot = await page.locator(".root-key").inputValue();
+      expect(staleSeed).not.toBe("");
+      expect(staleRoot).not.toBe("");
+      expect(await page.locator("tbody.addresses tr").count()).toBeGreaterThan(0);
+
+      await page.locator(".use-entropy").click();
+      await selectHexadecimalEntropyType(page);
+      await page.locator("#entropy").fill(ABANDON_ENTROPY_HEX);
+      await page.waitForTimeout(500);
+      await page.locator("#entropy").fill(invalidEntropy);
+      await page.waitForTimeout(500);
+
+      await page.locator('a[href="#bip32"]').click();
+      await page.locator("#bip32-path").fill("m/0/1");
+      await page.locator(".more").click();
+      await page.waitForTimeout(1200);
+
+      expect(await page.locator("#seed").inputValue()).toBe("");
+      expect(await page.locator(".root-key").inputValue()).toBe("");
+      expect(await page.locator("tbody.addresses tr").count()).toBe(0);
+      expect(await page.locator("#seed").inputValue()).not.toBe(staleSeed);
+      expect(await page.locator(".root-key").inputValue()).not.toBe(staleRoot);
+    });
+  }
+
+  test("digit-only generated hex keeps mnemonic when entropy panel opens (#14)", async ({ page }) => {
+    await page.addInitScript(() => {
+      crypto.getRandomValues = (array: Uint8Array) => {
+        for (let i = 0; i < array.length; i++) {
+          array[i] = 0x11;
+        }
+        return array;
+      };
+    });
     await openApp(page);
+    await page.locator("#strength").selectOption("12");
     await page.locator(".generate").click();
     await page.waitForTimeout(600);
     const phraseBefore = await page.locator("#phrase").inputValue();
-    expect(phraseBefore.split(" ").length).toBeGreaterThanOrEqual(12);
+    expect(phraseBefore.split(" ").filter(Boolean).length).toBe(12);
+
     await page.locator(".use-entropy").click();
+    await page.waitForTimeout(300);
+    const entropyHex = await page.locator("#entropy").inputValue();
+    expect(entropyHex).toMatch(/^[0-9]+$/);
     await page.waitForTimeout(500);
     expect(await page.locator("#phrase").inputValue()).toBe(phraseBefore);
   });
