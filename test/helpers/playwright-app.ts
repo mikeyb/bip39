@@ -18,6 +18,7 @@ export const KEEP_LIST_COINS = [
   "BTC - Bitcoin RegTest",
   "ETH (EVM Networks)",
   "LTC - Litecoin",
+  "LTCt - Litecoin Testnet",
   "DOGE - Dogecoin",
   "BCH - Bitcoin Cash",
   "XRP - Ripple",
@@ -50,7 +51,7 @@ export async function openApp(page: Page): Promise<void> {
   await ensurePbkdf2Rounds2048(page);
   await page.waitForFunction(() => {
     const select = document.querySelector<HTMLSelectElement>(".network");
-    return select && select.options.length >= 12;
+    return select && select.options.length >= 13;
   });
 }
 

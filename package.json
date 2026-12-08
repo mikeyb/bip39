@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@noble/curves": "2.4.0",
+    "@noble/ed25519": "2.2.3",
     "@noble/hashes": "2.4.0",
     "@playwright/test": "1.56.1",
     "@scure/base": "2.4.0",
@@ -28,6 +29,7 @@
     "@types/node": "22.19.1",
     "bip38": "3.1.0",
     "bip85": "1.0.0",
+    "crc": "^3.8.0",
     "esbuild": "0.25.12",
     "happy-dom": "20.0.10",
     "typescript": "5.9.3",

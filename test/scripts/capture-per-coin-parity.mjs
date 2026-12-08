@@ -58,22 +58,11 @@ async function selectCoin(page, label) {
   await page.waitForTimeout(1500);
 }
 
-async function setAccount(page, account) {
-  const coin = await page.evaluate(() => document.querySelector(".network")?.selectedOptions[0]?.text ?? "");
-  if (coin === "XLM - Stellar") {
-    return;
-  }
+async function setDerivationControls(page, { account, rowCount }) {
+  await page.locator(".rows-to-add").fill(String(rowCount));
   await page.locator("#bip44 .account").fill(String(account));
   await page.evaluate(() => {
     $("#bip44 .account").trigger("input");
-  });
-  await page.waitForTimeout(900);
-}
-
-async function setRowCount(page, count) {
-  await page.locator(".rows-to-add").fill(String(count));
-  await page.evaluate(() => {
-    $(".rows-to-add").trigger("input");
   });
   await page.waitForTimeout(1200);
 }
@@ -129,8 +118,7 @@ for (const scenario of SCENARIOS) {
       await selectCoin(page, coin);
       await page.locator('a[href="#bip44"]').click();
       await page.waitForTimeout(400);
-      await setRowCount(page, ROW_COUNT);
-      await setAccount(page, account);
+      await setDerivationControls(page, { account, rowCount: ROW_COUNT });
       const snap = await readSnapshot(page);
       cases.push({
         scenarioId: scenario.id,

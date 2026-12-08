@@ -5,6 +5,19 @@ import { keccak_256 } from "@noble/hashes/sha3.js";
 import { p2ms, p2pkh, p2sh, p2wpkh, p2wsh } from "@scure/btc-signer/payment.js";
 import { NETWORK as BTC_MAINNET, TEST_NETWORK } from "@scure/btc-signer/utils.js";
 import { WIF } from "@scure/btc-signer/payment.js";
+import {
+  bchToBitpayAddress,
+  bchToCashAddress,
+  cosmosAddress,
+  cosmosAminoPubkey,
+  cosmosPrivkeyBase64,
+  stellarRow,
+  tronAddressFromUncompressedPubkey,
+  usesUtxoAddressEncoding,
+  utxoNetworkForCoin,
+  xrpAddressFromLegacy,
+  xrpPrivkeyFromWif,
+} from "./coin-encoders.mjs";
 
 function bufferLike(bytes) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -227,6 +240,10 @@ function isBtcCoinName(name) {
   );
 }
 
+function usesScureBtcStyleAddresses(name) {
+  return isBtcCoinName(name) || usesUtxoAddressEncoding(name);
+}
+
 function toU8(input) {
   if (input instanceof Uint8Array) return input;
   if (input && typeof input.length === "number") return Uint8Array.from(input);
@@ -272,14 +289,30 @@ function uncompressedPubkeyFromPrivate(priv) {
   return secp256k1.getPublicKey(bytes, false);
 }
 
+const coins = {
+  usesScureBtcStyleAddresses,
+  utxoNetworkForCoin,
+  xrpAddressFromLegacy,
+  xrpPrivkeyFromWif,
+  tronAddressFromUncompressedPubkey,
+  cosmosAddress,
+  cosmosAminoPubkey,
+  cosmosPrivkeyBase64,
+  stellarRow,
+  bchToCashAddress,
+  bchToBitpayAddress,
+};
+
 export {
   HDNode,
   eth,
   CompatKeyPair,
   isBtcCoinName,
+  usesScureBtcStyleAddresses,
   btcAddressForRow,
   networkToBtcSigner,
   bytesToHex,
   uncompressedPubkeyFromPrivate,
   toBip85RootBase58,
+  coins,
 };

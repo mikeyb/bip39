@@ -1351,13 +1351,16 @@
                 var useUncompressed = useBip38 && !customSlip44;
                 if (useUncompressed) {
                     var uncompPub = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
-                    var uncompHex = uint8ArrayToHex(uncompPub);
-                    var uncompD = libs.BigInteger.BigInteger.parse(keyPair.d.toBuffer(32).toString("hex"), 16);
-                    keyPair = new libs.bitcoin.ECPair(uncompD, libs.buffer.Buffer.from(uncompHex, "hex"), { network: network, compressed: false });
+                    keyPair = new Bip32Scure.CompatKeyPair(
+                        new Uint8Array(keyPair.d.toBuffer(32)),
+                        uncompPub,
+                        network,
+                        false
+                    );
                 }
                 // get address
                 var address = customSlip44 ? "N/A" : (
-                    Bip32Scure.isBtcCoinName(networkName)
+                    Bip32Scure.usesScureBtcStyleAddresses(networkName)
                         ? Bip32Scure.btcAddressForRow({
                             network: network,
                             pubkey: key.getPublicKeyBuffer(),
@@ -1419,9 +1422,7 @@
                 //TRX is different
                 if (networkName == "TRX - Tron") {
                     var tronUncomp = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
-                    var ethPubkey = libs.ethUtil.importPublic(libs.buffer.Buffer.from(tronUncomp));
-                    var addressBuffer = libs.ethUtil.publicToAddress(ethPubkey);
-                    address = libs.bitcoin.address.toBase58Check(addressBuffer, 0x41);
+                    address = Bip32Scure.coins.tronAddressFromUncompressedPubkey(tronUncomp);
                     if (hasPrivkey) {
                         privkey = keyPair.d.toBuffer(32).toString('hex');
                     }
@@ -1434,31 +1435,31 @@
                     var path = "m/";
                         path += purpose + "'/";
                         path += coin + "'/" + index + "'";
-                    var keypair = libs.stellarUtil.getKeypair(path, seed);
+                    var stellarKeys = Bip32Scure.coins.stellarRow(path, seed);
                     indexText = path;
-                    privkey = keypair.secret();
-                    pubkey = address = keypair.publicKey();
+                    privkey = stellarKeys.privkey;
+                    pubkey = address = stellarKeys.pubkey;
                 }
 
                 // Ripple values are different
                 if (networkName == "XRP - Ripple") {
-                    privkey = convertRipplePriv(privkey);
-                    address = convertRippleAdrr(address);
+                    privkey = Bip32Scure.coins.xrpPrivkeyFromWif(privkey);
+                    address = Bip32Scure.coins.xrpAddressFromLegacy(address);
                 }
                 // Bitcoin Cash address format may vary
                 if (networkName == "BCH - Bitcoin Cash") {
                     var bchAddrType = DOM.bitcoinCashAddressType.filter(":checked").val();
                     if (bchAddrType == "cashaddr") {
-                        address = libs.bchaddr.toCashAddress(address);
+                        address = Bip32Scure.coins.bchToCashAddress(address);
                     }
                     else if (bchAddrType == "bitpay") {
-                        address = libs.bchaddr.toBitpayAddress(address);
+                        address = Bip32Scure.coins.bchToBitpayAddress(address);
                     }
                 }
 
                 // Segwit addresses are different
                 if (isSegwit && segwitAvailable) {
-                    if (Bip32Scure.isBtcCoinName(networkName)) {
+                    if (Bip32Scure.usesScureBtcStyleAddresses(networkName)) {
                         address = Bip32Scure.btcAddressForRow({
                             network: network,
                             pubkey: key.getPublicKeyBuffer(),
@@ -1496,9 +1497,10 @@
 
                 if (networkName == "ATOM - Cosmos Hub") {
                     const hrp = "cosmos";
-                    address = CosmosBufferToAddress(pubkeyBuffer(keyPair), hrp);
-                    pubkey = CosmosBufferToPublic(pubkeyBuffer(keyPair), hrp);
-                    privkey = keyPair.d.toBuffer(32).toString("base64");
+                    const pubBytes = new Uint8Array(pubkeyBuffer(keyPair));
+                    address = Bip32Scure.coins.cosmosAddress(pubBytes, hrp);
+                    pubkey = Bip32Scure.coins.cosmosAminoPubkey(pubBytes, hrp);
+                    privkey = Bip32Scure.coins.cosmosPrivkeyBase64(new Uint8Array(keyPair.d.toBuffer(32)));
                 }
 
                 addAddressToList(indexText, address, pubkey, privkey);
@@ -2378,7 +2380,13 @@
 {
             name: "XLM - Stellar",
             onSelect: function() {
-                network = libs.stellarUtil.dummyNetwork;
+                network = {
+                    bip32: { public: 0, private: 0 },
+                    messagePrefix: "",
+                    pubKeyHash: 0,
+                    scriptHash: 0,
+                    wif: 0,
+                };
                 setHdCoin(148);
             },
         },

@@ -1,10 +1,15 @@
 "use strict";
 var __bip32ScureExports = (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __commonJS = (cb, mod2) => function __require() {
+    return mod2 || (0, cb[__getOwnPropNames(cb)[0]])((mod2 = { exports: {} }).exports, mod2), mod2.exports;
+  };
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
@@ -17,8 +22,1571 @@ var __bip32ScureExports = (() => {
     }
     return to;
   };
+  var __toESM = (mod2, isNodeMode, target) => (target = mod2 != null ? __create(__getProtoOf(mod2)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod2 || !mod2.__esModule ? __defProp(target, "default", { value: mod2, enumerable: true }) : target,
+    mod2
+  ));
   var __toCommonJS = (mod2) => __copyProps(__defProp({}, "__esModule", { value: true }), mod2);
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // node_modules/base64-js/index.js
+  var require_base64_js = __commonJS({
+    "node_modules/base64-js/index.js"(exports) {
+      "use strict";
+      exports.byteLength = byteLength;
+      exports.toByteArray = toByteArray;
+      exports.fromByteArray = fromByteArray;
+      var lookup = [];
+      var revLookup = [];
+      var Arr = typeof Uint8Array !== "undefined" ? Uint8Array : Array;
+      var code = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+      for (i = 0, len = code.length; i < len; ++i) {
+        lookup[i] = code[i];
+        revLookup[code.charCodeAt(i)] = i;
+      }
+      var i;
+      var len;
+      revLookup["-".charCodeAt(0)] = 62;
+      revLookup["_".charCodeAt(0)] = 63;
+      function getLens(b64) {
+        var len2 = b64.length;
+        if (len2 % 4 > 0) {
+          throw new Error("Invalid string. Length must be a multiple of 4");
+        }
+        var validLen = b64.indexOf("=");
+        if (validLen === -1) validLen = len2;
+        var placeHoldersLen = validLen === len2 ? 0 : 4 - validLen % 4;
+        return [validLen, placeHoldersLen];
+      }
+      function byteLength(b64) {
+        var lens = getLens(b64);
+        var validLen = lens[0];
+        var placeHoldersLen = lens[1];
+        return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
+      }
+      function _byteLength(b64, validLen, placeHoldersLen) {
+        return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
+      }
+      function toByteArray(b64) {
+        var tmp;
+        var lens = getLens(b64);
+        var validLen = lens[0];
+        var placeHoldersLen = lens[1];
+        var arr = new Arr(_byteLength(b64, validLen, placeHoldersLen));
+        var curByte = 0;
+        var len2 = placeHoldersLen > 0 ? validLen - 4 : validLen;
+        var i2;
+        for (i2 = 0; i2 < len2; i2 += 4) {
+          tmp = revLookup[b64.charCodeAt(i2)] << 18 | revLookup[b64.charCodeAt(i2 + 1)] << 12 | revLookup[b64.charCodeAt(i2 + 2)] << 6 | revLookup[b64.charCodeAt(i2 + 3)];
+          arr[curByte++] = tmp >> 16 & 255;
+          arr[curByte++] = tmp >> 8 & 255;
+          arr[curByte++] = tmp & 255;
+        }
+        if (placeHoldersLen === 2) {
+          tmp = revLookup[b64.charCodeAt(i2)] << 2 | revLookup[b64.charCodeAt(i2 + 1)] >> 4;
+          arr[curByte++] = tmp & 255;
+        }
+        if (placeHoldersLen === 1) {
+          tmp = revLookup[b64.charCodeAt(i2)] << 10 | revLookup[b64.charCodeAt(i2 + 1)] << 4 | revLookup[b64.charCodeAt(i2 + 2)] >> 2;
+          arr[curByte++] = tmp >> 8 & 255;
+          arr[curByte++] = tmp & 255;
+        }
+        return arr;
+      }
+      function tripletToBase64(num2) {
+        return lookup[num2 >> 18 & 63] + lookup[num2 >> 12 & 63] + lookup[num2 >> 6 & 63] + lookup[num2 & 63];
+      }
+      function encodeChunk(uint8, start, end) {
+        var tmp;
+        var output = [];
+        for (var i2 = start; i2 < end; i2 += 3) {
+          tmp = (uint8[i2] << 16 & 16711680) + (uint8[i2 + 1] << 8 & 65280) + (uint8[i2 + 2] & 255);
+          output.push(tripletToBase64(tmp));
+        }
+        return output.join("");
+      }
+      function fromByteArray(uint8) {
+        var tmp;
+        var len2 = uint8.length;
+        var extraBytes = len2 % 3;
+        var parts = [];
+        var maxChunkLength = 16383;
+        for (var i2 = 0, len22 = len2 - extraBytes; i2 < len22; i2 += maxChunkLength) {
+          parts.push(encodeChunk(uint8, i2, i2 + maxChunkLength > len22 ? len22 : i2 + maxChunkLength));
+        }
+        if (extraBytes === 1) {
+          tmp = uint8[len2 - 1];
+          parts.push(
+            lookup[tmp >> 2] + lookup[tmp << 4 & 63] + "=="
+          );
+        } else if (extraBytes === 2) {
+          tmp = (uint8[len2 - 2] << 8) + uint8[len2 - 1];
+          parts.push(
+            lookup[tmp >> 10] + lookup[tmp >> 4 & 63] + lookup[tmp << 2 & 63] + "="
+          );
+        }
+        return parts.join("");
+      }
+    }
+  });
+
+  // node_modules/ieee754/index.js
+  var require_ieee754 = __commonJS({
+    "node_modules/ieee754/index.js"(exports) {
+      exports.read = function(buffer, offset, isLE2, mLen, nBytes) {
+        var e, m;
+        var eLen = nBytes * 8 - mLen - 1;
+        var eMax = (1 << eLen) - 1;
+        var eBias = eMax >> 1;
+        var nBits = -7;
+        var i = isLE2 ? nBytes - 1 : 0;
+        var d = isLE2 ? -1 : 1;
+        var s = buffer[offset + i];
+        i += d;
+        e = s & (1 << -nBits) - 1;
+        s >>= -nBits;
+        nBits += eLen;
+        for (; nBits > 0; e = e * 256 + buffer[offset + i], i += d, nBits -= 8) {
+        }
+        m = e & (1 << -nBits) - 1;
+        e >>= -nBits;
+        nBits += mLen;
+        for (; nBits > 0; m = m * 256 + buffer[offset + i], i += d, nBits -= 8) {
+        }
+        if (e === 0) {
+          e = 1 - eBias;
+        } else if (e === eMax) {
+          return m ? NaN : (s ? -1 : 1) * Infinity;
+        } else {
+          m = m + Math.pow(2, mLen);
+          e = e - eBias;
+        }
+        return (s ? -1 : 1) * m * Math.pow(2, e - mLen);
+      };
+      exports.write = function(buffer, value, offset, isLE2, mLen, nBytes) {
+        var e, m, c;
+        var eLen = nBytes * 8 - mLen - 1;
+        var eMax = (1 << eLen) - 1;
+        var eBias = eMax >> 1;
+        var rt = mLen === 23 ? Math.pow(2, -24) - Math.pow(2, -77) : 0;
+        var i = isLE2 ? 0 : nBytes - 1;
+        var d = isLE2 ? 1 : -1;
+        var s = value < 0 || value === 0 && 1 / value < 0 ? 1 : 0;
+        value = Math.abs(value);
+        if (isNaN(value) || value === Infinity) {
+          m = isNaN(value) ? 1 : 0;
+          e = eMax;
+        } else {
+          e = Math.floor(Math.log(value) / Math.LN2);
+          if (value * (c = Math.pow(2, -e)) < 1) {
+            e--;
+            c *= 2;
+          }
+          if (e + eBias >= 1) {
+            value += rt / c;
+          } else {
+            value += rt * Math.pow(2, 1 - eBias);
+          }
+          if (value * c >= 2) {
+            e++;
+            c /= 2;
+          }
+          if (e + eBias >= eMax) {
+            m = 0;
+            e = eMax;
+          } else if (e + eBias >= 1) {
+            m = (value * c - 1) * Math.pow(2, mLen);
+            e = e + eBias;
+          } else {
+            m = value * Math.pow(2, eBias - 1) * Math.pow(2, mLen);
+            e = 0;
+          }
+        }
+        for (; mLen >= 8; buffer[offset + i] = m & 255, i += d, m /= 256, mLen -= 8) {
+        }
+        e = e << mLen | m;
+        eLen += mLen;
+        for (; eLen > 0; buffer[offset + i] = e & 255, i += d, e /= 256, eLen -= 8) {
+        }
+        buffer[offset + i - d] |= s * 128;
+      };
+    }
+  });
+
+  // node_modules/buffer/index.js
+  var require_buffer = __commonJS({
+    "node_modules/buffer/index.js"(exports) {
+      "use strict";
+      var base64 = require_base64_js();
+      var ieee754 = require_ieee754();
+      var customInspectSymbol = typeof Symbol === "function" && typeof Symbol["for"] === "function" ? Symbol["for"]("nodejs.util.inspect.custom") : null;
+      exports.Buffer = Buffer14;
+      exports.SlowBuffer = SlowBuffer;
+      exports.INSPECT_MAX_BYTES = 50;
+      var K_MAX_LENGTH = 2147483647;
+      exports.kMaxLength = K_MAX_LENGTH;
+      Buffer14.TYPED_ARRAY_SUPPORT = typedArraySupport();
+      if (!Buffer14.TYPED_ARRAY_SUPPORT && typeof console !== "undefined" && typeof console.error === "function") {
+        console.error(
+          "This browser lacks typed array (Uint8Array) support which is required by `buffer` v5.x. Use `buffer` v4.x if you require old browser support."
+        );
+      }
+      function typedArraySupport() {
+        try {
+          var arr = new Uint8Array(1);
+          var proto = { foo: function() {
+            return 42;
+          } };
+          Object.setPrototypeOf(proto, Uint8Array.prototype);
+          Object.setPrototypeOf(arr, proto);
+          return arr.foo() === 42;
+        } catch (e) {
+          return false;
+        }
+      }
+      Object.defineProperty(Buffer14.prototype, "parent", {
+        enumerable: true,
+        get: function() {
+          if (!Buffer14.isBuffer(this)) return void 0;
+          return this.buffer;
+        }
+      });
+      Object.defineProperty(Buffer14.prototype, "offset", {
+        enumerable: true,
+        get: function() {
+          if (!Buffer14.isBuffer(this)) return void 0;
+          return this.byteOffset;
+        }
+      });
+      function createBuffer2(length) {
+        if (length > K_MAX_LENGTH) {
+          throw new RangeError('The value "' + length + '" is invalid for option "size"');
+        }
+        var buf = new Uint8Array(length);
+        Object.setPrototypeOf(buf, Buffer14.prototype);
+        return buf;
+      }
+      function Buffer14(arg, encodingOrOffset, length) {
+        if (typeof arg === "number") {
+          if (typeof encodingOrOffset === "string") {
+            throw new TypeError(
+              'The "string" argument must be of type string. Received type number'
+            );
+          }
+          return allocUnsafe(arg);
+        }
+        return from(arg, encodingOrOffset, length);
+      }
+      Buffer14.poolSize = 8192;
+      function from(value, encodingOrOffset, length) {
+        if (typeof value === "string") {
+          return fromString(value, encodingOrOffset);
+        }
+        if (ArrayBuffer.isView(value)) {
+          return fromArrayView(value);
+        }
+        if (value == null) {
+          throw new TypeError(
+            "The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value
+          );
+        }
+        if (isInstance(value, ArrayBuffer) || value && isInstance(value.buffer, ArrayBuffer)) {
+          return fromArrayBuffer(value, encodingOrOffset, length);
+        }
+        if (typeof SharedArrayBuffer !== "undefined" && (isInstance(value, SharedArrayBuffer) || value && isInstance(value.buffer, SharedArrayBuffer))) {
+          return fromArrayBuffer(value, encodingOrOffset, length);
+        }
+        if (typeof value === "number") {
+          throw new TypeError(
+            'The "value" argument must not be of type number. Received type number'
+          );
+        }
+        var valueOf = value.valueOf && value.valueOf();
+        if (valueOf != null && valueOf !== value) {
+          return Buffer14.from(valueOf, encodingOrOffset, length);
+        }
+        var b = fromObject(value);
+        if (b) return b;
+        if (typeof Symbol !== "undefined" && Symbol.toPrimitive != null && typeof value[Symbol.toPrimitive] === "function") {
+          return Buffer14.from(
+            value[Symbol.toPrimitive]("string"),
+            encodingOrOffset,
+            length
+          );
+        }
+        throw new TypeError(
+          "The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " + typeof value
+        );
+      }
+      Buffer14.from = function(value, encodingOrOffset, length) {
+        return from(value, encodingOrOffset, length);
+      };
+      Object.setPrototypeOf(Buffer14.prototype, Uint8Array.prototype);
+      Object.setPrototypeOf(Buffer14, Uint8Array);
+      function assertSize(size) {
+        if (typeof size !== "number") {
+          throw new TypeError('"size" argument must be of type number');
+        } else if (size < 0) {
+          throw new RangeError('The value "' + size + '" is invalid for option "size"');
+        }
+      }
+      function alloc(size, fill, encoding) {
+        assertSize(size);
+        if (size <= 0) {
+          return createBuffer2(size);
+        }
+        if (fill !== void 0) {
+          return typeof encoding === "string" ? createBuffer2(size).fill(fill, encoding) : createBuffer2(size).fill(fill);
+        }
+        return createBuffer2(size);
+      }
+      Buffer14.alloc = function(size, fill, encoding) {
+        return alloc(size, fill, encoding);
+      };
+      function allocUnsafe(size) {
+        assertSize(size);
+        return createBuffer2(size < 0 ? 0 : checked(size) | 0);
+      }
+      Buffer14.allocUnsafe = function(size) {
+        return allocUnsafe(size);
+      };
+      Buffer14.allocUnsafeSlow = function(size) {
+        return allocUnsafe(size);
+      };
+      function fromString(string, encoding) {
+        if (typeof encoding !== "string" || encoding === "") {
+          encoding = "utf8";
+        }
+        if (!Buffer14.isEncoding(encoding)) {
+          throw new TypeError("Unknown encoding: " + encoding);
+        }
+        var length = byteLength(string, encoding) | 0;
+        var buf = createBuffer2(length);
+        var actual = buf.write(string, encoding);
+        if (actual !== length) {
+          buf = buf.slice(0, actual);
+        }
+        return buf;
+      }
+      function fromArrayLike(array2) {
+        var length = array2.length < 0 ? 0 : checked(array2.length) | 0;
+        var buf = createBuffer2(length);
+        for (var i = 0; i < length; i += 1) {
+          buf[i] = array2[i] & 255;
+        }
+        return buf;
+      }
+      function fromArrayView(arrayView) {
+        if (isInstance(arrayView, Uint8Array)) {
+          var copy = new Uint8Array(arrayView);
+          return fromArrayBuffer(copy.buffer, copy.byteOffset, copy.byteLength);
+        }
+        return fromArrayLike(arrayView);
+      }
+      function fromArrayBuffer(array2, byteOffset, length) {
+        if (byteOffset < 0 || array2.byteLength < byteOffset) {
+          throw new RangeError('"offset" is outside of buffer bounds');
+        }
+        if (array2.byteLength < byteOffset + (length || 0)) {
+          throw new RangeError('"length" is outside of buffer bounds');
+        }
+        var buf;
+        if (byteOffset === void 0 && length === void 0) {
+          buf = new Uint8Array(array2);
+        } else if (length === void 0) {
+          buf = new Uint8Array(array2, byteOffset);
+        } else {
+          buf = new Uint8Array(array2, byteOffset, length);
+        }
+        Object.setPrototypeOf(buf, Buffer14.prototype);
+        return buf;
+      }
+      function fromObject(obj) {
+        if (Buffer14.isBuffer(obj)) {
+          var len = checked(obj.length) | 0;
+          var buf = createBuffer2(len);
+          if (buf.length === 0) {
+            return buf;
+          }
+          obj.copy(buf, 0, 0, len);
+          return buf;
+        }
+        if (obj.length !== void 0) {
+          if (typeof obj.length !== "number" || numberIsNaN(obj.length)) {
+            return createBuffer2(0);
+          }
+          return fromArrayLike(obj);
+        }
+        if (obj.type === "Buffer" && Array.isArray(obj.data)) {
+          return fromArrayLike(obj.data);
+        }
+      }
+      function checked(length) {
+        if (length >= K_MAX_LENGTH) {
+          throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x" + K_MAX_LENGTH.toString(16) + " bytes");
+        }
+        return length | 0;
+      }
+      function SlowBuffer(length) {
+        if (+length != length) {
+          length = 0;
+        }
+        return Buffer14.alloc(+length);
+      }
+      Buffer14.isBuffer = function isBuffer(b) {
+        return b != null && b._isBuffer === true && b !== Buffer14.prototype;
+      };
+      Buffer14.compare = function compare(a, b) {
+        if (isInstance(a, Uint8Array)) a = Buffer14.from(a, a.offset, a.byteLength);
+        if (isInstance(b, Uint8Array)) b = Buffer14.from(b, b.offset, b.byteLength);
+        if (!Buffer14.isBuffer(a) || !Buffer14.isBuffer(b)) {
+          throw new TypeError(
+            'The "buf1", "buf2" arguments must be one of type Buffer or Uint8Array'
+          );
+        }
+        if (a === b) return 0;
+        var x = a.length;
+        var y = b.length;
+        for (var i = 0, len = Math.min(x, y); i < len; ++i) {
+          if (a[i] !== b[i]) {
+            x = a[i];
+            y = b[i];
+            break;
+          }
+        }
+        if (x < y) return -1;
+        if (y < x) return 1;
+        return 0;
+      };
+      Buffer14.isEncoding = function isEncoding(encoding) {
+        switch (String(encoding).toLowerCase()) {
+          case "hex":
+          case "utf8":
+          case "utf-8":
+          case "ascii":
+          case "latin1":
+          case "binary":
+          case "base64":
+          case "ucs2":
+          case "ucs-2":
+          case "utf16le":
+          case "utf-16le":
+            return true;
+          default:
+            return false;
+        }
+      };
+      Buffer14.concat = function concat(list, length) {
+        if (!Array.isArray(list)) {
+          throw new TypeError('"list" argument must be an Array of Buffers');
+        }
+        if (list.length === 0) {
+          return Buffer14.alloc(0);
+        }
+        var i;
+        if (length === void 0) {
+          length = 0;
+          for (i = 0; i < list.length; ++i) {
+            length += list[i].length;
+          }
+        }
+        var buffer = Buffer14.allocUnsafe(length);
+        var pos = 0;
+        for (i = 0; i < list.length; ++i) {
+          var buf = list[i];
+          if (isInstance(buf, Uint8Array)) {
+            if (pos + buf.length > buffer.length) {
+              Buffer14.from(buf).copy(buffer, pos);
+            } else {
+              Uint8Array.prototype.set.call(
+                buffer,
+                buf,
+                pos
+              );
+            }
+          } else if (!Buffer14.isBuffer(buf)) {
+            throw new TypeError('"list" argument must be an Array of Buffers');
+          } else {
+            buf.copy(buffer, pos);
+          }
+          pos += buf.length;
+        }
+        return buffer;
+      };
+      function byteLength(string, encoding) {
+        if (Buffer14.isBuffer(string)) {
+          return string.length;
+        }
+        if (ArrayBuffer.isView(string) || isInstance(string, ArrayBuffer)) {
+          return string.byteLength;
+        }
+        if (typeof string !== "string") {
+          throw new TypeError(
+            'The "string" argument must be one of type string, Buffer, or ArrayBuffer. Received type ' + typeof string
+          );
+        }
+        var len = string.length;
+        var mustMatch = arguments.length > 2 && arguments[2] === true;
+        if (!mustMatch && len === 0) return 0;
+        var loweredCase = false;
+        for (; ; ) {
+          switch (encoding) {
+            case "ascii":
+            case "latin1":
+            case "binary":
+              return len;
+            case "utf8":
+            case "utf-8":
+              return utf8ToBytes(string).length;
+            case "ucs2":
+            case "ucs-2":
+            case "utf16le":
+            case "utf-16le":
+              return len * 2;
+            case "hex":
+              return len >>> 1;
+            case "base64":
+              return base64ToBytes(string).length;
+            default:
+              if (loweredCase) {
+                return mustMatch ? -1 : utf8ToBytes(string).length;
+              }
+              encoding = ("" + encoding).toLowerCase();
+              loweredCase = true;
+          }
+        }
+      }
+      Buffer14.byteLength = byteLength;
+      function slowToString(encoding, start, end) {
+        var loweredCase = false;
+        if (start === void 0 || start < 0) {
+          start = 0;
+        }
+        if (start > this.length) {
+          return "";
+        }
+        if (end === void 0 || end > this.length) {
+          end = this.length;
+        }
+        if (end <= 0) {
+          return "";
+        }
+        end >>>= 0;
+        start >>>= 0;
+        if (end <= start) {
+          return "";
+        }
+        if (!encoding) encoding = "utf8";
+        while (true) {
+          switch (encoding) {
+            case "hex":
+              return hexSlice(this, start, end);
+            case "utf8":
+            case "utf-8":
+              return utf8Slice(this, start, end);
+            case "ascii":
+              return asciiSlice(this, start, end);
+            case "latin1":
+            case "binary":
+              return latin1Slice(this, start, end);
+            case "base64":
+              return base64Slice(this, start, end);
+            case "ucs2":
+            case "ucs-2":
+            case "utf16le":
+            case "utf-16le":
+              return utf16leSlice(this, start, end);
+            default:
+              if (loweredCase) throw new TypeError("Unknown encoding: " + encoding);
+              encoding = (encoding + "").toLowerCase();
+              loweredCase = true;
+          }
+        }
+      }
+      Buffer14.prototype._isBuffer = true;
+      function swap(b, n, m) {
+        var i = b[n];
+        b[n] = b[m];
+        b[m] = i;
+      }
+      Buffer14.prototype.swap16 = function swap16() {
+        var len = this.length;
+        if (len % 2 !== 0) {
+          throw new RangeError("Buffer size must be a multiple of 16-bits");
+        }
+        for (var i = 0; i < len; i += 2) {
+          swap(this, i, i + 1);
+        }
+        return this;
+      };
+      Buffer14.prototype.swap32 = function swap32() {
+        var len = this.length;
+        if (len % 4 !== 0) {
+          throw new RangeError("Buffer size must be a multiple of 32-bits");
+        }
+        for (var i = 0; i < len; i += 4) {
+          swap(this, i, i + 3);
+          swap(this, i + 1, i + 2);
+        }
+        return this;
+      };
+      Buffer14.prototype.swap64 = function swap64() {
+        var len = this.length;
+        if (len % 8 !== 0) {
+          throw new RangeError("Buffer size must be a multiple of 64-bits");
+        }
+        for (var i = 0; i < len; i += 8) {
+          swap(this, i, i + 7);
+          swap(this, i + 1, i + 6);
+          swap(this, i + 2, i + 5);
+          swap(this, i + 3, i + 4);
+        }
+        return this;
+      };
+      Buffer14.prototype.toString = function toString() {
+        var length = this.length;
+        if (length === 0) return "";
+        if (arguments.length === 0) return utf8Slice(this, 0, length);
+        return slowToString.apply(this, arguments);
+      };
+      Buffer14.prototype.toLocaleString = Buffer14.prototype.toString;
+      Buffer14.prototype.equals = function equals(b) {
+        if (!Buffer14.isBuffer(b)) throw new TypeError("Argument must be a Buffer");
+        if (this === b) return true;
+        return Buffer14.compare(this, b) === 0;
+      };
+      Buffer14.prototype.inspect = function inspect() {
+        var str = "";
+        var max = exports.INSPECT_MAX_BYTES;
+        str = this.toString("hex", 0, max).replace(/(.{2})/g, "$1 ").trim();
+        if (this.length > max) str += " ... ";
+        return "<Buffer " + str + ">";
+      };
+      if (customInspectSymbol) {
+        Buffer14.prototype[customInspectSymbol] = Buffer14.prototype.inspect;
+      }
+      Buffer14.prototype.compare = function compare(target, start, end, thisStart, thisEnd) {
+        if (isInstance(target, Uint8Array)) {
+          target = Buffer14.from(target, target.offset, target.byteLength);
+        }
+        if (!Buffer14.isBuffer(target)) {
+          throw new TypeError(
+            'The "target" argument must be one of type Buffer or Uint8Array. Received type ' + typeof target
+          );
+        }
+        if (start === void 0) {
+          start = 0;
+        }
+        if (end === void 0) {
+          end = target ? target.length : 0;
+        }
+        if (thisStart === void 0) {
+          thisStart = 0;
+        }
+        if (thisEnd === void 0) {
+          thisEnd = this.length;
+        }
+        if (start < 0 || end > target.length || thisStart < 0 || thisEnd > this.length) {
+          throw new RangeError("out of range index");
+        }
+        if (thisStart >= thisEnd && start >= end) {
+          return 0;
+        }
+        if (thisStart >= thisEnd) {
+          return -1;
+        }
+        if (start >= end) {
+          return 1;
+        }
+        start >>>= 0;
+        end >>>= 0;
+        thisStart >>>= 0;
+        thisEnd >>>= 0;
+        if (this === target) return 0;
+        var x = thisEnd - thisStart;
+        var y = end - start;
+        var len = Math.min(x, y);
+        var thisCopy = this.slice(thisStart, thisEnd);
+        var targetCopy = target.slice(start, end);
+        for (var i = 0; i < len; ++i) {
+          if (thisCopy[i] !== targetCopy[i]) {
+            x = thisCopy[i];
+            y = targetCopy[i];
+            break;
+          }
+        }
+        if (x < y) return -1;
+        if (y < x) return 1;
+        return 0;
+      };
+      function bidirectionalIndexOf(buffer, val, byteOffset, encoding, dir) {
+        if (buffer.length === 0) return -1;
+        if (typeof byteOffset === "string") {
+          encoding = byteOffset;
+          byteOffset = 0;
+        } else if (byteOffset > 2147483647) {
+          byteOffset = 2147483647;
+        } else if (byteOffset < -2147483648) {
+          byteOffset = -2147483648;
+        }
+        byteOffset = +byteOffset;
+        if (numberIsNaN(byteOffset)) {
+          byteOffset = dir ? 0 : buffer.length - 1;
+        }
+        if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
+        if (byteOffset >= buffer.length) {
+          if (dir) return -1;
+          else byteOffset = buffer.length - 1;
+        } else if (byteOffset < 0) {
+          if (dir) byteOffset = 0;
+          else return -1;
+        }
+        if (typeof val === "string") {
+          val = Buffer14.from(val, encoding);
+        }
+        if (Buffer14.isBuffer(val)) {
+          if (val.length === 0) {
+            return -1;
+          }
+          return arrayIndexOf(buffer, val, byteOffset, encoding, dir);
+        } else if (typeof val === "number") {
+          val = val & 255;
+          if (typeof Uint8Array.prototype.indexOf === "function") {
+            if (dir) {
+              return Uint8Array.prototype.indexOf.call(buffer, val, byteOffset);
+            } else {
+              return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset);
+            }
+          }
+          return arrayIndexOf(buffer, [val], byteOffset, encoding, dir);
+        }
+        throw new TypeError("val must be string, number or Buffer");
+      }
+      function arrayIndexOf(arr, val, byteOffset, encoding, dir) {
+        var indexSize = 1;
+        var arrLength = arr.length;
+        var valLength = val.length;
+        if (encoding !== void 0) {
+          encoding = String(encoding).toLowerCase();
+          if (encoding === "ucs2" || encoding === "ucs-2" || encoding === "utf16le" || encoding === "utf-16le") {
+            if (arr.length < 2 || val.length < 2) {
+              return -1;
+            }
+            indexSize = 2;
+            arrLength /= 2;
+            valLength /= 2;
+            byteOffset /= 2;
+          }
+        }
+        function read(buf, i2) {
+          if (indexSize === 1) {
+            return buf[i2];
+          } else {
+            return buf.readUInt16BE(i2 * indexSize);
+          }
+        }
+        var i;
+        if (dir) {
+          var foundIndex = -1;
+          for (i = byteOffset; i < arrLength; i++) {
+            if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
+              if (foundIndex === -1) foundIndex = i;
+              if (i - foundIndex + 1 === valLength) return foundIndex * indexSize;
+            } else {
+              if (foundIndex !== -1) i -= i - foundIndex;
+              foundIndex = -1;
+            }
+          }
+        } else {
+          if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength;
+          for (i = byteOffset; i >= 0; i--) {
+            var found = true;
+            for (var j = 0; j < valLength; j++) {
+              if (read(arr, i + j) !== read(val, j)) {
+                found = false;
+                break;
+              }
+            }
+            if (found) return i;
+          }
+        }
+        return -1;
+      }
+      Buffer14.prototype.includes = function includes(val, byteOffset, encoding) {
+        return this.indexOf(val, byteOffset, encoding) !== -1;
+      };
+      Buffer14.prototype.indexOf = function indexOf(val, byteOffset, encoding) {
+        return bidirectionalIndexOf(this, val, byteOffset, encoding, true);
+      };
+      Buffer14.prototype.lastIndexOf = function lastIndexOf(val, byteOffset, encoding) {
+        return bidirectionalIndexOf(this, val, byteOffset, encoding, false);
+      };
+      function hexWrite(buf, string, offset, length) {
+        offset = Number(offset) || 0;
+        var remaining = buf.length - offset;
+        if (!length) {
+          length = remaining;
+        } else {
+          length = Number(length);
+          if (length > remaining) {
+            length = remaining;
+          }
+        }
+        var strLen = string.length;
+        if (length > strLen / 2) {
+          length = strLen / 2;
+        }
+        for (var i = 0; i < length; ++i) {
+          var parsed = parseInt(string.substr(i * 2, 2), 16);
+          if (numberIsNaN(parsed)) return i;
+          buf[offset + i] = parsed;
+        }
+        return i;
+      }
+      function utf8Write(buf, string, offset, length) {
+        return blitBuffer(utf8ToBytes(string, buf.length - offset), buf, offset, length);
+      }
+      function asciiWrite(buf, string, offset, length) {
+        return blitBuffer(asciiToBytes2(string), buf, offset, length);
+      }
+      function base64Write(buf, string, offset, length) {
+        return blitBuffer(base64ToBytes(string), buf, offset, length);
+      }
+      function ucs2Write(buf, string, offset, length) {
+        return blitBuffer(utf16leToBytes(string, buf.length - offset), buf, offset, length);
+      }
+      Buffer14.prototype.write = function write(string, offset, length, encoding) {
+        if (offset === void 0) {
+          encoding = "utf8";
+          length = this.length;
+          offset = 0;
+        } else if (length === void 0 && typeof offset === "string") {
+          encoding = offset;
+          length = this.length;
+          offset = 0;
+        } else if (isFinite(offset)) {
+          offset = offset >>> 0;
+          if (isFinite(length)) {
+            length = length >>> 0;
+            if (encoding === void 0) encoding = "utf8";
+          } else {
+            encoding = length;
+            length = void 0;
+          }
+        } else {
+          throw new Error(
+            "Buffer.write(string, encoding, offset[, length]) is no longer supported"
+          );
+        }
+        var remaining = this.length - offset;
+        if (length === void 0 || length > remaining) length = remaining;
+        if (string.length > 0 && (length < 0 || offset < 0) || offset > this.length) {
+          throw new RangeError("Attempt to write outside buffer bounds");
+        }
+        if (!encoding) encoding = "utf8";
+        var loweredCase = false;
+        for (; ; ) {
+          switch (encoding) {
+            case "hex":
+              return hexWrite(this, string, offset, length);
+            case "utf8":
+            case "utf-8":
+              return utf8Write(this, string, offset, length);
+            case "ascii":
+            case "latin1":
+            case "binary":
+              return asciiWrite(this, string, offset, length);
+            case "base64":
+              return base64Write(this, string, offset, length);
+            case "ucs2":
+            case "ucs-2":
+            case "utf16le":
+            case "utf-16le":
+              return ucs2Write(this, string, offset, length);
+            default:
+              if (loweredCase) throw new TypeError("Unknown encoding: " + encoding);
+              encoding = ("" + encoding).toLowerCase();
+              loweredCase = true;
+          }
+        }
+      };
+      Buffer14.prototype.toJSON = function toJSON() {
+        return {
+          type: "Buffer",
+          data: Array.prototype.slice.call(this._arr || this, 0)
+        };
+      };
+      function base64Slice(buf, start, end) {
+        if (start === 0 && end === buf.length) {
+          return base64.fromByteArray(buf);
+        } else {
+          return base64.fromByteArray(buf.slice(start, end));
+        }
+      }
+      function utf8Slice(buf, start, end) {
+        end = Math.min(buf.length, end);
+        var res = [];
+        var i = start;
+        while (i < end) {
+          var firstByte = buf[i];
+          var codePoint = null;
+          var bytesPerSequence = firstByte > 239 ? 4 : firstByte > 223 ? 3 : firstByte > 191 ? 2 : 1;
+          if (i + bytesPerSequence <= end) {
+            var secondByte, thirdByte, fourthByte, tempCodePoint;
+            switch (bytesPerSequence) {
+              case 1:
+                if (firstByte < 128) {
+                  codePoint = firstByte;
+                }
+                break;
+              case 2:
+                secondByte = buf[i + 1];
+                if ((secondByte & 192) === 128) {
+                  tempCodePoint = (firstByte & 31) << 6 | secondByte & 63;
+                  if (tempCodePoint > 127) {
+                    codePoint = tempCodePoint;
+                  }
+                }
+                break;
+              case 3:
+                secondByte = buf[i + 1];
+                thirdByte = buf[i + 2];
+                if ((secondByte & 192) === 128 && (thirdByte & 192) === 128) {
+                  tempCodePoint = (firstByte & 15) << 12 | (secondByte & 63) << 6 | thirdByte & 63;
+                  if (tempCodePoint > 2047 && (tempCodePoint < 55296 || tempCodePoint > 57343)) {
+                    codePoint = tempCodePoint;
+                  }
+                }
+                break;
+              case 4:
+                secondByte = buf[i + 1];
+                thirdByte = buf[i + 2];
+                fourthByte = buf[i + 3];
+                if ((secondByte & 192) === 128 && (thirdByte & 192) === 128 && (fourthByte & 192) === 128) {
+                  tempCodePoint = (firstByte & 15) << 18 | (secondByte & 63) << 12 | (thirdByte & 63) << 6 | fourthByte & 63;
+                  if (tempCodePoint > 65535 && tempCodePoint < 1114112) {
+                    codePoint = tempCodePoint;
+                  }
+                }
+            }
+          }
+          if (codePoint === null) {
+            codePoint = 65533;
+            bytesPerSequence = 1;
+          } else if (codePoint > 65535) {
+            codePoint -= 65536;
+            res.push(codePoint >>> 10 & 1023 | 55296);
+            codePoint = 56320 | codePoint & 1023;
+          }
+          res.push(codePoint);
+          i += bytesPerSequence;
+        }
+        return decodeCodePointsArray(res);
+      }
+      var MAX_ARGUMENTS_LENGTH = 4096;
+      function decodeCodePointsArray(codePoints) {
+        var len = codePoints.length;
+        if (len <= MAX_ARGUMENTS_LENGTH) {
+          return String.fromCharCode.apply(String, codePoints);
+        }
+        var res = "";
+        var i = 0;
+        while (i < len) {
+          res += String.fromCharCode.apply(
+            String,
+            codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH)
+          );
+        }
+        return res;
+      }
+      function asciiSlice(buf, start, end) {
+        var ret = "";
+        end = Math.min(buf.length, end);
+        for (var i = start; i < end; ++i) {
+          ret += String.fromCharCode(buf[i] & 127);
+        }
+        return ret;
+      }
+      function latin1Slice(buf, start, end) {
+        var ret = "";
+        end = Math.min(buf.length, end);
+        for (var i = start; i < end; ++i) {
+          ret += String.fromCharCode(buf[i]);
+        }
+        return ret;
+      }
+      function hexSlice(buf, start, end) {
+        var len = buf.length;
+        if (!start || start < 0) start = 0;
+        if (!end || end < 0 || end > len) end = len;
+        var out = "";
+        for (var i = start; i < end; ++i) {
+          out += hexSliceLookupTable[buf[i]];
+        }
+        return out;
+      }
+      function utf16leSlice(buf, start, end) {
+        var bytes = buf.slice(start, end);
+        var res = "";
+        for (var i = 0; i < bytes.length - 1; i += 2) {
+          res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
+        }
+        return res;
+      }
+      Buffer14.prototype.slice = function slice(start, end) {
+        var len = this.length;
+        start = ~~start;
+        end = end === void 0 ? len : ~~end;
+        if (start < 0) {
+          start += len;
+          if (start < 0) start = 0;
+        } else if (start > len) {
+          start = len;
+        }
+        if (end < 0) {
+          end += len;
+          if (end < 0) end = 0;
+        } else if (end > len) {
+          end = len;
+        }
+        if (end < start) end = start;
+        var newBuf = this.subarray(start, end);
+        Object.setPrototypeOf(newBuf, Buffer14.prototype);
+        return newBuf;
+      };
+      function checkOffset(offset, ext, length) {
+        if (offset % 1 !== 0 || offset < 0) throw new RangeError("offset is not uint");
+        if (offset + ext > length) throw new RangeError("Trying to access beyond buffer length");
+      }
+      Buffer14.prototype.readUintLE = Buffer14.prototype.readUIntLE = function readUIntLE(offset, byteLength2, noAssert) {
+        offset = offset >>> 0;
+        byteLength2 = byteLength2 >>> 0;
+        if (!noAssert) checkOffset(offset, byteLength2, this.length);
+        var val = this[offset];
+        var mul = 1;
+        var i = 0;
+        while (++i < byteLength2 && (mul *= 256)) {
+          val += this[offset + i] * mul;
+        }
+        return val;
+      };
+      Buffer14.prototype.readUintBE = Buffer14.prototype.readUIntBE = function readUIntBE(offset, byteLength2, noAssert) {
+        offset = offset >>> 0;
+        byteLength2 = byteLength2 >>> 0;
+        if (!noAssert) {
+          checkOffset(offset, byteLength2, this.length);
+        }
+        var val = this[offset + --byteLength2];
+        var mul = 1;
+        while (byteLength2 > 0 && (mul *= 256)) {
+          val += this[offset + --byteLength2] * mul;
+        }
+        return val;
+      };
+      Buffer14.prototype.readUint8 = Buffer14.prototype.readUInt8 = function readUInt8(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 1, this.length);
+        return this[offset];
+      };
+      Buffer14.prototype.readUint16LE = Buffer14.prototype.readUInt16LE = function readUInt16LE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 2, this.length);
+        return this[offset] | this[offset + 1] << 8;
+      };
+      Buffer14.prototype.readUint16BE = Buffer14.prototype.readUInt16BE = function readUInt16BE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 2, this.length);
+        return this[offset] << 8 | this[offset + 1];
+      };
+      Buffer14.prototype.readUint32LE = Buffer14.prototype.readUInt32LE = function readUInt32LE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 4, this.length);
+        return (this[offset] | this[offset + 1] << 8 | this[offset + 2] << 16) + this[offset + 3] * 16777216;
+      };
+      Buffer14.prototype.readUint32BE = Buffer14.prototype.readUInt32BE = function readUInt32BE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 4, this.length);
+        return this[offset] * 16777216 + (this[offset + 1] << 16 | this[offset + 2] << 8 | this[offset + 3]);
+      };
+      Buffer14.prototype.readIntLE = function readIntLE(offset, byteLength2, noAssert) {
+        offset = offset >>> 0;
+        byteLength2 = byteLength2 >>> 0;
+        if (!noAssert) checkOffset(offset, byteLength2, this.length);
+        var val = this[offset];
+        var mul = 1;
+        var i = 0;
+        while (++i < byteLength2 && (mul *= 256)) {
+          val += this[offset + i] * mul;
+        }
+        mul *= 128;
+        if (val >= mul) val -= Math.pow(2, 8 * byteLength2);
+        return val;
+      };
+      Buffer14.prototype.readIntBE = function readIntBE(offset, byteLength2, noAssert) {
+        offset = offset >>> 0;
+        byteLength2 = byteLength2 >>> 0;
+        if (!noAssert) checkOffset(offset, byteLength2, this.length);
+        var i = byteLength2;
+        var mul = 1;
+        var val = this[offset + --i];
+        while (i > 0 && (mul *= 256)) {
+          val += this[offset + --i] * mul;
+        }
+        mul *= 128;
+        if (val >= mul) val -= Math.pow(2, 8 * byteLength2);
+        return val;
+      };
+      Buffer14.prototype.readInt8 = function readInt8(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 1, this.length);
+        if (!(this[offset] & 128)) return this[offset];
+        return (255 - this[offset] + 1) * -1;
+      };
+      Buffer14.prototype.readInt16LE = function readInt16LE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 2, this.length);
+        var val = this[offset] | this[offset + 1] << 8;
+        return val & 32768 ? val | 4294901760 : val;
+      };
+      Buffer14.prototype.readInt16BE = function readInt16BE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 2, this.length);
+        var val = this[offset + 1] | this[offset] << 8;
+        return val & 32768 ? val | 4294901760 : val;
+      };
+      Buffer14.prototype.readInt32LE = function readInt32LE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 4, this.length);
+        return this[offset] | this[offset + 1] << 8 | this[offset + 2] << 16 | this[offset + 3] << 24;
+      };
+      Buffer14.prototype.readInt32BE = function readInt32BE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 4, this.length);
+        return this[offset] << 24 | this[offset + 1] << 16 | this[offset + 2] << 8 | this[offset + 3];
+      };
+      Buffer14.prototype.readFloatLE = function readFloatLE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 4, this.length);
+        return ieee754.read(this, offset, true, 23, 4);
+      };
+      Buffer14.prototype.readFloatBE = function readFloatBE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 4, this.length);
+        return ieee754.read(this, offset, false, 23, 4);
+      };
+      Buffer14.prototype.readDoubleLE = function readDoubleLE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 8, this.length);
+        return ieee754.read(this, offset, true, 52, 8);
+      };
+      Buffer14.prototype.readDoubleBE = function readDoubleBE(offset, noAssert) {
+        offset = offset >>> 0;
+        if (!noAssert) checkOffset(offset, 8, this.length);
+        return ieee754.read(this, offset, false, 52, 8);
+      };
+      function checkInt(buf, value, offset, ext, max, min) {
+        if (!Buffer14.isBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance');
+        if (value > max || value < min) throw new RangeError('"value" argument is out of bounds');
+        if (offset + ext > buf.length) throw new RangeError("Index out of range");
+      }
+      Buffer14.prototype.writeUintLE = Buffer14.prototype.writeUIntLE = function writeUIntLE(value, offset, byteLength2, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        byteLength2 = byteLength2 >>> 0;
+        if (!noAssert) {
+          var maxBytes = Math.pow(2, 8 * byteLength2) - 1;
+          checkInt(this, value, offset, byteLength2, maxBytes, 0);
+        }
+        var mul = 1;
+        var i = 0;
+        this[offset] = value & 255;
+        while (++i < byteLength2 && (mul *= 256)) {
+          this[offset + i] = value / mul & 255;
+        }
+        return offset + byteLength2;
+      };
+      Buffer14.prototype.writeUintBE = Buffer14.prototype.writeUIntBE = function writeUIntBE(value, offset, byteLength2, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        byteLength2 = byteLength2 >>> 0;
+        if (!noAssert) {
+          var maxBytes = Math.pow(2, 8 * byteLength2) - 1;
+          checkInt(this, value, offset, byteLength2, maxBytes, 0);
+        }
+        var i = byteLength2 - 1;
+        var mul = 1;
+        this[offset + i] = value & 255;
+        while (--i >= 0 && (mul *= 256)) {
+          this[offset + i] = value / mul & 255;
+        }
+        return offset + byteLength2;
+      };
+      Buffer14.prototype.writeUint8 = Buffer14.prototype.writeUInt8 = function writeUInt8(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 1, 255, 0);
+        this[offset] = value & 255;
+        return offset + 1;
+      };
+      Buffer14.prototype.writeUint16LE = Buffer14.prototype.writeUInt16LE = function writeUInt16LE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 2, 65535, 0);
+        this[offset] = value & 255;
+        this[offset + 1] = value >>> 8;
+        return offset + 2;
+      };
+      Buffer14.prototype.writeUint16BE = Buffer14.prototype.writeUInt16BE = function writeUInt16BE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 2, 65535, 0);
+        this[offset] = value >>> 8;
+        this[offset + 1] = value & 255;
+        return offset + 2;
+      };
+      Buffer14.prototype.writeUint32LE = Buffer14.prototype.writeUInt32LE = function writeUInt32LE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 4, 4294967295, 0);
+        this[offset + 3] = value >>> 24;
+        this[offset + 2] = value >>> 16;
+        this[offset + 1] = value >>> 8;
+        this[offset] = value & 255;
+        return offset + 4;
+      };
+      Buffer14.prototype.writeUint32BE = Buffer14.prototype.writeUInt32BE = function writeUInt32BE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 4, 4294967295, 0);
+        this[offset] = value >>> 24;
+        this[offset + 1] = value >>> 16;
+        this[offset + 2] = value >>> 8;
+        this[offset + 3] = value & 255;
+        return offset + 4;
+      };
+      Buffer14.prototype.writeIntLE = function writeIntLE(value, offset, byteLength2, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) {
+          var limit = Math.pow(2, 8 * byteLength2 - 1);
+          checkInt(this, value, offset, byteLength2, limit - 1, -limit);
+        }
+        var i = 0;
+        var mul = 1;
+        var sub = 0;
+        this[offset] = value & 255;
+        while (++i < byteLength2 && (mul *= 256)) {
+          if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
+            sub = 1;
+          }
+          this[offset + i] = (value / mul >> 0) - sub & 255;
+        }
+        return offset + byteLength2;
+      };
+      Buffer14.prototype.writeIntBE = function writeIntBE(value, offset, byteLength2, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) {
+          var limit = Math.pow(2, 8 * byteLength2 - 1);
+          checkInt(this, value, offset, byteLength2, limit - 1, -limit);
+        }
+        var i = byteLength2 - 1;
+        var mul = 1;
+        var sub = 0;
+        this[offset + i] = value & 255;
+        while (--i >= 0 && (mul *= 256)) {
+          if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
+            sub = 1;
+          }
+          this[offset + i] = (value / mul >> 0) - sub & 255;
+        }
+        return offset + byteLength2;
+      };
+      Buffer14.prototype.writeInt8 = function writeInt8(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 1, 127, -128);
+        if (value < 0) value = 255 + value + 1;
+        this[offset] = value & 255;
+        return offset + 1;
+      };
+      Buffer14.prototype.writeInt16LE = function writeInt16LE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 2, 32767, -32768);
+        this[offset] = value & 255;
+        this[offset + 1] = value >>> 8;
+        return offset + 2;
+      };
+      Buffer14.prototype.writeInt16BE = function writeInt16BE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 2, 32767, -32768);
+        this[offset] = value >>> 8;
+        this[offset + 1] = value & 255;
+        return offset + 2;
+      };
+      Buffer14.prototype.writeInt32LE = function writeInt32LE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 4, 2147483647, -2147483648);
+        this[offset] = value & 255;
+        this[offset + 1] = value >>> 8;
+        this[offset + 2] = value >>> 16;
+        this[offset + 3] = value >>> 24;
+        return offset + 4;
+      };
+      Buffer14.prototype.writeInt32BE = function writeInt32BE(value, offset, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) checkInt(this, value, offset, 4, 2147483647, -2147483648);
+        if (value < 0) value = 4294967295 + value + 1;
+        this[offset] = value >>> 24;
+        this[offset + 1] = value >>> 16;
+        this[offset + 2] = value >>> 8;
+        this[offset + 3] = value & 255;
+        return offset + 4;
+      };
+      function checkIEEE754(buf, value, offset, ext, max, min) {
+        if (offset + ext > buf.length) throw new RangeError("Index out of range");
+        if (offset < 0) throw new RangeError("Index out of range");
+      }
+      function writeFloat(buf, value, offset, littleEndian, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) {
+          checkIEEE754(buf, value, offset, 4, 34028234663852886e22, -34028234663852886e22);
+        }
+        ieee754.write(buf, value, offset, littleEndian, 23, 4);
+        return offset + 4;
+      }
+      Buffer14.prototype.writeFloatLE = function writeFloatLE(value, offset, noAssert) {
+        return writeFloat(this, value, offset, true, noAssert);
+      };
+      Buffer14.prototype.writeFloatBE = function writeFloatBE(value, offset, noAssert) {
+        return writeFloat(this, value, offset, false, noAssert);
+      };
+      function writeDouble(buf, value, offset, littleEndian, noAssert) {
+        value = +value;
+        offset = offset >>> 0;
+        if (!noAssert) {
+          checkIEEE754(buf, value, offset, 8, 17976931348623157e292, -17976931348623157e292);
+        }
+        ieee754.write(buf, value, offset, littleEndian, 52, 8);
+        return offset + 8;
+      }
+      Buffer14.prototype.writeDoubleLE = function writeDoubleLE(value, offset, noAssert) {
+        return writeDouble(this, value, offset, true, noAssert);
+      };
+      Buffer14.prototype.writeDoubleBE = function writeDoubleBE(value, offset, noAssert) {
+        return writeDouble(this, value, offset, false, noAssert);
+      };
+      Buffer14.prototype.copy = function copy(target, targetStart, start, end) {
+        if (!Buffer14.isBuffer(target)) throw new TypeError("argument should be a Buffer");
+        if (!start) start = 0;
+        if (!end && end !== 0) end = this.length;
+        if (targetStart >= target.length) targetStart = target.length;
+        if (!targetStart) targetStart = 0;
+        if (end > 0 && end < start) end = start;
+        if (end === start) return 0;
+        if (target.length === 0 || this.length === 0) return 0;
+        if (targetStart < 0) {
+          throw new RangeError("targetStart out of bounds");
+        }
+        if (start < 0 || start >= this.length) throw new RangeError("Index out of range");
+        if (end < 0) throw new RangeError("sourceEnd out of bounds");
+        if (end > this.length) end = this.length;
+        if (target.length - targetStart < end - start) {
+          end = target.length - targetStart + start;
+        }
+        var len = end - start;
+        if (this === target && typeof Uint8Array.prototype.copyWithin === "function") {
+          this.copyWithin(targetStart, start, end);
+        } else {
+          Uint8Array.prototype.set.call(
+            target,
+            this.subarray(start, end),
+            targetStart
+          );
+        }
+        return len;
+      };
+      Buffer14.prototype.fill = function fill(val, start, end, encoding) {
+        if (typeof val === "string") {
+          if (typeof start === "string") {
+            encoding = start;
+            start = 0;
+            end = this.length;
+          } else if (typeof end === "string") {
+            encoding = end;
+            end = this.length;
+          }
+          if (encoding !== void 0 && typeof encoding !== "string") {
+            throw new TypeError("encoding must be a string");
+          }
+          if (typeof encoding === "string" && !Buffer14.isEncoding(encoding)) {
+            throw new TypeError("Unknown encoding: " + encoding);
+          }
+          if (val.length === 1) {
+            var code = val.charCodeAt(0);
+            if (encoding === "utf8" && code < 128 || encoding === "latin1") {
+              val = code;
+            }
+          }
+        } else if (typeof val === "number") {
+          val = val & 255;
+        } else if (typeof val === "boolean") {
+          val = Number(val);
+        }
+        if (start < 0 || this.length < start || this.length < end) {
+          throw new RangeError("Out of range index");
+        }
+        if (end <= start) {
+          return this;
+        }
+        start = start >>> 0;
+        end = end === void 0 ? this.length : end >>> 0;
+        if (!val) val = 0;
+        var i;
+        if (typeof val === "number") {
+          for (i = start; i < end; ++i) {
+            this[i] = val;
+          }
+        } else {
+          var bytes = Buffer14.isBuffer(val) ? val : Buffer14.from(val, encoding);
+          var len = bytes.length;
+          if (len === 0) {
+            throw new TypeError('The value "' + val + '" is invalid for argument "value"');
+          }
+          for (i = 0; i < end - start; ++i) {
+            this[i + start] = bytes[i % len];
+          }
+        }
+        return this;
+      };
+      var INVALID_BASE64_RE = /[^+/0-9A-Za-z-_]/g;
+      function base64clean(str) {
+        str = str.split("=")[0];
+        str = str.trim().replace(INVALID_BASE64_RE, "");
+        if (str.length < 2) return "";
+        while (str.length % 4 !== 0) {
+          str = str + "=";
+        }
+        return str;
+      }
+      function utf8ToBytes(string, units) {
+        units = units || Infinity;
+        var codePoint;
+        var length = string.length;
+        var leadSurrogate = null;
+        var bytes = [];
+        for (var i = 0; i < length; ++i) {
+          codePoint = string.charCodeAt(i);
+          if (codePoint > 55295 && codePoint < 57344) {
+            if (!leadSurrogate) {
+              if (codePoint > 56319) {
+                if ((units -= 3) > -1) bytes.push(239, 191, 189);
+                continue;
+              } else if (i + 1 === length) {
+                if ((units -= 3) > -1) bytes.push(239, 191, 189);
+                continue;
+              }
+              leadSurrogate = codePoint;
+              continue;
+            }
+            if (codePoint < 56320) {
+              if ((units -= 3) > -1) bytes.push(239, 191, 189);
+              leadSurrogate = codePoint;
+              continue;
+            }
+            codePoint = (leadSurrogate - 55296 << 10 | codePoint - 56320) + 65536;
+          } else if (leadSurrogate) {
+            if ((units -= 3) > -1) bytes.push(239, 191, 189);
+          }
+          leadSurrogate = null;
+          if (codePoint < 128) {
+            if ((units -= 1) < 0) break;
+            bytes.push(codePoint);
+          } else if (codePoint < 2048) {
+            if ((units -= 2) < 0) break;
+            bytes.push(
+              codePoint >> 6 | 192,
+              codePoint & 63 | 128
+            );
+          } else if (codePoint < 65536) {
+            if ((units -= 3) < 0) break;
+            bytes.push(
+              codePoint >> 12 | 224,
+              codePoint >> 6 & 63 | 128,
+              codePoint & 63 | 128
+            );
+          } else if (codePoint < 1114112) {
+            if ((units -= 4) < 0) break;
+            bytes.push(
+              codePoint >> 18 | 240,
+              codePoint >> 12 & 63 | 128,
+              codePoint >> 6 & 63 | 128,
+              codePoint & 63 | 128
+            );
+          } else {
+            throw new Error("Invalid code point");
+          }
+        }
+        return bytes;
+      }
+      function asciiToBytes2(str) {
+        var byteArray = [];
+        for (var i = 0; i < str.length; ++i) {
+          byteArray.push(str.charCodeAt(i) & 255);
+        }
+        return byteArray;
+      }
+      function utf16leToBytes(str, units) {
+        var c, hi, lo;
+        var byteArray = [];
+        for (var i = 0; i < str.length; ++i) {
+          if ((units -= 2) < 0) break;
+          c = str.charCodeAt(i);
+          hi = c >> 8;
+          lo = c % 256;
+          byteArray.push(lo);
+          byteArray.push(hi);
+        }
+        return byteArray;
+      }
+      function base64ToBytes(str) {
+        return base64.toByteArray(base64clean(str));
+      }
+      function blitBuffer(src, dst, offset, length) {
+        for (var i = 0; i < length; ++i) {
+          if (i + offset >= dst.length || i >= src.length) break;
+          dst[i + offset] = src[i];
+        }
+        return i;
+      }
+      function isInstance(obj, type) {
+        return obj instanceof type || obj != null && obj.constructor != null && obj.constructor.name != null && obj.constructor.name === type.name;
+      }
+      function numberIsNaN(obj) {
+        return obj !== obj;
+      }
+      var hexSliceLookupTable = (function() {
+        var alphabet2 = "0123456789abcdef";
+        var table = new Array(256);
+        for (var i = 0; i < 16; ++i) {
+          var i16 = i * 16;
+          for (var j = 0; j < 16; ++j) {
+            table[i16 + j] = alphabet2[i] + alphabet2[j];
+          }
+        }
+        return table;
+      })();
+    }
+  });
 
   // src/mnemonic/bip32-app.mjs
   var bip32_app_exports = {};
@@ -27,11 +1595,13 @@ var __bip32ScureExports = (() => {
     HDNode: () => HDNode,
     btcAddressForRow: () => btcAddressForRow,
     bytesToHex: () => bytesToHex,
+    coins: () => coins,
     eth: () => eth,
     isBtcCoinName: () => isBtcCoinName,
     networkToBtcSigner: () => networkToBtcSigner,
     toBip85RootBase58: () => toBip85RootBase58,
-    uncompressedPubkeyFromPrivate: () => uncompressedPubkeyFromPrivate
+    uncompressedPubkeyFromPrivate: () => uncompressedPubkeyFromPrivate,
+    usesScureBtcStyleAddresses: () => usesScureBtcStyleAddresses
   });
 
   // node_modules/@noble/hashes/_u64.js
@@ -251,12 +1821,12 @@ var __bip32ScureExports = (() => {
   }
   function randomBytes(bytesLength = 32) {
     anumber(bytesLength, "bytesLength");
-    const cr = typeof globalThis === "object" ? globalThis.crypto : null;
-    if (typeof cr?.getRandomValues !== "function")
+    const cr2 = typeof globalThis === "object" ? globalThis.crypto : null;
+    if (typeof cr2?.getRandomValues !== "function")
       throw new Error("crypto.getRandomValues must be defined");
     if (bytesLength > 65536)
       throw new RangeError(`"bytesLength" expected <= 65536, got ${bytesLength}`);
-    return cr.getRandomValues(new Uint8Array(bytesLength));
+    return cr2.getRandomValues(new Uint8Array(bytesLength));
   }
   var oidNist = (suffix) => ({
     // Current NIST hashAlgs suffixes used here fit in one DER subidentifier octet.
@@ -488,18 +2058,18 @@ var __bip32ScureExports = (() => {
       this.H = IV[7] | 0;
     }
     get() {
-      const { A, B: B2, C, D, E, F, G, H } = this;
-      return [A, B2, C, D, E, F, G, H];
+      const { A, B: B2, C: C2, D, E, F, G: G2, H } = this;
+      return [A, B2, C2, D, E, F, G2, H];
     }
     // prettier-ignore
-    set(A, B2, C, D, E, F, G, H) {
+    set(A, B2, C2, D, E, F, G2, H) {
       this.A = A | 0;
       this.B = B2 | 0;
-      this.C = C | 0;
+      this.C = C2 | 0;
       this.D = D | 0;
       this.E = E | 0;
       this.F = F | 0;
-      this.G = G | 0;
+      this.G = G2 | 0;
       this.H = H | 0;
     }
     _cloneInto(to) {
@@ -516,30 +2086,30 @@ var __bip32ScureExports = (() => {
         const s1 = rotr(W2, 17) ^ rotr(W2, 19) ^ W2 >>> 10;
         SHA256_W[i] = s1 + SHA256_W[i - 7] + s0 + SHA256_W[i - 16] | 0;
       }
-      let { A, B: B2, C, D, E, F, G, H } = this;
+      let { A, B: B2, C: C2, D, E, F, G: G2, H } = this;
       for (let i = 0; i < 64; i++) {
         const sigma1 = rotr(E, 6) ^ rotr(E, 11) ^ rotr(E, 25);
-        const T1 = H + sigma1 + Chi(E, F, G) + SHA256_K[i] + SHA256_W[i] | 0;
+        const T1 = H + sigma1 + Chi(E, F, G2) + SHA256_K[i] + SHA256_W[i] | 0;
         const sigma0 = rotr(A, 2) ^ rotr(A, 13) ^ rotr(A, 22);
-        const T2 = sigma0 + Maj(A, B2, C) | 0;
-        H = G;
-        G = F;
+        const T2 = sigma0 + Maj(A, B2, C2) | 0;
+        H = G2;
+        G2 = F;
         F = E;
         E = D + T1 | 0;
-        D = C;
-        C = B2;
+        D = C2;
+        C2 = B2;
         B2 = A;
         A = T1 + T2 | 0;
       }
       A = A + this.A | 0;
       B2 = B2 + this.B | 0;
-      C = C + this.C | 0;
+      C2 = C2 + this.C | 0;
       D = D + this.D | 0;
       E = E + this.E | 0;
       F = F + this.F | 0;
-      G = G + this.G | 0;
+      G2 = G2 + this.G | 0;
       H = H + this.H | 0;
-      this.set(A, B2, C, D, E, F, G, H);
+      this.set(A, B2, C2, D, E, F, G2, H);
     }
     roundClean() {
       clean(SHA256_W);
@@ -918,13 +2488,13 @@ var __bip32ScureExports = (() => {
     anumber(qByteLen, "qByteLen");
     if (typeof hmacFn !== "function")
       throw new TypeError("hmacFn must be a function");
-    const u8n = (len) => new Uint8Array(len);
+    const u8n2 = (len) => new Uint8Array(len);
     const NULL = Uint8Array.of();
     const byte0 = Uint8Array.of(0);
     const byte1 = Uint8Array.of(1);
     const _maxDrbgIters = 1e3;
-    let v = u8n(hashLen);
-    let k = u8n(hashLen);
+    let v = u8n2(hashLen);
+    let k = u8n2(hashLen);
     let i = 0;
     const reset = () => {
       v.fill(1);
@@ -1119,13 +2689,13 @@ var __bip32ScureExports = (() => {
     assertIsSquare(F, root, n);
     return root;
   }
-  function sqrt9mod16(P) {
-    const Fp_ = Field(P);
-    const tn = tonelliShanks(P);
+  function sqrt9mod16(P2) {
+    const Fp_ = Field(P2);
+    const tn = tonelliShanks(P2);
     const c1 = tn(Fp_, Fp_.neg(Fp_.ONE));
     const c2 = tn(Fp_, c1);
     const c3 = tn(Fp_, Fp_.neg(c1));
-    const c4 = (P + _7n) / _16n;
+    const c4 = (P2 + _7n) / _16n;
     return ((Fp, n) => {
       const F = Fp;
       let tv1 = F.pow(n, c4);
@@ -1142,18 +2712,18 @@ var __bip32ScureExports = (() => {
       return root;
     });
   }
-  function tonelliShanks(P) {
-    if (P < _3n)
+  function tonelliShanks(P2) {
+    if (P2 < _3n)
       throw new Error("sqrt is not defined for small field");
-    aoddModulus(P, "tonelliShanks");
-    let Q = P - _1n2;
+    aoddModulus(P2, "tonelliShanks");
+    let Q = P2 - _1n2;
     let S = 0;
     while (Q % _2n === _0n2) {
       Q /= _2n;
       S++;
     }
     let Z = _2n;
-    const _Fp = Field(P);
+    const _Fp = Field(P2);
     while (FpLegendre(_Fp, Z) === 1) {
       if (Z++ > 1e3)
         throw new Error("Cannot find square root: probably non-prime P");
@@ -1168,7 +2738,7 @@ var __bip32ScureExports = (() => {
         return n;
       if (FpLegendre(F, n) !== 1)
         throw new Error("Cannot find square root");
-      let M = S;
+      let M2 = S;
       let c = F.mul(F.ONE, cc);
       let t = F.pow(n, Q);
       let R = F.pow(n, Q1div2);
@@ -1180,12 +2750,12 @@ var __bip32ScureExports = (() => {
         while (!F.eql(t_tmp, F.ONE)) {
           i++;
           t_tmp = F.sqr(t_tmp);
-          if (i === M)
+          if (i === M2)
             throw new Error("Cannot find square root");
         }
-        const exponent = _1n2 << BigInt(M - i - 1);
+        const exponent = _1n2 << BigInt(M2 - i - 1);
         const b = F.pow(c, exponent);
-        M = i;
+        M2 = i;
         c = F.sqr(b);
         t = F.mul(t, c);
         R = F.mul(R, b);
@@ -1193,15 +2763,15 @@ var __bip32ScureExports = (() => {
       return R;
     };
   }
-  function FpSqrt(P) {
-    aoddModulus(P, "Fp.sqrt");
-    if (P % _4n === _3n)
+  function FpSqrt(P2) {
+    aoddModulus(P2, "Fp.sqrt");
+    if (P2 % _4n === _3n)
       return sqrt3mod4;
-    if (P % _8n === _5n)
+    if (P2 % _8n === _5n)
       return sqrt5mod8;
-    if (P % _16n === _9n)
-      return sqrt9mod16(P);
-    return tonelliShanks(P);
+    if (P2 % _16n === _9n)
+      return sqrt9mod16(P2);
+    return tonelliShanks(P2);
   }
   var FIELD_FIELDS = [
     "create",
@@ -1455,10 +3025,10 @@ var __bip32ScureExports = (() => {
   var BLIND_BITS = 128;
   var FW_WINDOW = 5;
   var TABLE_BYTES_MAX = /* @__PURE__ */ (() => 2 ** 31)();
-  function validatePointCons(Point3) {
-    const pc = Point3;
+  function validatePointCons(Point4) {
+    const pc = Point4;
     if (typeof pc !== "function")
-      throw new TypeError('"Point" expected constructor, got type=' + typeof Point3);
+      throw new TypeError('"Point" expected constructor, got type=' + typeof Point4);
     afunction(pc.fromAffine, "Point.fromAffine");
     afunction(pc.fromBytes, "Point.fromBytes");
     afunction(pc.fromHex, "Point.fromHex");
@@ -1473,9 +3043,9 @@ var __bip32ScureExports = (() => {
     const invertedZs = FpInvertBatch(c.Fp, points.map((p) => p.Z));
     return points.map((p, i) => c.fromAffine(p.toAffine(invertedZs[i])));
   }
-  function validateW(W, bits, min = 1) {
-    if (!Number.isSafeInteger(W) || W < min || W > bits)
-      throw new Error("invalid window size, expected [" + min + ".." + bits + "], got W=" + W);
+  function validateW(W2, bits, min = 1) {
+    if (!Number.isSafeInteger(W2) || W2 < min || W2 > bits)
+      throw new Error("invalid window size, expected [" + min + ".." + bits + "], got W=" + W2);
   }
   function validateTableBytes(numPoints, fpBytes) {
     const bytes = numPoints * (4 * fpBytes + 128);
@@ -1512,8 +3082,8 @@ var __bip32ScureExports = (() => {
     });
   }
   var pointWindowSizes = /* @__PURE__ */ new WeakMap();
-  function getWindowSize(P) {
-    return pointWindowSizes.get(P) || 1;
+  function getWindowSize(P2) {
+    return pointWindowSizes.get(P2) || 1;
   }
   function oddMultiples(p, size) {
     const dbl = p.double();
@@ -1522,8 +3092,8 @@ var __bip32ScureExports = (() => {
       t.push(t[j - 1].add(dbl));
     return t;
   }
-  function wnafDigits(n, W) {
-    const size = 2 ** W;
+  function wnafDigits(n, W2) {
+    const size = 2 ** W2;
     const half = size / 2;
     const mask = BigInt(size - 1);
     const d = [];
@@ -1540,11 +3110,11 @@ var __bip32ScureExports = (() => {
     }
     return d;
   }
-  function signedWindowDigits(n, W, windows) {
-    const size = 2 ** W;
+  function signedWindowDigits(n, W2, windows) {
+    const size = 2 ** W2;
     const half = size / 2;
     const mask = BigInt(size - 1);
-    const shiftBy = BigInt(W);
+    const shiftBy = BigInt(W2);
     const d = [];
     for (let w = 0; w < windows; w++) {
       let v = Number(n & mask);
@@ -1579,7 +3149,7 @@ var __bip32ScureExports = (() => {
   }
   var ScalarMultiplier = class {
     // Parametrized with a given Point class (not individual point)
-    constructor(Point3, randomBytes3) {
+    constructor(Point4, randomBytes3) {
       __publicField(this, "Point");
       __publicField(this, "BASE");
       __publicField(this, "ZERO");
@@ -1587,12 +3157,12 @@ var __bip32ScureExports = (() => {
       __publicField(this, "wnafPrecomputes", /* @__PURE__ */ new WeakMap());
       __publicField(this, "baseCanBeBlinded");
       __publicField(this, "bits");
-      validatePointCons(Point3);
+      validatePointCons(Point4);
       this.randomBytes = probeRandomBytes(randomBytes3, BLIND_BYTES);
-      this.Point = Point3;
-      this.BASE = Point3.BASE;
-      this.ZERO = Point3.ZERO;
-      this.bits = Point3.Fn.BITS;
+      this.Point = Point4;
+      this.BASE = Point4.BASE;
+      this.ZERO = Point4.ZERO;
+      this.bits = Point4.Fn.BITS;
     }
     /**
      * Creates a signed fixed-window wNAF precomputation table: for every window w, the
@@ -1604,9 +3174,9 @@ var __bip32ScureExports = (() => {
      * @param W - window size
      * @param bits - scalar bitlength the table must cover
      */
-    buildWnafTable(point, W, bits) {
-      const windows = Math.ceil(bits / W) + 1;
-      const half = 2 ** (W - 1);
+    buildWnafTable(point, W2, bits) {
+      const windows = Math.ceil(bits / W2) + 1;
+      const half = 2 ** (W2 - 1);
       const comp = [];
       let base = point;
       for (let w = 0; w < windows; w++) {
@@ -1617,7 +3187,7 @@ var __bip32ScureExports = (() => {
         }
         base = comp[comp.length - 1].double();
       }
-      return { W, bits, windows, comp };
+      return { W: W2, bits, windows, comp };
     }
     /**
      * Implements ec multiplication using precomputed signed fixed-window wNAF tables.
@@ -1629,9 +3199,9 @@ var __bip32ScureExports = (() => {
      * @returns real and fake (for const-time) points
      */
     wnafCachedCT(precomputes, n) {
-      const { W, windows, comp } = precomputes;
-      const half = 2 ** (W - 1);
-      const digits = signedWindowDigits(n, W, windows);
+      const { W: W2, windows, comp } = precomputes;
+      const half = 2 ** (W2 - 1);
+      const digits = signedWindowDigits(n, W2, windows);
       let p = this.ZERO;
       let f = this.BASE;
       for (let w = 0; w < windows; w++) {
@@ -1652,11 +3222,11 @@ var __bip32ScureExports = (() => {
     // Cache key is point identity plus (W, bits); at most two entries exist per point (public-width
     // `Fn.BITS` and blinded `Fn.BITS + BLIND_BITS`). Callers must not reuse the same point with
     // incompatible `transform(...)` layouts and expect a separate cache entry.
-    getWnafPrecomputes(W, point, bits, transform) {
+    getWnafPrecomputes(W2, point, bits, transform) {
       let entries = this.wnafPrecomputes.get(point);
-      let comp = entries?.find((entry) => entry.W === W && entry.bits === bits);
+      let comp = entries?.find((entry) => entry.W === W2 && entry.bits === bits);
       if (!comp) {
-        comp = this.buildWnafTable(point, W, bits);
+        comp = this.buildWnafTable(point, W2, bits);
         if (typeof transform === "function")
           comp = { ...comp, comp: transform(comp.comp) };
         if (!entries) {
@@ -1683,10 +3253,10 @@ var __bip32ScureExports = (() => {
     // ECDH peer keys) skip building a throwaway cached table in favor of a small fixed-window
     // multiply. `n` must be < 2^bits.
     runCT(point, n, bits, transform) {
-      const W = getWindowSize(point);
-      if (W === 1)
+      const W2 = getWindowSize(point);
+      if (W2 === 1)
         return this.fixedWindowCT(point, n, bits);
-      return this.wnafCachedCT(this.getWnafPrecomputes(W, point, bits, transform), n);
+      return this.wnafCachedCT(this.getWnafPrecomputes(W2, point, bits, transform), n);
     }
     mulCT(point, scalar, transform) {
       this.validateMulInput(point, scalar);
@@ -1720,20 +3290,20 @@ var __bip32ScureExports = (() => {
      * (this path needs no fake accumulator — its op-count is already scalar-independent).
      */
     fixedWindowCT(point, n, bits) {
-      const W = FW_WINDOW;
-      const size = 1 << W;
-      const mask = bitMask(W);
+      const W2 = FW_WINDOW;
+      const size = 1 << W2;
+      const mask = bitMask(W2);
       const table = new Array(size);
       table[0] = this.ZERO;
       for (let i = 1; i < size; i++)
         table[i] = table[i - 1].add(point);
-      const windows = Math.ceil(bits / W);
+      const windows = Math.ceil(bits / W2);
       let acc = this.ZERO;
       for (let window = windows - 1; window >= 0; window--) {
         if (window !== windows - 1)
-          for (let d = 0; d < W; d++)
+          for (let d = 0; d < W2; d++)
             acc = acc.double();
-        const digit = Number(n >> BigInt(window * W) & mask);
+        const digit = Number(n >> BigInt(window * W2) & mask);
         let sel = table[0];
         for (let i = 1; i < size; i++)
           sel = i === digit ? table[i] : sel;
@@ -1759,22 +3329,22 @@ var __bip32ScureExports = (() => {
       this.assertPoint(point);
       if (!isPosBig(scalar))
         throw new Error("invalid scalar");
-      const W = getWindowSize(point);
-      if (W === 1 || scalar >= this.Point.Fn.ORDER)
+      const W2 = getWindowSize(point);
+      if (W2 === 1 || scalar >= this.Point.Fn.ORDER)
         return mulAddUnsafe(this.Point, [point], [scalar], true);
-      const precomputes = this.getWnafPrecomputes(W, point, this.bits, transform);
+      const precomputes = this.getWnafPrecomputes(W2, point, this.bits, transform);
       return this.wnafCachedCT(precomputes, scalar).p;
     }
     // Remembers the window size used for precomputed wNAF multiplication of the given point
     // and drops any previously built tables. Usually only the base point is precomputed.
     // W=1 resets the point to the un-precomputed (table-less) paths.
     // W is additionally capped so tables stay under ~2 GiB ({@link TABLE_BYTES_MAX}).
-    setWindowSize(point, W) {
+    setWindowSize(point, W2) {
       this.assertPoint(point);
-      validateW(W, this.bits);
-      const windows = Math.ceil((this.bits + BLIND_BITS) / W) + 1;
-      validateTableBytes(windows * 2 ** (W - 1), this.Point.Fp.BYTES);
-      pointWindowSizes.set(point, W);
+      validateW(W2, this.bits);
+      const windows = Math.ceil((this.bits + BLIND_BITS) / W2) + 1;
+      validateTableBytes(windows * 2 ** (W2 - 1), this.Point.Fp.BYTES);
+      pointWindowSizes.set(point, W2);
       this.wnafPrecomputes.delete(point);
     }
     // True when a window size is set: tables themselves are built lazily on first multiply.
@@ -1803,34 +3373,34 @@ var __bip32ScureExports = (() => {
       return Field(order, { isLE: isLE2 });
     }
   }
-  function createCurveFields(type, CURVE, curveOpts = {}, FpFnLE) {
+  function createCurveFields(type, CURVE2, curveOpts = {}, FpFnLE) {
     if (type !== "weierstrass" && type !== "edwards")
       throw new Error('expected curve type "weierstrass" or "edwards"');
     if (FpFnLE === void 0)
       FpFnLE = type === "edwards";
-    if (!CURVE || typeof CURVE !== "object")
+    if (!CURVE2 || typeof CURVE2 !== "object")
       throw new Error(`expected valid ${type} CURVE object`);
     validateObject(curveOpts);
     for (const p of ["p", "n", "h"]) {
-      const val = CURVE[p];
+      const val = CURVE2[p];
       if (!(isPosBig(val) && val !== _0n3))
         throw new Error(`CURVE.${p} must be positive bigint`);
     }
-    const Fp = createField(CURVE.p, curveOpts.Fp, FpFnLE);
-    const Fn2 = createField(CURVE.n, curveOpts.Fn, FpFnLE);
+    const Fp = createField(CURVE2.p, curveOpts.Fp, FpFnLE);
+    const Fn2 = createField(CURVE2.n, curveOpts.Fn, FpFnLE);
     const _b = type === "weierstrass" ? "b" : "d";
     const params = ["Gx", "Gy", "a", _b];
     for (const p of params) {
-      if (!Fp.isValid(CURVE[p]))
+      if (!Fp.isValid(CURVE2[p]))
         throw new Error(`CURVE.${p} must be valid field element of CURVE.Fp`);
     }
-    CURVE = Object.freeze(Object.assign({}, CURVE));
-    return { CURVE, Fp, Fn: Fn2 };
+    CURVE2 = Object.freeze(Object.assign({}, CURVE2));
+    return { CURVE: CURVE2, Fp, Fn: Fn2 };
   }
-  function createKeygen(randomSecretKey, getPublicKey) {
+  function createKeygen(randomSecretKey, getPublicKey2) {
     return function keygen(seed) {
       const secretKey = randomSecretKey(seed);
-      return { secretKey, publicKey: getPublicKey(secretKey) };
+      return { secretKey, publicKey: getPublicKey2(secretKey) };
     };
   }
 
@@ -2085,8 +3655,8 @@ var __bip32ScureExports = (() => {
     const validated = createCurveFields("weierstrass", params, extraOpts);
     const Fp = validated.Fp;
     const Fn2 = validated.Fn;
-    let CURVE = validated.CURVE;
-    const { h: cofactor, n: CURVE_ORDER } = CURVE;
+    let CURVE2 = validated.CURVE;
+    const { h: cofactor, n: CURVE_ORDER } = CURVE2;
     validateObject(extraOpts, {}, {
       allowInfinityPoint: "boolean",
       clearCofactor: "function",
@@ -2099,7 +3669,7 @@ var __bip32ScureExports = (() => {
     const { endo: endoOpts, allowInfinityPoint, clearCofactor, isTorsionFree, fromBytes, toBytes } = extraOpts;
     const randomBytes3 = extraOpts.randomBytes === void 0 ? randomBytes2 : extraOpts.randomBytes;
     if (endoOpts) {
-      if (!Fp.is0(CURVE.a) || typeof endoOpts.beta !== "bigint" || !Array.isArray(endoOpts.basises)) {
+      if (!Fp.is0(CURVE2.a) || typeof endoOpts.beta !== "bigint" || !Array.isArray(endoOpts.basises)) {
         throw new Error('invalid endo: expected "beta": bigint and "basises": array');
       }
     }
@@ -2146,8 +3716,8 @@ var __bip32ScureExports = (() => {
         try {
           y = Fp.sqrt(y2);
         } catch (sqrtError) {
-          const err = sqrtError instanceof Error ? ": " + sqrtError.message : "";
-          throw new Error("bad point: is not on curve, sqrt error" + err);
+          const err2 = sqrtError instanceof Error ? ": " + sqrtError.message : "";
+          throw new Error("bad point: is not on curve, sqrt error" + err2);
         }
         assertCompressionIsSupported();
         const evenY = Fp.isOdd(y);
@@ -2168,22 +3738,22 @@ var __bip32ScureExports = (() => {
     }
     const encodePoint = toBytes === void 0 ? pointToBytes2 : toBytes;
     const decodePoint = fromBytes === void 0 ? pointFromBytes : fromBytes;
-    const b3 = Fp.mul(CURVE.b, _3n2);
-    const mulA = Fp.is0(CURVE.a) ? (_) => Fp.ZERO : (x) => Fp.mul(CURVE.a, x);
+    const b3 = Fp.mul(CURVE2.b, _3n2);
+    const mulA = Fp.is0(CURVE2.a) ? (_) => Fp.ZERO : (x) => Fp.mul(CURVE2.a, x);
     function weierstrassEquation(x) {
       const x2 = Fp.sqr(x);
       const x3 = Fp.mul(x2, x);
-      return Fp.add(Fp.add(x3, Fp.mul(x, CURVE.a)), CURVE.b);
+      return Fp.add(Fp.add(x3, Fp.mul(x, CURVE2.a)), CURVE2.b);
     }
     function isValidXY(x, y) {
       const left = Fp.sqr(y);
       const right = weierstrassEquation(x);
       return Fp.eql(left, right);
     }
-    if (!isValidXY(CURVE.Gx, CURVE.Gy))
+    if (!isValidXY(CURVE2.Gx, CURVE2.Gy))
       throw new Error("bad curve params: generator point");
-    const _4a3 = Fp.mul(Fp.pow(CURVE.a, _3n2), _4n3);
-    const _27b2 = Fp.mul(Fp.sqr(CURVE.b), BigInt(27));
+    const _4a3 = Fp.mul(Fp.pow(CURVE2.a, _3n2), _4n3);
+    const _27b2 = Fp.mul(Fp.sqr(CURVE2.b), BigInt(27));
     if (Fp.is0(Fp.add(_4a3, _27b2)))
       throw new Error("bad curve params: a or b");
     function acoord(title, n, banZero = false) {
@@ -2192,7 +3762,7 @@ var __bip32ScureExports = (() => {
       return typeof n === "object" && n !== null ? Fp.create(n) : n;
     }
     function aprjpoint(other) {
-      if (!(other instanceof Point3))
+      if (!(other instanceof Point4))
         throw new Error("Weierstrass Point expected");
     }
     function splitEndoScalarN(k) {
@@ -2205,7 +3775,7 @@ var __bip32ScureExports = (() => {
         throw new RangeError("invalid scalar: out of range");
       if (endo) {
         const { k1neg, k1, k2neg, k2 } = splitEndoScalarN(k);
-        const psi = new Point3(Fp.mul(p.X, endo.beta), p.Y, p.Z);
+        const psi = new Point4(Fp.mul(p.X, endo.beta), p.Y, p.Z);
         points.push(k1neg ? p.negate() : p, k2neg ? psi.negate() : psi);
         scalars.push(k1, k2);
       } else {
@@ -2226,7 +3796,7 @@ var __bip32ScureExports = (() => {
         Object.freeze(this);
       }
       static CURVE() {
-        return CURVE;
+        return CURVE2;
       }
       /** Does NOT validate if the point is valid. Use `.assertValidity()`. */
       static fromAffine(p) {
@@ -2240,9 +3810,9 @@ var __bip32ScureExports = (() => {
         return new _Point(x, y, Fp.ONE);
       }
       static fromBytes(bytes) {
-        const P = _Point.fromAffine(decodePoint(abytes2(bytes, void 0, "point")));
-        P.assertValidity();
-        return P;
+        const P2 = _Point.fromAffine(decodePoint(abytes2(bytes, void 0, "point")));
+        P2.assertValidity();
+        return P2;
       }
       static fromHex(hex2) {
         return _Point.fromBytes(hexToBytes2(hex2));
@@ -2509,18 +4079,18 @@ var __bip32ScureExports = (() => {
         return `<Point ${this.is0() ? "ZERO" : this.toHex()}>`;
       }
     };
-    __publicField(_Point, "BASE", new _Point(CURVE.Gx, CURVE.Gy, Fp.ONE));
+    __publicField(_Point, "BASE", new _Point(CURVE2.Gx, CURVE2.Gy, Fp.ONE));
     __publicField(_Point, "ZERO", new _Point(Fp.ZERO, Fp.ONE, Fp.ZERO));
     __publicField(_Point, "Fp", Fp);
     __publicField(_Point, "Fn", Fn2);
-    let Point3 = _Point;
-    const normalize2 = (points) => normalizeZ(Point3, points);
-    const wnaf = new ScalarMultiplier(Point3, randomBytes3);
+    let Point4 = _Point;
+    const normalize2 = (points) => normalizeZ(Point4, points);
+    const wnaf = new ScalarMultiplier(Point4, randomBytes3);
     if (wnaf.bits >= 6)
-      Point3.BASE.precompute(6);
-    Object.freeze(Point3.prototype);
-    Object.freeze(Point3);
-    return Point3;
+      Point4.BASE.precompute(6);
+    Object.freeze(Point4.prototype);
+    Object.freeze(Point4);
+    return Point4;
   }
   function pprefix(hasEvenY) {
     return Uint8Array.of(hasEvenY ? 2 : 3);
@@ -2536,11 +4106,11 @@ var __bip32ScureExports = (() => {
       signature: 2 * Fn2.BYTES
     };
   }
-  function ecdh(Point3, ecdhOpts = {}) {
-    validatePointCons(Point3);
-    const { Fn: Fn2 } = Point3;
+  function ecdh(Point4, ecdhOpts = {}) {
+    validatePointCons(Point4);
+    const { Fn: Fn2 } = Point4;
     const randomBytes_ = ecdhOpts.randomBytes === void 0 ? randomBytes2 : ecdhOpts.randomBytes;
-    const lengths = Object.assign(getWLengths(Point3.Fp, Fn2), {
+    const lengths = Object.assign(getWLengths(Point4.Fp, Fn2), {
       seed: Math.max(getMinHashLength(Fn2.ORDER), 16)
     });
     function isValidSecretKey(secretKey) {
@@ -2559,7 +4129,7 @@ var __bip32ScureExports = (() => {
           return false;
         if (isCompressed === false && l !== publicKeyUncompressed)
           return false;
-        return !Point3.fromBytes(publicKey).is0();
+        return !Point4.fromBytes(publicKey).is0();
       } catch (error) {
         return false;
       }
@@ -2568,8 +4138,8 @@ var __bip32ScureExports = (() => {
       seed = seed === void 0 ? randomBytes_(lengths.seed) : seed;
       return mapHashToField(abytes2(seed, lengths.seed, "seed"), Fn2.ORDER);
     }
-    function getPublicKey(secretKey, isCompressed = true) {
-      return Point3.BASE.multiply(Fn2.fromBytes(secretKey)).toBytes(isCompressed);
+    function getPublicKey2(secretKey, isCompressed = true) {
+      return Point4.BASE.multiply(Fn2.fromBytes(secretKey)).toBytes(isCompressed);
     }
     function isProbPub(item) {
       const { secretKey, publicKey, publicKeyUncompressed } = lengths;
@@ -2589,7 +4159,7 @@ var __bip32ScureExports = (() => {
       if (isProbPub(publicKeyB) === false)
         throw new Error("second arg must be public key");
       const s = Fn2.fromBytes(secretKeyA);
-      const b = Point3.fromBytes(publicKeyB);
+      const b = Point4.fromBytes(publicKeyB);
       if (b.is0())
         throw new Error("invalid public key: point at infinity");
       return b.multiply(s).toBytes(isCompressed);
@@ -2599,13 +4169,13 @@ var __bip32ScureExports = (() => {
       isValidPublicKey,
       randomSecretKey
     };
-    const keygen = createKeygen(randomSecretKey, getPublicKey);
+    const keygen = createKeygen(randomSecretKey, getPublicKey2);
     Object.freeze(utils2);
     Object.freeze(lengths);
-    return Object.freeze({ getPublicKey, getSharedSecret, keygen, Point: Point3, utils: utils2, lengths });
+    return Object.freeze({ getPublicKey: getPublicKey2, getSharedSecret, keygen, Point: Point4, utils: utils2, lengths });
   }
-  function ecdsa(Point3, hash, ecdsaOpts = {}) {
-    validatePointCons(Point3);
+  function ecdsa(Point4, hash, ecdsaOpts = {}) {
+    validatePointCons(Point4);
     const hash_ = hash;
     ahash(hash_);
     validateObject(ecdsaOpts, {}, {
@@ -2618,11 +4188,11 @@ var __bip32ScureExports = (() => {
     const opts = Object.assign({}, ecdsaOpts);
     const randomBytes3 = opts.randomBytes === void 0 ? randomBytes2 : opts.randomBytes;
     const hmac2 = opts.hmac === void 0 ? (key, msg) => hmac(hash_, key, msg) : opts.hmac;
-    const { Fp, Fn: Fn2 } = Point3;
+    const { Fp, Fn: Fn2 } = Point4;
     const { ORDER: CURVE_ORDER, BITS: fnBits } = Fn2;
     const blindLength = getMinHashLength(CURVE_ORDER);
     const csprng = probeRandomBytes(randomBytes3, blindLength);
-    const { keygen, getPublicKey, getSharedSecret, utils: utils2, lengths } = ecdh(Point3, opts);
+    const { keygen, getPublicKey: getPublicKey2, getSharedSecret, utils: utils2, lengths } = ecdh(Point4, opts);
     const defaultSigOpts = {
       prehash: true,
       lowS: typeof opts.lowS === "boolean" ? opts.lowS : true,
@@ -2712,12 +4282,12 @@ var __bip32ScureExports = (() => {
         if (!Fp.isValid(radj))
           throw new Error("invalid recovery id: sig.r+curve.n != R.x");
         const x = Fp.toBytes(radj);
-        const R = Point3.fromBytes(concatBytes2(pprefix((recovery & 1) === 0), x));
+        const R = Point4.fromBytes(concatBytes2(pprefix((recovery & 1) === 0), x));
         const ir = Fn2.inv(radj);
         const h = bits2int_modN(abytes2(messageHash, void 0, "msgHash"));
         const u1 = Fn2.create(-h * ir);
         const u2 = Fn2.create(s * ir);
-        const Q = Point3.BASE.mulAddUnsafe(u1, R, u2);
+        const Q = Point4.BASE.mulAddUnsafe(u1, R, u2);
         if (Q.is0())
           throw new Error("invalid recovery: point at infinify");
         Q.assertValidity();
@@ -2783,7 +4353,7 @@ var __bip32ScureExports = (() => {
         const k = bits2int(kBytes);
         if (!Fn2.isValidNot0(k))
           return;
-        const q = Point3.BASE.multiply(k).toAffine();
+        const q = Point4.BASE.multiply(k).toAffine();
         const r = Fn2.create(q.x);
         if (r === _0n5)
           return;
@@ -2827,8 +4397,8 @@ var __bip32ScureExports = (() => {
       validateSigLength(signature, format);
       try {
         const sig = Signature.fromBytes(signature, format);
-        const P = Point3.fromBytes(publicKey);
-        if (P.is0())
+        const P2 = Point4.fromBytes(publicKey);
+        if (P2.is0())
           return false;
         if (lowS && sig.hasHighS())
           return false;
@@ -2837,7 +4407,7 @@ var __bip32ScureExports = (() => {
         const is = Fn2.inv(s);
         const u1 = Fn2.create(h * is);
         const u2 = Fn2.create(r * is);
-        const R = Point3.BASE.mulAddUnsafe(u1, P, u2);
+        const R = Point4.BASE.mulAddUnsafe(u1, P2, u2);
         if (R.is0())
           return false;
         const q = R.toAffine();
@@ -2858,11 +4428,11 @@ var __bip32ScureExports = (() => {
     }
     return Object.freeze({
       keygen,
-      getPublicKey,
+      getPublicKey: getPublicKey2,
       getSharedSecret,
       utils: utils2,
       lengths,
-      Point: Point3,
+      Point: Point4,
       sign,
       verify,
       recoverPublicKey,
@@ -2891,23 +4461,23 @@ var __bip32ScureExports = (() => {
   var _0n6 = /* @__PURE__ */ BigInt(0);
   var _2n3 = /* @__PURE__ */ BigInt(2);
   function sqrtMod(y) {
-    const P = secp256k1_CURVE.p;
+    const P2 = secp256k1_CURVE.p;
     const _3n3 = BigInt(3), _6n = BigInt(6), _11n = BigInt(11), _22n = BigInt(22);
     const _23n = BigInt(23), _44n = BigInt(44), _88n = BigInt(88);
-    const b2 = y * y * y % P;
-    const b3 = b2 * b2 * y % P;
-    const b6 = pow2(b3, _3n3, P) * b3 % P;
-    const b9 = pow2(b6, _3n3, P) * b3 % P;
-    const b11 = pow2(b9, _2n3, P) * b2 % P;
-    const b22 = pow2(b11, _11n, P) * b11 % P;
-    const b44 = pow2(b22, _22n, P) * b22 % P;
-    const b88 = pow2(b44, _44n, P) * b44 % P;
-    const b176 = pow2(b88, _88n, P) * b88 % P;
-    const b220 = pow2(b176, _44n, P) * b44 % P;
-    const b223 = pow2(b220, _3n3, P) * b3 % P;
-    const t1 = pow2(b223, _23n, P) * b22 % P;
-    const t2 = pow2(t1, _6n, P) * b2 % P;
-    const root = pow2(t2, _2n3, P);
+    const b2 = y * y * y % P2;
+    const b3 = b2 * b2 * y % P2;
+    const b6 = pow2(b3, _3n3, P2) * b3 % P2;
+    const b9 = pow2(b6, _3n3, P2) * b3 % P2;
+    const b11 = pow2(b9, _2n3, P2) * b2 % P2;
+    const b22 = pow2(b11, _11n, P2) * b11 % P2;
+    const b44 = pow2(b22, _22n, P2) * b22 % P2;
+    const b88 = pow2(b44, _44n, P2) * b44 % P2;
+    const b176 = pow2(b88, _88n, P2) * b88 % P2;
+    const b220 = pow2(b176, _44n, P2) * b44 % P2;
+    const b223 = pow2(b220, _3n3, P2) * b3 % P2;
+    const t1 = pow2(b223, _23n, P2) * b22 % P2;
+    const t2 = pow2(t1, _6n, P2) * b2 % P2;
+    const root = pow2(t2, _2n3, P2);
     if (!Fpk1.eql(Fpk1.sqr(root), y))
       throw new Error("Cannot find square root");
     return root;
@@ -2987,7 +4557,7 @@ var __bip32ScureExports = (() => {
     const m = abytes2(message, void 0, "message");
     const pub = abytes2(publicKey, 32, "publicKey");
     try {
-      const P = lift_x(num(pub));
+      const P2 = lift_x(num(pub));
       const rBytes = sig.subarray(0, 32);
       const r = num(rBytes);
       if (!Fp.isValidNot0(r))
@@ -2995,8 +4565,8 @@ var __bip32ScureExports = (() => {
       const s = num(sig.subarray(32, 64));
       if (!Fn2.isValidNot0(s))
         return false;
-      const e = challenge(rBytes, pointToBytes(P), m);
-      const R = BASE.mulAddUnsafe(s, P, Fn2.neg(e));
+      const e = challenge(rBytes, pointToBytes(P2), m);
+      const R = BASE.mulAddUnsafe(s, P2, Fn2.neg(e));
       const { x, y } = R.toAffine();
       if (R.is0() || !hasEven(y) || !Fp.eql(x, r))
         return false;
@@ -3128,7 +4698,7 @@ var __bip32ScureExports = (() => {
     process(view2, offset) {
       for (let i = 0; i < 16; i++, offset += 4)
         BUF_160[i] = view2.getUint32(offset, true);
-      let al = this.h0 | 0, ar = al, bl = this.h1 | 0, br = bl, cl = this.h2 | 0, cr = cl, dl = this.h3 | 0, dr = dl, el = this.h4 | 0, er = el;
+      let al = this.h0 | 0, ar = al, bl = this.h1 | 0, br = bl, cl = this.h2 | 0, cr2 = cl, dl = this.h3 | 0, dr = dl, el = this.h4 | 0, er = el;
       for (let group = 0; group < 5; group++) {
         const rGroup = 4 - group;
         const hbl = Kl160[group], hbr = Kr160[group];
@@ -3139,11 +4709,11 @@ var __bip32ScureExports = (() => {
           al = el, el = dl, dl = rotl(cl, 10) | 0, cl = bl, bl = tl;
         }
         for (let i = 0; i < 16; i++) {
-          const tr = rotl(ar + ripemd_f(rGroup, br, cr, dr) + BUF_160[rr[i]] + hbr, sr[i]) + er | 0;
-          ar = er, er = dr, dr = rotl(cr, 10) | 0, cr = br, br = tr;
+          const tr = rotl(ar + ripemd_f(rGroup, br, cr2, dr) + BUF_160[rr[i]] + hbr, sr[i]) + er | 0;
+          ar = er, er = dr, dr = rotl(cr2, 10) | 0, cr2 = br, br = tr;
         }
       }
-      this.set(this.h1 + cl + dr | 0, this.h2 + dl + er | 0, this.h3 + el + ar | 0, this.h4 + al + br | 0, this.h0 + bl + cr | 0);
+      this.set(this.h1 + cl + dr | 0, this.h2 + dl + er | 0, this.h3 + el + ar | 0, this.h4 + al + br | 0, this.h0 + bl + cr2 | 0);
     }
     roundClean() {
       clean(BUF_160);
@@ -3343,6 +4913,29 @@ var __bip32ScureExports = (() => {
       }
     };
   }
+  function padding(bits, chr = "=") {
+    anumber3(bits);
+    astr("padding", chr);
+    return {
+      encode(data) {
+        while (data.length * bits % 8)
+          data += chr;
+        return data;
+      },
+      decode(input) {
+        astr("decode", input);
+        let end = input.length;
+        if (end * bits % 8)
+          throw new Error("padding: invalid length");
+        for (; end > 0 && input[end - 1] === chr; end--) {
+          const byte = (end - 1) * bits;
+          if (byte % 8 === 0)
+            throw new Error("padding: excess padding");
+        }
+        return input.slice(0, end);
+      }
+    };
+  }
   function unsafeWrapper(fn) {
     afn(fn);
     return function(...args) {
@@ -3379,6 +4972,7 @@ var __bip32ScureExports = (() => {
       }
     };
   }
+  var base32 = /* @__PURE__ */ freeze(() => chain(radix2(5), alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), padding(5)));
   var B58_GROUP = 656356768;
   var RADIX_BASE_N_MAX_LENGTH = 65536;
   var BASE_N_MAX_BYTES = 2048;
@@ -3501,11 +5095,13 @@ var __bip32ScureExports = (() => {
   var radix58 = /* @__PURE__ */ radixBaseN(58, B58_GROUP);
   var genBase58 = (abc) => genBaseN(radix58, abc);
   var base58 = /* @__PURE__ */ freeze(() => genBase58("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"));
+  var base58xrp = /* @__PURE__ */ freeze(() => genBase58("rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz"));
   var createBase58check = (sha2563) => {
     afn(sha2563);
     const _sha256 = sha2563;
     return chain(checksum(4, (data) => _sha256(_sha256(data))), base58);
   };
+  var base58check = createBase58check;
   var BECH_ALPHABET = /* @__PURE__ */ alphabet("qpzry9x8gf2tvdw0s3jn54khce6mua7l");
   var BECH_UPPERCASE_PRINTABLE = /^[\x21-\x60\x7b-\x7e]+$/;
   function assertBech32Printable(label, value) {
@@ -3695,7 +5291,7 @@ var __bip32ScureExports = (() => {
   // node_modules/@scure/bip32/index.js
   var Point = /* @__PURE__ */ (() => secp256k1.Point)();
   var Fn = /* @__PURE__ */ (() => Point.Fn)();
-  var base58check = /* @__PURE__ */ createBase58check(sha256);
+  var base58check2 = /* @__PURE__ */ createBase58check(sha256);
   var MASTER_SECRET = /* @__PURE__ */ (() => {
     return Uint8Array.from("Bitcoin seed".split(""), (char) => char.charCodeAt(0));
   })();
@@ -3792,13 +5388,13 @@ var __bip32ScureExports = (() => {
       if (!priv) {
         throw new Error("No private key");
       }
-      return base58check.encode(this.serialize(this.versions.private, concatBytes(Uint8Array.of(0), priv)));
+      return base58check2.encode(this.serialize(this.versions.private, concatBytes(Uint8Array.of(0), priv)));
     }
     get publicExtendedKey() {
       if (!this._publicKey) {
         throw new Error("No public key");
       }
-      return base58check.encode(this.serialize(this.versions.public, this._publicKey));
+      return base58check2.encode(this.serialize(this.versions.public, this._publicKey));
     }
     static fromMasterSeed(seed, versions = BITCOIN_VERSIONS) {
       abytes(seed);
@@ -3806,14 +5402,14 @@ var __bip32ScureExports = (() => {
       if (8 * seed.length < 128 || 8 * seed.length > 512) {
         throw new RangeError("HDKey: seed length must be between 128 and 512 bits; 256 bits is advised, got " + seed.length);
       }
-      const I = hmac(sha512, MASTER_SECRET, seed);
-      const privateKey = I.slice(0, 32);
-      const chainCode = I.slice(32);
+      const I2 = hmac(sha512, MASTER_SECRET, seed);
+      const privateKey = I2.slice(0, 32);
+      const chainCode = I2.slice(32);
       return new _HDKey({ versions, chainCode, privateKey });
     }
     static fromExtendedKey(base58key, versions = BITCOIN_VERSIONS) {
       versions = validateVersions(versions);
-      const keyBuffer = base58check.decode(base58key);
+      const keyBuffer = base58check2.decode(base58key);
       if (keyBuffer.length !== 78) {
         throw new Error(`HDKey: invalid extended key length: expected 78 bytes, got ${keyBuffer.length}`);
       }
@@ -4318,7 +5914,7 @@ var __bip32ScureExports = (() => {
       chunk: Math.floor((pos + i) / 32),
       mask: 1 << 32 - (pos + i) % 32 - 1
     }),
-    indices: (bs, len, invert2 = false) => {
+    indices: (bs, len, invert3 = false) => {
       Bitset.checkLen(bs, len);
       const { FULL_MASK, BITS } = Bitset;
       const left = BITS - len % BITS;
@@ -4326,7 +5922,7 @@ var __bip32ScureExports = (() => {
       const res = [];
       for (let i = 0; i < bs.length; i++) {
         let c = bs[i];
-        if (invert2)
+        if (invert3)
           c = ~c;
         if (i === bs.length - 1)
           c &= lastMask;
@@ -4351,7 +5947,7 @@ var __bip32ScureExports = (() => {
       }
       return res;
     },
-    rangeDebug: (bs, len, invert2 = false) => `[${Bitset.range(Bitset.indices(bs, len, invert2)).map((i) => `(${i.pos}/${i.length})`).join(", ")}]`,
+    rangeDebug: (bs, len, invert3 = false) => `[${Bitset.range(Bitset.indices(bs, len, invert3)).map((i) => `(${i.pos}/${i.length})`).join(", ")}]`,
     setRange: (bs, bsLen, pos, len, allowRewrite = true) => {
       Bitset.chunkLen(bsLen, pos, len);
       if (len === 0)
@@ -4419,13 +6015,13 @@ var __bip32ScureExports = (() => {
     },
     err: (name, stack, msg) => {
       const text = `${name}(${Path.path(stack)}): ${typeof msg === "string" ? msg : msg.message}`;
-      const err = msg instanceof TypeError ? new TypeError(text) : msg instanceof RangeError ? new RangeError(text) : new Error(text);
+      const err2 = msg instanceof TypeError ? new TypeError(text) : msg instanceof RangeError ? new RangeError(text) : new Error(text);
       if (msg instanceof Error && msg.stack) {
         const from = `${msg.name}: ${msg.message}`;
-        const to = `${err.name}: ${err.message}`;
-        err.stack = msg.stack.startsWith(from) ? `${to}${msg.stack.slice(from.length)}` : msg.stack;
+        const to = `${err2.name}: ${err2.message}`;
+        err2.stack = msg.stack.startsWith(from) ? `${to}${msg.stack.slice(from.length)}` : msg.stack;
       }
-      return err;
+      return err2;
     },
     resolve: (stack, path) => {
       const parts = path.split("/");
@@ -5867,7 +7463,7 @@ var __bip32ScureExports = (() => {
       script: OutScript.encode({ type: "ms", pubkeys, m })
     };
   };
-  var base58check2 = /* @__PURE__ */ createBase58check(sha2562);
+  var base58check3 = /* @__PURE__ */ createBase58check(sha2562);
   function validateWitness(version, data) {
     if (data.length < 2 || data.length > 40)
       throw new Error("Witness: invalid length");
@@ -5882,7 +7478,7 @@ var __bip32ScureExports = (() => {
     return coder.encode(network.bech32, [version].concat(coder.toWords(data)));
   }
   function formatKey(hashed, prefix) {
-    return base58check2.encode(concatBytes4(Uint8Array.from(prefix), hashed));
+    return base58check3.encode(concatBytes4(Uint8Array.from(prefix), hashed));
   }
   function WIF(network = NETWORK) {
     return {
@@ -5892,7 +7488,7 @@ var __bip32ScureExports = (() => {
         return formatKey(compressed.subarray(0, 33), [network.wif]);
       },
       decode(wif) {
-        let parsed = base58check2.decode(wif);
+        let parsed = base58check3.decode(wif);
         if (parsed[0] !== network.wif)
           throw new Error("Wrong WIF prefix");
         parsed = parsed.subarray(1);
@@ -5956,7 +7552,7 @@ var __bip32ScureExports = (() => {
           else
             throw new Error("Unknown witness program");
         }
-        const data = base58check2.decode(address);
+        const data = base58check3.decode(address);
         if (data.length !== 21)
           throw new Error("Invalid base58 address");
         if (data[0] === network.pubKeyHash) {
@@ -5970,6 +7566,3111 @@ var __bip32ScureExports = (() => {
         throw new Error(`Invalid address prefix=${data[0]}`);
       }
     };
+  }
+
+  // node_modules/@noble/ed25519/index.js
+  var P = 2n ** 255n - 19n;
+  var N = 2n ** 252n + 27742317777372353535851937790883648493n;
+  var Gx = 0x216936d3cd6e53fec0a4e231fdd6dc5c692cc7609525a7b2c9562d608f25d51an;
+  var Gy = 0x6666666666666666666666666666666666666666666666666666666666666658n;
+  var _d = 37095705934669439343138083508754565189542113879843219016388785533085940283555n;
+  var CURVE = {
+    a: -1n,
+    // -1 mod p
+    d: _d,
+    // -(121665/121666) mod p
+    p: P,
+    n: N,
+    h: 8,
+    Gx,
+    Gy
+    // field prime, curve (group) order, cofactor
+  };
+  var err = (m = "") => {
+    throw new Error(m);
+  };
+  var isS = (s) => typeof s === "string";
+  var isu8 = (a) => a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
+  var au8 = (a, l) => (
+    // is Uint8Array (of specific length)
+    !isu8(a) || typeof l === "number" && l > 0 && a.length !== l ? err("Uint8Array of valid length expected") : a
+  );
+  var u8n = (data) => new Uint8Array(data);
+  var toU8 = (a, len) => au8(isS(a) ? h2b(a) : u8n(au8(a)), len);
+  var M = (a, b = P) => {
+    let r = a % b;
+    return r >= 0n ? r : b + r;
+  };
+  var isPoint = (p) => p instanceof Point3 ? p : err("Point expected");
+  var Point3 = class _Point {
+    constructor(ex, ey, ez, et) {
+      this.ex = ex;
+      this.ey = ey;
+      this.ez = ez;
+      this.et = et;
+    }
+    static fromAffine(p) {
+      return new _Point(p.x, p.y, 1n, M(p.x * p.y));
+    }
+    /** RFC8032 5.1.3: hex / Uint8Array to Point. */
+    static fromHex(hex2, zip215 = false) {
+      const { d } = CURVE;
+      hex2 = toU8(hex2, 32);
+      const normed = hex2.slice();
+      const lastByte = hex2[31];
+      normed[31] = lastByte & ~128;
+      const y = b2n_LE(normed);
+      if (zip215 && !(0n <= y && y < 2n ** 256n))
+        err("bad y coord 1");
+      if (!zip215 && !(0n <= y && y < P))
+        err("bad y coord 2");
+      const y2 = M(y * y);
+      const u = M(y2 - 1n);
+      const v = M(d * y2 + 1n);
+      let { isValid, value: x } = uvRatio(u, v);
+      if (!isValid)
+        err("bad y coordinate 3");
+      const isXOdd = (x & 1n) === 1n;
+      const isLastByteOdd = (lastByte & 128) !== 0;
+      if (!zip215 && x === 0n && isLastByteOdd)
+        err("bad y coord 3");
+      if (isLastByteOdd !== isXOdd)
+        x = M(-x);
+      return new _Point(x, y, 1n, M(x * y));
+    }
+    get x() {
+      return this.toAffine().x;
+    }
+    // .x, .y will call expensive toAffine.
+    get y() {
+      return this.toAffine().y;
+    }
+    // Should be used with care.
+    equals(other) {
+      const { ex: X1, ey: Y1, ez: Z1 } = this;
+      const { ex: X2, ey: Y2, ez: Z2 } = isPoint(other);
+      const X1Z2 = M(X1 * Z2), X2Z1 = M(X2 * Z1);
+      const Y1Z2 = M(Y1 * Z2), Y2Z1 = M(Y2 * Z1);
+      return X1Z2 === X2Z1 && Y1Z2 === Y2Z1;
+    }
+    is0() {
+      return this.equals(I);
+    }
+    negate() {
+      return new _Point(M(-this.ex), this.ey, this.ez, M(-this.et));
+    }
+    /** Point doubling. Complete formula. */
+    double() {
+      const { ex: X1, ey: Y1, ez: Z1 } = this;
+      const { a } = CURVE;
+      const A = M(X1 * X1);
+      const B2 = M(Y1 * Y1);
+      const C2 = M(2n * M(Z1 * Z1));
+      const D = M(a * A);
+      const x1y1 = X1 + Y1;
+      const E = M(M(x1y1 * x1y1) - A - B2);
+      const G2 = D + B2;
+      const F = G2 - C2;
+      const H = D - B2;
+      const X3 = M(E * F);
+      const Y3 = M(G2 * H);
+      const T3 = M(E * H);
+      const Z3 = M(F * G2);
+      return new _Point(X3, Y3, Z3, T3);
+    }
+    /** Point addition. Complete formula. */
+    add(other) {
+      const { ex: X1, ey: Y1, ez: Z1, et: T1 } = this;
+      const { ex: X2, ey: Y2, ez: Z2, et: T2 } = isPoint(other);
+      const { a, d } = CURVE;
+      const A = M(X1 * X2);
+      const B2 = M(Y1 * Y2);
+      const C2 = M(T1 * d * T2);
+      const D = M(Z1 * Z2);
+      const E = M((X1 + Y1) * (X2 + Y2) - A - B2);
+      const F = M(D - C2);
+      const G2 = M(D + C2);
+      const H = M(B2 - a * A);
+      const X3 = M(E * F);
+      const Y3 = M(G2 * H);
+      const T3 = M(E * H);
+      const Z3 = M(F * G2);
+      return new _Point(X3, Y3, Z3, T3);
+    }
+    mul(n, safe = true) {
+      if (n === 0n)
+        return safe === true ? err("cannot multiply by 0") : I;
+      if (!(typeof n === "bigint" && 0n < n && n < N))
+        err("invalid scalar, must be < L");
+      if (!safe && this.is0() || n === 1n)
+        return this;
+      if (this.equals(G))
+        return wNAF(n).p;
+      let p = I, f = G;
+      for (let d = this; n > 0n; d = d.double(), n >>= 1n) {
+        if (n & 1n)
+          p = p.add(d);
+        else if (safe)
+          f = f.add(d);
+      }
+      return p;
+    }
+    multiply(scalar) {
+      return this.mul(scalar);
+    }
+    // Aliases for compatibilty
+    clearCofactor() {
+      return this.mul(BigInt(CURVE.h), false);
+    }
+    // multiply by cofactor
+    isSmallOrder() {
+      return this.clearCofactor().is0();
+    }
+    // check if P is small order
+    isTorsionFree() {
+      let p = this.mul(N / 2n, false).double();
+      if (N % 2n)
+        p = p.add(this);
+      return p.is0();
+    }
+    /** converts point to 2d xy affine point. (x, y, z, t) ∋ (x=x/z, y=y/z, t=xy). */
+    toAffine() {
+      const { ex: x, ey: y, ez: z } = this;
+      if (this.equals(I))
+        return { x: 0n, y: 1n };
+      const iz = invert2(z, P);
+      if (M(z * iz) !== 1n)
+        err("invalid inverse");
+      return { x: M(x * iz), y: M(y * iz) };
+    }
+    toRawBytes() {
+      const { x, y } = this.toAffine();
+      const b = n2b_32LE(y);
+      b[31] |= x & 1n ? 128 : 0;
+      return b;
+    }
+    toHex() {
+      return b2h(this.toRawBytes());
+    }
+    // encode to hex string
+  };
+  Point3.BASE = new Point3(Gx, Gy, 1n, M(Gx * Gy));
+  Point3.ZERO = new Point3(0n, 1n, 1n, 0n);
+  var { BASE: G, ZERO: I } = Point3;
+  var padh = (num2, pad) => num2.toString(16).padStart(pad, "0");
+  var b2h = (b) => Array.from(au8(b)).map((e) => padh(e, 2)).join("");
+  var C = { _0: 48, _9: 57, A: 65, F: 70, a: 97, f: 102 };
+  var _ch = (ch) => {
+    if (ch >= C._0 && ch <= C._9)
+      return ch - C._0;
+    if (ch >= C.A && ch <= C.F)
+      return ch - (C.A - 10);
+    if (ch >= C.a && ch <= C.f)
+      return ch - (C.a - 10);
+    return;
+  };
+  var h2b = (hex2) => {
+    const e = "hex invalid";
+    if (!isS(hex2))
+      return err(e);
+    const hl = hex2.length, al = hl / 2;
+    if (hl % 2)
+      return err(e);
+    const array2 = u8n(al);
+    for (let ai = 0, hi = 0; ai < al; ai++, hi += 2) {
+      const n1 = _ch(hex2.charCodeAt(hi));
+      const n2 = _ch(hex2.charCodeAt(hi + 1));
+      if (n1 === void 0 || n2 === void 0)
+        return err(e);
+      array2[ai] = n1 * 16 + n2;
+    }
+    return array2;
+  };
+  var n2b_32LE = (num2) => h2b(padh(num2, 32 * 2)).reverse();
+  var b2n_LE = (b) => BigInt("0x" + b2h(u8n(au8(b)).reverse()));
+  var concatB = (...arrs) => {
+    const r = u8n(arrs.reduce((sum, a) => sum + au8(a).length, 0));
+    let pad = 0;
+    arrs.forEach((a) => {
+      r.set(a, pad);
+      pad += a.length;
+    });
+    return r;
+  };
+  var invert2 = (num2, md) => {
+    if (num2 === 0n || md <= 0n)
+      err("no inverse n=" + num2 + " mod=" + md);
+    let a = M(num2, md), b = md, x = 0n, y = 1n, u = 1n, v = 0n;
+    while (a !== 0n) {
+      const q = b / a, r = b % a;
+      const m = x - u * q, n = y - v * q;
+      b = a, a = r, x = u, y = v, u = m, v = n;
+    }
+    return b === 1n ? M(x, md) : err("no inverse");
+  };
+  var pow22 = (x, power) => {
+    let r = x;
+    while (power-- > 0n) {
+      r *= r;
+      r %= P;
+    }
+    return r;
+  };
+  var pow_2_252_3 = (x) => {
+    const x2 = x * x % P;
+    const b2 = x2 * x % P;
+    const b4 = pow22(b2, 2n) * b2 % P;
+    const b5 = pow22(b4, 1n) * x % P;
+    const b10 = pow22(b5, 5n) * b5 % P;
+    const b20 = pow22(b10, 10n) * b10 % P;
+    const b40 = pow22(b20, 20n) * b20 % P;
+    const b80 = pow22(b40, 40n) * b40 % P;
+    const b160 = pow22(b80, 80n) * b80 % P;
+    const b240 = pow22(b160, 80n) * b80 % P;
+    const b250 = pow22(b240, 10n) * b10 % P;
+    const pow_p_5_8 = pow22(b250, 2n) * x % P;
+    return { pow_p_5_8, b2 };
+  };
+  var RM1 = 19681161376707505956807079304988542015446066515923890162744021073123829784752n;
+  var uvRatio = (u, v) => {
+    const v3 = M(v * v * v);
+    const v7 = M(v3 * v3 * v);
+    const pow3 = pow_2_252_3(u * v7).pow_p_5_8;
+    let x = M(u * v3 * pow3);
+    const vx2 = M(v * x * x);
+    const root1 = x;
+    const root2 = M(x * RM1);
+    const useRoot1 = vx2 === u;
+    const useRoot2 = vx2 === M(-u);
+    const noRoot = vx2 === M(-u * RM1);
+    if (useRoot1)
+      x = root1;
+    if (useRoot2 || noRoot)
+      x = root2;
+    if ((M(x) & 1n) === 1n)
+      x = M(-x);
+    return { isValid: useRoot1 || useRoot2, value: x };
+  };
+  var modL_LE = (hash) => M(b2n_LE(hash), N);
+  var _shaS;
+  var sha512s = (...m) => (
+    // Sync SHA512, not set by default
+    typeof _shaS === "function" ? _shaS(...m) : err("etc.sha512Sync not set")
+  );
+  var hash2extK = (hashed) => {
+    const head = hashed.slice(0, 32);
+    head[0] &= 248;
+    head[31] &= 127;
+    head[31] |= 64;
+    const prefix = hashed.slice(32, 64);
+    const scalar = modL_LE(head);
+    const point = G.mul(scalar);
+    const pointBytes = point.toRawBytes();
+    return { head, prefix, scalar, point, pointBytes };
+  };
+  var getExtendedPublicKey = (priv) => hash2extK(sha512s(toU8(priv, 32)));
+  var getPublicKey = (priv) => getExtendedPublicKey(priv).pointBytes;
+  var cr = () => (
+    // We support: 1) browsers 2) node.js 19+
+    typeof globalThis === "object" && "crypto" in globalThis ? globalThis.crypto : void 0
+  );
+  var etc = {
+    bytesToHex: b2h,
+    hexToBytes: h2b,
+    concatBytes: concatB,
+    mod: M,
+    invert: invert2,
+    randomBytes: (len = 32) => {
+      const c = cr();
+      if (!c || !c.getRandomValues)
+        err("crypto.getRandomValues must be defined");
+      return c.getRandomValues(u8n(len));
+    },
+    sha512Async: async (...messages) => {
+      const c = cr();
+      const s = c && c.subtle;
+      if (!s)
+        err("etc.sha512Async or crypto.subtle must be defined");
+      const m = concatB(...messages);
+      return u8n(await s.digest("SHA-512", m.buffer));
+    },
+    sha512Sync: void 0
+    // Actual logic below
+  };
+  Object.defineProperties(etc, { sha512Sync: {
+    configurable: false,
+    get() {
+      return _shaS;
+    },
+    set(f) {
+      if (!_shaS)
+        _shaS = f;
+    }
+  } });
+  var W = 8;
+  var precompute = () => {
+    const points = [];
+    const windows = 256 / W + 1;
+    let p = G, b = p;
+    for (let w = 0; w < windows; w++) {
+      b = p;
+      points.push(b);
+      for (let i = 1; i < 2 ** (W - 1); i++) {
+        b = b.add(p);
+        points.push(b);
+      }
+      p = b.double();
+    }
+    return points;
+  };
+  var Gpows = void 0;
+  var wNAF = (n) => {
+    const comp = Gpows || (Gpows = precompute());
+    const neg = (cnd, p2) => {
+      let n2 = p2.negate();
+      return cnd ? n2 : p2;
+    };
+    let p = I, f = G;
+    const windows = 1 + 256 / W;
+    const wsize = 2 ** (W - 1);
+    const mask = BigInt(2 ** W - 1);
+    const maxNum = 2 ** W;
+    const shiftBy = BigInt(W);
+    for (let w = 0; w < windows; w++) {
+      const off = w * wsize;
+      let wbits = Number(n & mask);
+      n >>= shiftBy;
+      if (wbits > wsize) {
+        wbits -= maxNum;
+        n += 1n;
+      }
+      const off1 = off, off2 = off + Math.abs(wbits) - 1;
+      const cnd1 = w % 2 !== 0, cnd2 = wbits < 0;
+      if (wbits === 0) {
+        f = f.add(neg(cnd1, comp[off1]));
+      } else {
+        p = p.add(neg(cnd2, comp[off2]));
+      }
+    }
+    return { p, f };
+  };
+
+  // node_modules/crc/crc1.js
+  var import_buffer2 = __toESM(require_buffer());
+
+  // node_modules/crc/create_buffer.js
+  var import_buffer = __toESM(require_buffer());
+  var createBuffer = import_buffer.Buffer.from && import_buffer.Buffer.alloc && import_buffer.Buffer.allocUnsafe && import_buffer.Buffer.allocUnsafeSlow ? import_buffer.Buffer.from : (
+    // support for Node < 5.10
+    (val) => new import_buffer.Buffer(val)
+  );
+  var create_buffer_default = createBuffer;
+
+  // node_modules/crc/define_crc.js
+  function define_crc_default(model, calc) {
+    const fn = (buf, previous) => calc(buf, previous) >>> 0;
+    fn.signed = calc;
+    fn.unsigned = fn;
+    fn.model = model;
+    return fn;
+  }
+
+  // node_modules/crc/crc1.js
+  var crc1 = define_crc_default("crc1", function(buf, previous) {
+    if (!import_buffer2.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = ~~previous;
+    let accum = 0;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      accum += byte;
+    }
+    crc += accum % 256;
+    return crc % 256;
+  });
+  var crc1_default = crc1;
+
+  // node_modules/crc/crc8.js
+  var import_buffer3 = __toESM(require_buffer());
+  var TABLE = [
+    0,
+    7,
+    14,
+    9,
+    28,
+    27,
+    18,
+    21,
+    56,
+    63,
+    54,
+    49,
+    36,
+    35,
+    42,
+    45,
+    112,
+    119,
+    126,
+    121,
+    108,
+    107,
+    98,
+    101,
+    72,
+    79,
+    70,
+    65,
+    84,
+    83,
+    90,
+    93,
+    224,
+    231,
+    238,
+    233,
+    252,
+    251,
+    242,
+    245,
+    216,
+    223,
+    214,
+    209,
+    196,
+    195,
+    202,
+    205,
+    144,
+    151,
+    158,
+    153,
+    140,
+    139,
+    130,
+    133,
+    168,
+    175,
+    166,
+    161,
+    180,
+    179,
+    186,
+    189,
+    199,
+    192,
+    201,
+    206,
+    219,
+    220,
+    213,
+    210,
+    255,
+    248,
+    241,
+    246,
+    227,
+    228,
+    237,
+    234,
+    183,
+    176,
+    185,
+    190,
+    171,
+    172,
+    165,
+    162,
+    143,
+    136,
+    129,
+    134,
+    147,
+    148,
+    157,
+    154,
+    39,
+    32,
+    41,
+    46,
+    59,
+    60,
+    53,
+    50,
+    31,
+    24,
+    17,
+    22,
+    3,
+    4,
+    13,
+    10,
+    87,
+    80,
+    89,
+    94,
+    75,
+    76,
+    69,
+    66,
+    111,
+    104,
+    97,
+    102,
+    115,
+    116,
+    125,
+    122,
+    137,
+    142,
+    135,
+    128,
+    149,
+    146,
+    155,
+    156,
+    177,
+    182,
+    191,
+    184,
+    173,
+    170,
+    163,
+    164,
+    249,
+    254,
+    247,
+    240,
+    229,
+    226,
+    235,
+    236,
+    193,
+    198,
+    207,
+    200,
+    221,
+    218,
+    211,
+    212,
+    105,
+    110,
+    103,
+    96,
+    117,
+    114,
+    123,
+    124,
+    81,
+    86,
+    95,
+    88,
+    77,
+    74,
+    67,
+    68,
+    25,
+    30,
+    23,
+    16,
+    5,
+    2,
+    11,
+    12,
+    33,
+    38,
+    47,
+    40,
+    61,
+    58,
+    51,
+    52,
+    78,
+    73,
+    64,
+    71,
+    82,
+    85,
+    92,
+    91,
+    118,
+    113,
+    120,
+    127,
+    106,
+    109,
+    100,
+    99,
+    62,
+    57,
+    48,
+    55,
+    34,
+    37,
+    44,
+    43,
+    6,
+    1,
+    8,
+    15,
+    26,
+    29,
+    20,
+    19,
+    174,
+    169,
+    160,
+    167,
+    178,
+    181,
+    188,
+    187,
+    150,
+    145,
+    152,
+    159,
+    138,
+    141,
+    132,
+    131,
+    222,
+    217,
+    208,
+    215,
+    194,
+    197,
+    204,
+    203,
+    230,
+    225,
+    232,
+    239,
+    250,
+    253,
+    244,
+    243
+  ];
+  if (typeof Int32Array !== "undefined") TABLE = new Int32Array(TABLE);
+  var crc8 = define_crc_default("crc-8", function(buf, previous) {
+    if (!import_buffer3.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = ~~previous;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = TABLE[(crc ^ byte) & 255] & 255;
+    }
+    return crc;
+  });
+  var crc8_default = crc8;
+
+  // node_modules/crc/crc81wire.js
+  var import_buffer4 = __toESM(require_buffer());
+  var TABLE2 = [
+    0,
+    94,
+    188,
+    226,
+    97,
+    63,
+    221,
+    131,
+    194,
+    156,
+    126,
+    32,
+    163,
+    253,
+    31,
+    65,
+    157,
+    195,
+    33,
+    127,
+    252,
+    162,
+    64,
+    30,
+    95,
+    1,
+    227,
+    189,
+    62,
+    96,
+    130,
+    220,
+    35,
+    125,
+    159,
+    193,
+    66,
+    28,
+    254,
+    160,
+    225,
+    191,
+    93,
+    3,
+    128,
+    222,
+    60,
+    98,
+    190,
+    224,
+    2,
+    92,
+    223,
+    129,
+    99,
+    61,
+    124,
+    34,
+    192,
+    158,
+    29,
+    67,
+    161,
+    255,
+    70,
+    24,
+    250,
+    164,
+    39,
+    121,
+    155,
+    197,
+    132,
+    218,
+    56,
+    102,
+    229,
+    187,
+    89,
+    7,
+    219,
+    133,
+    103,
+    57,
+    186,
+    228,
+    6,
+    88,
+    25,
+    71,
+    165,
+    251,
+    120,
+    38,
+    196,
+    154,
+    101,
+    59,
+    217,
+    135,
+    4,
+    90,
+    184,
+    230,
+    167,
+    249,
+    27,
+    69,
+    198,
+    152,
+    122,
+    36,
+    248,
+    166,
+    68,
+    26,
+    153,
+    199,
+    37,
+    123,
+    58,
+    100,
+    134,
+    216,
+    91,
+    5,
+    231,
+    185,
+    140,
+    210,
+    48,
+    110,
+    237,
+    179,
+    81,
+    15,
+    78,
+    16,
+    242,
+    172,
+    47,
+    113,
+    147,
+    205,
+    17,
+    79,
+    173,
+    243,
+    112,
+    46,
+    204,
+    146,
+    211,
+    141,
+    111,
+    49,
+    178,
+    236,
+    14,
+    80,
+    175,
+    241,
+    19,
+    77,
+    206,
+    144,
+    114,
+    44,
+    109,
+    51,
+    209,
+    143,
+    12,
+    82,
+    176,
+    238,
+    50,
+    108,
+    142,
+    208,
+    83,
+    13,
+    239,
+    177,
+    240,
+    174,
+    76,
+    18,
+    145,
+    207,
+    45,
+    115,
+    202,
+    148,
+    118,
+    40,
+    171,
+    245,
+    23,
+    73,
+    8,
+    86,
+    180,
+    234,
+    105,
+    55,
+    213,
+    139,
+    87,
+    9,
+    235,
+    181,
+    54,
+    104,
+    138,
+    212,
+    149,
+    203,
+    41,
+    119,
+    244,
+    170,
+    72,
+    22,
+    233,
+    183,
+    85,
+    11,
+    136,
+    214,
+    52,
+    106,
+    43,
+    117,
+    151,
+    201,
+    74,
+    20,
+    246,
+    168,
+    116,
+    42,
+    200,
+    150,
+    21,
+    75,
+    169,
+    247,
+    182,
+    232,
+    10,
+    84,
+    215,
+    137,
+    107,
+    53
+  ];
+  if (typeof Int32Array !== "undefined") TABLE2 = new Int32Array(TABLE2);
+  var crc81wire = define_crc_default("dallas-1-wire", function(buf, previous) {
+    if (!import_buffer4.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = ~~previous;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = TABLE2[(crc ^ byte) & 255] & 255;
+    }
+    return crc;
+  });
+  var crc81wire_default = crc81wire;
+
+  // node_modules/crc/crc16.js
+  var import_buffer5 = __toESM(require_buffer());
+  var TABLE3 = [
+    0,
+    49345,
+    49537,
+    320,
+    49921,
+    960,
+    640,
+    49729,
+    50689,
+    1728,
+    1920,
+    51009,
+    1280,
+    50625,
+    50305,
+    1088,
+    52225,
+    3264,
+    3456,
+    52545,
+    3840,
+    53185,
+    52865,
+    3648,
+    2560,
+    51905,
+    52097,
+    2880,
+    51457,
+    2496,
+    2176,
+    51265,
+    55297,
+    6336,
+    6528,
+    55617,
+    6912,
+    56257,
+    55937,
+    6720,
+    7680,
+    57025,
+    57217,
+    8e3,
+    56577,
+    7616,
+    7296,
+    56385,
+    5120,
+    54465,
+    54657,
+    5440,
+    55041,
+    6080,
+    5760,
+    54849,
+    53761,
+    4800,
+    4992,
+    54081,
+    4352,
+    53697,
+    53377,
+    4160,
+    61441,
+    12480,
+    12672,
+    61761,
+    13056,
+    62401,
+    62081,
+    12864,
+    13824,
+    63169,
+    63361,
+    14144,
+    62721,
+    13760,
+    13440,
+    62529,
+    15360,
+    64705,
+    64897,
+    15680,
+    65281,
+    16320,
+    16e3,
+    65089,
+    64001,
+    15040,
+    15232,
+    64321,
+    14592,
+    63937,
+    63617,
+    14400,
+    10240,
+    59585,
+    59777,
+    10560,
+    60161,
+    11200,
+    10880,
+    59969,
+    60929,
+    11968,
+    12160,
+    61249,
+    11520,
+    60865,
+    60545,
+    11328,
+    58369,
+    9408,
+    9600,
+    58689,
+    9984,
+    59329,
+    59009,
+    9792,
+    8704,
+    58049,
+    58241,
+    9024,
+    57601,
+    8640,
+    8320,
+    57409,
+    40961,
+    24768,
+    24960,
+    41281,
+    25344,
+    41921,
+    41601,
+    25152,
+    26112,
+    42689,
+    42881,
+    26432,
+    42241,
+    26048,
+    25728,
+    42049,
+    27648,
+    44225,
+    44417,
+    27968,
+    44801,
+    28608,
+    28288,
+    44609,
+    43521,
+    27328,
+    27520,
+    43841,
+    26880,
+    43457,
+    43137,
+    26688,
+    30720,
+    47297,
+    47489,
+    31040,
+    47873,
+    31680,
+    31360,
+    47681,
+    48641,
+    32448,
+    32640,
+    48961,
+    32e3,
+    48577,
+    48257,
+    31808,
+    46081,
+    29888,
+    30080,
+    46401,
+    30464,
+    47041,
+    46721,
+    30272,
+    29184,
+    45761,
+    45953,
+    29504,
+    45313,
+    29120,
+    28800,
+    45121,
+    20480,
+    37057,
+    37249,
+    20800,
+    37633,
+    21440,
+    21120,
+    37441,
+    38401,
+    22208,
+    22400,
+    38721,
+    21760,
+    38337,
+    38017,
+    21568,
+    39937,
+    23744,
+    23936,
+    40257,
+    24320,
+    40897,
+    40577,
+    24128,
+    23040,
+    39617,
+    39809,
+    23360,
+    39169,
+    22976,
+    22656,
+    38977,
+    34817,
+    18624,
+    18816,
+    35137,
+    19200,
+    35777,
+    35457,
+    19008,
+    19968,
+    36545,
+    36737,
+    20288,
+    36097,
+    19904,
+    19584,
+    35905,
+    17408,
+    33985,
+    34177,
+    17728,
+    34561,
+    18368,
+    18048,
+    34369,
+    33281,
+    17088,
+    17280,
+    33601,
+    16640,
+    33217,
+    32897,
+    16448
+  ];
+  if (typeof Int32Array !== "undefined") TABLE3 = new Int32Array(TABLE3);
+  var crc16 = define_crc_default("crc-16", function(buf, previous) {
+    if (!import_buffer5.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = ~~previous;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = (TABLE3[(crc ^ byte) & 255] ^ crc >> 8) & 65535;
+    }
+    return crc;
+  });
+  var crc16_default = crc16;
+
+  // node_modules/crc/crc16ccitt.js
+  var import_buffer6 = __toESM(require_buffer());
+  var TABLE4 = [
+    0,
+    4129,
+    8258,
+    12387,
+    16516,
+    20645,
+    24774,
+    28903,
+    33032,
+    37161,
+    41290,
+    45419,
+    49548,
+    53677,
+    57806,
+    61935,
+    4657,
+    528,
+    12915,
+    8786,
+    21173,
+    17044,
+    29431,
+    25302,
+    37689,
+    33560,
+    45947,
+    41818,
+    54205,
+    50076,
+    62463,
+    58334,
+    9314,
+    13379,
+    1056,
+    5121,
+    25830,
+    29895,
+    17572,
+    21637,
+    42346,
+    46411,
+    34088,
+    38153,
+    58862,
+    62927,
+    50604,
+    54669,
+    13907,
+    9842,
+    5649,
+    1584,
+    30423,
+    26358,
+    22165,
+    18100,
+    46939,
+    42874,
+    38681,
+    34616,
+    63455,
+    59390,
+    55197,
+    51132,
+    18628,
+    22757,
+    26758,
+    30887,
+    2112,
+    6241,
+    10242,
+    14371,
+    51660,
+    55789,
+    59790,
+    63919,
+    35144,
+    39273,
+    43274,
+    47403,
+    23285,
+    19156,
+    31415,
+    27286,
+    6769,
+    2640,
+    14899,
+    10770,
+    56317,
+    52188,
+    64447,
+    60318,
+    39801,
+    35672,
+    47931,
+    43802,
+    27814,
+    31879,
+    19684,
+    23749,
+    11298,
+    15363,
+    3168,
+    7233,
+    60846,
+    64911,
+    52716,
+    56781,
+    44330,
+    48395,
+    36200,
+    40265,
+    32407,
+    28342,
+    24277,
+    20212,
+    15891,
+    11826,
+    7761,
+    3696,
+    65439,
+    61374,
+    57309,
+    53244,
+    48923,
+    44858,
+    40793,
+    36728,
+    37256,
+    33193,
+    45514,
+    41451,
+    53516,
+    49453,
+    61774,
+    57711,
+    4224,
+    161,
+    12482,
+    8419,
+    20484,
+    16421,
+    28742,
+    24679,
+    33721,
+    37784,
+    41979,
+    46042,
+    49981,
+    54044,
+    58239,
+    62302,
+    689,
+    4752,
+    8947,
+    13010,
+    16949,
+    21012,
+    25207,
+    29270,
+    46570,
+    42443,
+    38312,
+    34185,
+    62830,
+    58703,
+    54572,
+    50445,
+    13538,
+    9411,
+    5280,
+    1153,
+    29798,
+    25671,
+    21540,
+    17413,
+    42971,
+    47098,
+    34713,
+    38840,
+    59231,
+    63358,
+    50973,
+    55100,
+    9939,
+    14066,
+    1681,
+    5808,
+    26199,
+    30326,
+    17941,
+    22068,
+    55628,
+    51565,
+    63758,
+    59695,
+    39368,
+    35305,
+    47498,
+    43435,
+    22596,
+    18533,
+    30726,
+    26663,
+    6336,
+    2273,
+    14466,
+    10403,
+    52093,
+    56156,
+    60223,
+    64286,
+    35833,
+    39896,
+    43963,
+    48026,
+    19061,
+    23124,
+    27191,
+    31254,
+    2801,
+    6864,
+    10931,
+    14994,
+    64814,
+    60687,
+    56684,
+    52557,
+    48554,
+    44427,
+    40424,
+    36297,
+    31782,
+    27655,
+    23652,
+    19525,
+    15522,
+    11395,
+    7392,
+    3265,
+    61215,
+    65342,
+    53085,
+    57212,
+    44955,
+    49082,
+    36825,
+    40952,
+    28183,
+    32310,
+    20053,
+    24180,
+    11923,
+    16050,
+    3793,
+    7920
+  ];
+  if (typeof Int32Array !== "undefined") TABLE4 = new Int32Array(TABLE4);
+  var crc16ccitt = define_crc_default("ccitt", function(buf, previous) {
+    if (!import_buffer6.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = typeof previous !== "undefined" ? ~~previous : 65535;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = (TABLE4[(crc >> 8 ^ byte) & 255] ^ crc << 8) & 65535;
+    }
+    return crc;
+  });
+  var crc16ccitt_default = crc16ccitt;
+
+  // node_modules/crc/crc16modbus.js
+  var import_buffer7 = __toESM(require_buffer());
+  var TABLE5 = [
+    0,
+    49345,
+    49537,
+    320,
+    49921,
+    960,
+    640,
+    49729,
+    50689,
+    1728,
+    1920,
+    51009,
+    1280,
+    50625,
+    50305,
+    1088,
+    52225,
+    3264,
+    3456,
+    52545,
+    3840,
+    53185,
+    52865,
+    3648,
+    2560,
+    51905,
+    52097,
+    2880,
+    51457,
+    2496,
+    2176,
+    51265,
+    55297,
+    6336,
+    6528,
+    55617,
+    6912,
+    56257,
+    55937,
+    6720,
+    7680,
+    57025,
+    57217,
+    8e3,
+    56577,
+    7616,
+    7296,
+    56385,
+    5120,
+    54465,
+    54657,
+    5440,
+    55041,
+    6080,
+    5760,
+    54849,
+    53761,
+    4800,
+    4992,
+    54081,
+    4352,
+    53697,
+    53377,
+    4160,
+    61441,
+    12480,
+    12672,
+    61761,
+    13056,
+    62401,
+    62081,
+    12864,
+    13824,
+    63169,
+    63361,
+    14144,
+    62721,
+    13760,
+    13440,
+    62529,
+    15360,
+    64705,
+    64897,
+    15680,
+    65281,
+    16320,
+    16e3,
+    65089,
+    64001,
+    15040,
+    15232,
+    64321,
+    14592,
+    63937,
+    63617,
+    14400,
+    10240,
+    59585,
+    59777,
+    10560,
+    60161,
+    11200,
+    10880,
+    59969,
+    60929,
+    11968,
+    12160,
+    61249,
+    11520,
+    60865,
+    60545,
+    11328,
+    58369,
+    9408,
+    9600,
+    58689,
+    9984,
+    59329,
+    59009,
+    9792,
+    8704,
+    58049,
+    58241,
+    9024,
+    57601,
+    8640,
+    8320,
+    57409,
+    40961,
+    24768,
+    24960,
+    41281,
+    25344,
+    41921,
+    41601,
+    25152,
+    26112,
+    42689,
+    42881,
+    26432,
+    42241,
+    26048,
+    25728,
+    42049,
+    27648,
+    44225,
+    44417,
+    27968,
+    44801,
+    28608,
+    28288,
+    44609,
+    43521,
+    27328,
+    27520,
+    43841,
+    26880,
+    43457,
+    43137,
+    26688,
+    30720,
+    47297,
+    47489,
+    31040,
+    47873,
+    31680,
+    31360,
+    47681,
+    48641,
+    32448,
+    32640,
+    48961,
+    32e3,
+    48577,
+    48257,
+    31808,
+    46081,
+    29888,
+    30080,
+    46401,
+    30464,
+    47041,
+    46721,
+    30272,
+    29184,
+    45761,
+    45953,
+    29504,
+    45313,
+    29120,
+    28800,
+    45121,
+    20480,
+    37057,
+    37249,
+    20800,
+    37633,
+    21440,
+    21120,
+    37441,
+    38401,
+    22208,
+    22400,
+    38721,
+    21760,
+    38337,
+    38017,
+    21568,
+    39937,
+    23744,
+    23936,
+    40257,
+    24320,
+    40897,
+    40577,
+    24128,
+    23040,
+    39617,
+    39809,
+    23360,
+    39169,
+    22976,
+    22656,
+    38977,
+    34817,
+    18624,
+    18816,
+    35137,
+    19200,
+    35777,
+    35457,
+    19008,
+    19968,
+    36545,
+    36737,
+    20288,
+    36097,
+    19904,
+    19584,
+    35905,
+    17408,
+    33985,
+    34177,
+    17728,
+    34561,
+    18368,
+    18048,
+    34369,
+    33281,
+    17088,
+    17280,
+    33601,
+    16640,
+    33217,
+    32897,
+    16448
+  ];
+  if (typeof Int32Array !== "undefined") TABLE5 = new Int32Array(TABLE5);
+  var crc16modbus = define_crc_default("crc-16-modbus", function(buf, previous) {
+    if (!import_buffer7.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = typeof previous !== "undefined" ? ~~previous : 65535;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = (TABLE5[(crc ^ byte) & 255] ^ crc >> 8) & 65535;
+    }
+    return crc;
+  });
+  var crc16modbus_default = crc16modbus;
+
+  // node_modules/crc/crc16xmodem.js
+  var import_buffer8 = __toESM(require_buffer());
+  var crc16xmodem = define_crc_default("xmodem", function(buf, previous) {
+    if (!import_buffer8.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = typeof previous !== "undefined" ? ~~previous : 0;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      let code = crc >>> 8 & 255;
+      code ^= byte & 255;
+      code ^= code >>> 4;
+      crc = crc << 8 & 65535;
+      crc ^= code;
+      code = code << 5 & 65535;
+      crc ^= code;
+      code = code << 7 & 65535;
+      crc ^= code;
+    }
+    return crc;
+  });
+  var crc16xmodem_default = crc16xmodem;
+
+  // node_modules/crc/crc16kermit.js
+  var import_buffer9 = __toESM(require_buffer());
+  var TABLE6 = [
+    0,
+    4489,
+    8978,
+    12955,
+    17956,
+    22445,
+    25910,
+    29887,
+    35912,
+    40385,
+    44890,
+    48851,
+    51820,
+    56293,
+    59774,
+    63735,
+    4225,
+    264,
+    13203,
+    8730,
+    22181,
+    18220,
+    30135,
+    25662,
+    40137,
+    36160,
+    49115,
+    44626,
+    56045,
+    52068,
+    63999,
+    59510,
+    8450,
+    12427,
+    528,
+    5017,
+    26406,
+    30383,
+    17460,
+    21949,
+    44362,
+    48323,
+    36440,
+    40913,
+    60270,
+    64231,
+    51324,
+    55797,
+    12675,
+    8202,
+    4753,
+    792,
+    30631,
+    26158,
+    21685,
+    17724,
+    48587,
+    44098,
+    40665,
+    36688,
+    64495,
+    60006,
+    55549,
+    51572,
+    16900,
+    21389,
+    24854,
+    28831,
+    1056,
+    5545,
+    10034,
+    14011,
+    52812,
+    57285,
+    60766,
+    64727,
+    34920,
+    39393,
+    43898,
+    47859,
+    21125,
+    17164,
+    29079,
+    24606,
+    5281,
+    1320,
+    14259,
+    9786,
+    57037,
+    53060,
+    64991,
+    60502,
+    39145,
+    35168,
+    48123,
+    43634,
+    25350,
+    29327,
+    16404,
+    20893,
+    9506,
+    13483,
+    1584,
+    6073,
+    61262,
+    65223,
+    52316,
+    56789,
+    43370,
+    47331,
+    35448,
+    39921,
+    29575,
+    25102,
+    20629,
+    16668,
+    13731,
+    9258,
+    5809,
+    1848,
+    65487,
+    60998,
+    56541,
+    52564,
+    47595,
+    43106,
+    39673,
+    35696,
+    33800,
+    38273,
+    42778,
+    46739,
+    49708,
+    54181,
+    57662,
+    61623,
+    2112,
+    6601,
+    11090,
+    15067,
+    20068,
+    24557,
+    28022,
+    31999,
+    38025,
+    34048,
+    47003,
+    42514,
+    53933,
+    49956,
+    61887,
+    57398,
+    6337,
+    2376,
+    15315,
+    10842,
+    24293,
+    20332,
+    32247,
+    27774,
+    42250,
+    46211,
+    34328,
+    38801,
+    58158,
+    62119,
+    49212,
+    53685,
+    10562,
+    14539,
+    2640,
+    7129,
+    28518,
+    32495,
+    19572,
+    24061,
+    46475,
+    41986,
+    38553,
+    34576,
+    62383,
+    57894,
+    53437,
+    49460,
+    14787,
+    10314,
+    6865,
+    2904,
+    32743,
+    28270,
+    23797,
+    19836,
+    50700,
+    55173,
+    58654,
+    62615,
+    32808,
+    37281,
+    41786,
+    45747,
+    19012,
+    23501,
+    26966,
+    30943,
+    3168,
+    7657,
+    12146,
+    16123,
+    54925,
+    50948,
+    62879,
+    58390,
+    37033,
+    33056,
+    46011,
+    41522,
+    23237,
+    19276,
+    31191,
+    26718,
+    7393,
+    3432,
+    16371,
+    11898,
+    59150,
+    63111,
+    50204,
+    54677,
+    41258,
+    45219,
+    33336,
+    37809,
+    27462,
+    31439,
+    18516,
+    23005,
+    11618,
+    15595,
+    3696,
+    8185,
+    63375,
+    58886,
+    54429,
+    50452,
+    45483,
+    40994,
+    37561,
+    33584,
+    31687,
+    27214,
+    22741,
+    18780,
+    15843,
+    11370,
+    7921,
+    3960
+  ];
+  if (typeof Int32Array !== "undefined") TABLE6 = new Int32Array(TABLE6);
+  var crc16kermit = define_crc_default("kermit", function(buf, previous) {
+    if (!import_buffer9.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = typeof previous !== "undefined" ? ~~previous : 0;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = (TABLE6[(crc ^ byte) & 255] ^ crc >> 8) & 65535;
+    }
+    return crc;
+  });
+  var crc16kermit_default = crc16kermit;
+
+  // node_modules/crc/crc24.js
+  var import_buffer10 = __toESM(require_buffer());
+  var TABLE7 = [
+    0,
+    8801531,
+    9098509,
+    825846,
+    9692897,
+    1419802,
+    1651692,
+    10452759,
+    10584377,
+    2608578,
+    2839604,
+    11344079,
+    3303384,
+    11807523,
+    12104405,
+    4128302,
+    12930697,
+    4391538,
+    5217156,
+    13227903,
+    5679208,
+    13690003,
+    14450021,
+    5910942,
+    6606768,
+    14844747,
+    15604413,
+    6837830,
+    16197969,
+    7431594,
+    8256604,
+    16494759,
+    840169,
+    9084178,
+    8783076,
+    18463,
+    10434312,
+    1670131,
+    1434117,
+    9678590,
+    11358416,
+    2825259,
+    2590173,
+    10602790,
+    4109873,
+    12122826,
+    11821884,
+    3289031,
+    13213536,
+    5231515,
+    4409965,
+    12912278,
+    5929345,
+    14431610,
+    13675660,
+    5693559,
+    6823513,
+    15618722,
+    14863188,
+    6588335,
+    16513208,
+    8238147,
+    7417269,
+    16212302,
+    1680338,
+    10481449,
+    9664223,
+    1391140,
+    9061683,
+    788936,
+    36926,
+    8838341,
+    12067563,
+    4091408,
+    3340262,
+    11844381,
+    2868234,
+    11372785,
+    10555655,
+    2579964,
+    14478683,
+    5939616,
+    5650518,
+    13661357,
+    5180346,
+    13190977,
+    12967607,
+    4428364,
+    8219746,
+    16457881,
+    16234863,
+    7468436,
+    15633027,
+    6866552,
+    6578062,
+    14816117,
+    1405499,
+    9649856,
+    10463030,
+    1698765,
+    8819930,
+    55329,
+    803287,
+    9047340,
+    11858690,
+    3325945,
+    4072975,
+    12086004,
+    2561507,
+    10574104,
+    11387118,
+    2853909,
+    13647026,
+    5664841,
+    5958079,
+    14460228,
+    4446803,
+    12949160,
+    13176670,
+    5194661,
+    7454091,
+    16249200,
+    16476294,
+    8201341,
+    14834538,
+    6559633,
+    6852199,
+    15647388,
+    3360676,
+    11864927,
+    12161705,
+    4185682,
+    10527045,
+    2551230,
+    2782280,
+    11286707,
+    9619101,
+    1346150,
+    1577872,
+    10379115,
+    73852,
+    8875143,
+    9172337,
+    899466,
+    16124205,
+    7357910,
+    8182816,
+    16421083,
+    6680524,
+    14918455,
+    15678145,
+    6911546,
+    5736468,
+    13747439,
+    14507289,
+    5968354,
+    12873461,
+    4334094,
+    5159928,
+    13170435,
+    4167245,
+    12180150,
+    11879232,
+    3346363,
+    11301036,
+    2767959,
+    2532769,
+    10545498,
+    10360692,
+    1596303,
+    1360505,
+    9604738,
+    913813,
+    9157998,
+    8856728,
+    92259,
+    16439492,
+    8164415,
+    7343561,
+    16138546,
+    6897189,
+    15692510,
+    14936872,
+    6662099,
+    5986813,
+    14488838,
+    13733104,
+    5750795,
+    13156124,
+    5174247,
+    4352529,
+    12855018,
+    2810998,
+    11315341,
+    10498427,
+    2522496,
+    12124823,
+    4148844,
+    3397530,
+    11901793,
+    9135439,
+    862644,
+    110658,
+    8912057,
+    1606574,
+    10407765,
+    9590435,
+    1317464,
+    15706879,
+    6940164,
+    6651890,
+    14889737,
+    8145950,
+    16384229,
+    16161043,
+    7394792,
+    5123014,
+    13133629,
+    12910283,
+    4370992,
+    14535975,
+    5997020,
+    5707818,
+    13718737,
+    2504095,
+    10516836,
+    11329682,
+    2796649,
+    11916158,
+    3383173,
+    4130419,
+    12143240,
+    8893606,
+    129117,
+    876971,
+    9121104,
+    1331783,
+    9576124,
+    10389322,
+    1625009,
+    14908182,
+    6633453,
+    6925851,
+    15721184,
+    7380471,
+    16175372,
+    16402682,
+    8127489,
+    4389423,
+    12891860,
+    13119266,
+    5137369,
+    13704398,
+    5722165,
+    6015427,
+    14517560
+  ];
+  if (typeof Int32Array !== "undefined") TABLE7 = new Int32Array(TABLE7);
+  var crc24 = define_crc_default("crc-24", function(buf, previous) {
+    if (!import_buffer10.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = typeof previous !== "undefined" ? ~~previous : 11994318;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = (TABLE7[(crc >> 16 ^ byte) & 255] ^ crc << 8) & 16777215;
+    }
+    return crc;
+  });
+  var crc24_default = crc24;
+
+  // node_modules/crc/crc32.js
+  var import_buffer11 = __toESM(require_buffer());
+  var TABLE8 = [
+    0,
+    1996959894,
+    3993919788,
+    2567524794,
+    124634137,
+    1886057615,
+    3915621685,
+    2657392035,
+    249268274,
+    2044508324,
+    3772115230,
+    2547177864,
+    162941995,
+    2125561021,
+    3887607047,
+    2428444049,
+    498536548,
+    1789927666,
+    4089016648,
+    2227061214,
+    450548861,
+    1843258603,
+    4107580753,
+    2211677639,
+    325883990,
+    1684777152,
+    4251122042,
+    2321926636,
+    335633487,
+    1661365465,
+    4195302755,
+    2366115317,
+    997073096,
+    1281953886,
+    3579855332,
+    2724688242,
+    1006888145,
+    1258607687,
+    3524101629,
+    2768942443,
+    901097722,
+    1119000684,
+    3686517206,
+    2898065728,
+    853044451,
+    1172266101,
+    3705015759,
+    2882616665,
+    651767980,
+    1373503546,
+    3369554304,
+    3218104598,
+    565507253,
+    1454621731,
+    3485111705,
+    3099436303,
+    671266974,
+    1594198024,
+    3322730930,
+    2970347812,
+    795835527,
+    1483230225,
+    3244367275,
+    3060149565,
+    1994146192,
+    31158534,
+    2563907772,
+    4023717930,
+    1907459465,
+    112637215,
+    2680153253,
+    3904427059,
+    2013776290,
+    251722036,
+    2517215374,
+    3775830040,
+    2137656763,
+    141376813,
+    2439277719,
+    3865271297,
+    1802195444,
+    476864866,
+    2238001368,
+    4066508878,
+    1812370925,
+    453092731,
+    2181625025,
+    4111451223,
+    1706088902,
+    314042704,
+    2344532202,
+    4240017532,
+    1658658271,
+    366619977,
+    2362670323,
+    4224994405,
+    1303535960,
+    984961486,
+    2747007092,
+    3569037538,
+    1256170817,
+    1037604311,
+    2765210733,
+    3554079995,
+    1131014506,
+    879679996,
+    2909243462,
+    3663771856,
+    1141124467,
+    855842277,
+    2852801631,
+    3708648649,
+    1342533948,
+    654459306,
+    3188396048,
+    3373015174,
+    1466479909,
+    544179635,
+    3110523913,
+    3462522015,
+    1591671054,
+    702138776,
+    2966460450,
+    3352799412,
+    1504918807,
+    783551873,
+    3082640443,
+    3233442989,
+    3988292384,
+    2596254646,
+    62317068,
+    1957810842,
+    3939845945,
+    2647816111,
+    81470997,
+    1943803523,
+    3814918930,
+    2489596804,
+    225274430,
+    2053790376,
+    3826175755,
+    2466906013,
+    167816743,
+    2097651377,
+    4027552580,
+    2265490386,
+    503444072,
+    1762050814,
+    4150417245,
+    2154129355,
+    426522225,
+    1852507879,
+    4275313526,
+    2312317920,
+    282753626,
+    1742555852,
+    4189708143,
+    2394877945,
+    397917763,
+    1622183637,
+    3604390888,
+    2714866558,
+    953729732,
+    1340076626,
+    3518719985,
+    2797360999,
+    1068828381,
+    1219638859,
+    3624741850,
+    2936675148,
+    906185462,
+    1090812512,
+    3747672003,
+    2825379669,
+    829329135,
+    1181335161,
+    3412177804,
+    3160834842,
+    628085408,
+    1382605366,
+    3423369109,
+    3138078467,
+    570562233,
+    1426400815,
+    3317316542,
+    2998733608,
+    733239954,
+    1555261956,
+    3268935591,
+    3050360625,
+    752459403,
+    1541320221,
+    2607071920,
+    3965973030,
+    1969922972,
+    40735498,
+    2617837225,
+    3943577151,
+    1913087877,
+    83908371,
+    2512341634,
+    3803740692,
+    2075208622,
+    213261112,
+    2463272603,
+    3855990285,
+    2094854071,
+    198958881,
+    2262029012,
+    4057260610,
+    1759359992,
+    534414190,
+    2176718541,
+    4139329115,
+    1873836001,
+    414664567,
+    2282248934,
+    4279200368,
+    1711684554,
+    285281116,
+    2405801727,
+    4167216745,
+    1634467795,
+    376229701,
+    2685067896,
+    3608007406,
+    1308918612,
+    956543938,
+    2808555105,
+    3495958263,
+    1231636301,
+    1047427035,
+    2932959818,
+    3654703836,
+    1088359270,
+    936918e3,
+    2847714899,
+    3736837829,
+    1202900863,
+    817233897,
+    3183342108,
+    3401237130,
+    1404277552,
+    615818150,
+    3134207493,
+    3453421203,
+    1423857449,
+    601450431,
+    3009837614,
+    3294710456,
+    1567103746,
+    711928724,
+    3020668471,
+    3272380065,
+    1510334235,
+    755167117
+  ];
+  if (typeof Int32Array !== "undefined") TABLE8 = new Int32Array(TABLE8);
+  var crc32 = define_crc_default("crc-32", function(buf, previous) {
+    if (!import_buffer11.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = previous === 0 ? 0 : ~~previous ^ -1;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = TABLE8[(crc ^ byte) & 255] ^ crc >>> 8;
+    }
+    return crc ^ -1;
+  });
+  var crc32_default = crc32;
+
+  // node_modules/crc/crcjam.js
+  var import_buffer12 = __toESM(require_buffer());
+  var TABLE9 = [
+    0,
+    1996959894,
+    3993919788,
+    2567524794,
+    124634137,
+    1886057615,
+    3915621685,
+    2657392035,
+    249268274,
+    2044508324,
+    3772115230,
+    2547177864,
+    162941995,
+    2125561021,
+    3887607047,
+    2428444049,
+    498536548,
+    1789927666,
+    4089016648,
+    2227061214,
+    450548861,
+    1843258603,
+    4107580753,
+    2211677639,
+    325883990,
+    1684777152,
+    4251122042,
+    2321926636,
+    335633487,
+    1661365465,
+    4195302755,
+    2366115317,
+    997073096,
+    1281953886,
+    3579855332,
+    2724688242,
+    1006888145,
+    1258607687,
+    3524101629,
+    2768942443,
+    901097722,
+    1119000684,
+    3686517206,
+    2898065728,
+    853044451,
+    1172266101,
+    3705015759,
+    2882616665,
+    651767980,
+    1373503546,
+    3369554304,
+    3218104598,
+    565507253,
+    1454621731,
+    3485111705,
+    3099436303,
+    671266974,
+    1594198024,
+    3322730930,
+    2970347812,
+    795835527,
+    1483230225,
+    3244367275,
+    3060149565,
+    1994146192,
+    31158534,
+    2563907772,
+    4023717930,
+    1907459465,
+    112637215,
+    2680153253,
+    3904427059,
+    2013776290,
+    251722036,
+    2517215374,
+    3775830040,
+    2137656763,
+    141376813,
+    2439277719,
+    3865271297,
+    1802195444,
+    476864866,
+    2238001368,
+    4066508878,
+    1812370925,
+    453092731,
+    2181625025,
+    4111451223,
+    1706088902,
+    314042704,
+    2344532202,
+    4240017532,
+    1658658271,
+    366619977,
+    2362670323,
+    4224994405,
+    1303535960,
+    984961486,
+    2747007092,
+    3569037538,
+    1256170817,
+    1037604311,
+    2765210733,
+    3554079995,
+    1131014506,
+    879679996,
+    2909243462,
+    3663771856,
+    1141124467,
+    855842277,
+    2852801631,
+    3708648649,
+    1342533948,
+    654459306,
+    3188396048,
+    3373015174,
+    1466479909,
+    544179635,
+    3110523913,
+    3462522015,
+    1591671054,
+    702138776,
+    2966460450,
+    3352799412,
+    1504918807,
+    783551873,
+    3082640443,
+    3233442989,
+    3988292384,
+    2596254646,
+    62317068,
+    1957810842,
+    3939845945,
+    2647816111,
+    81470997,
+    1943803523,
+    3814918930,
+    2489596804,
+    225274430,
+    2053790376,
+    3826175755,
+    2466906013,
+    167816743,
+    2097651377,
+    4027552580,
+    2265490386,
+    503444072,
+    1762050814,
+    4150417245,
+    2154129355,
+    426522225,
+    1852507879,
+    4275313526,
+    2312317920,
+    282753626,
+    1742555852,
+    4189708143,
+    2394877945,
+    397917763,
+    1622183637,
+    3604390888,
+    2714866558,
+    953729732,
+    1340076626,
+    3518719985,
+    2797360999,
+    1068828381,
+    1219638859,
+    3624741850,
+    2936675148,
+    906185462,
+    1090812512,
+    3747672003,
+    2825379669,
+    829329135,
+    1181335161,
+    3412177804,
+    3160834842,
+    628085408,
+    1382605366,
+    3423369109,
+    3138078467,
+    570562233,
+    1426400815,
+    3317316542,
+    2998733608,
+    733239954,
+    1555261956,
+    3268935591,
+    3050360625,
+    752459403,
+    1541320221,
+    2607071920,
+    3965973030,
+    1969922972,
+    40735498,
+    2617837225,
+    3943577151,
+    1913087877,
+    83908371,
+    2512341634,
+    3803740692,
+    2075208622,
+    213261112,
+    2463272603,
+    3855990285,
+    2094854071,
+    198958881,
+    2262029012,
+    4057260610,
+    1759359992,
+    534414190,
+    2176718541,
+    4139329115,
+    1873836001,
+    414664567,
+    2282248934,
+    4279200368,
+    1711684554,
+    285281116,
+    2405801727,
+    4167216745,
+    1634467795,
+    376229701,
+    2685067896,
+    3608007406,
+    1308918612,
+    956543938,
+    2808555105,
+    3495958263,
+    1231636301,
+    1047427035,
+    2932959818,
+    3654703836,
+    1088359270,
+    936918e3,
+    2847714899,
+    3736837829,
+    1202900863,
+    817233897,
+    3183342108,
+    3401237130,
+    1404277552,
+    615818150,
+    3134207493,
+    3453421203,
+    1423857449,
+    601450431,
+    3009837614,
+    3294710456,
+    1567103746,
+    711928724,
+    3020668471,
+    3272380065,
+    1510334235,
+    755167117
+  ];
+  if (typeof Int32Array !== "undefined") TABLE9 = new Int32Array(TABLE9);
+  var crcjam = define_crc_default("jam", function(buf, previous = -1) {
+    if (!import_buffer12.Buffer.isBuffer(buf)) buf = create_buffer_default(buf);
+    let crc = previous === 0 ? 0 : ~~previous;
+    for (let index = 0; index < buf.length; index++) {
+      const byte = buf[index];
+      crc = TABLE9[(crc ^ byte) & 255] ^ crc >>> 8;
+    }
+    return crc;
+  });
+  var crcjam_default = crcjam;
+
+  // node_modules/crc/index.js
+  var crc_default = {
+    crc1: crc1_default,
+    crc8: crc8_default,
+    crc81wire: crc81wire_default,
+    crc16: crc16_default,
+    crc16ccitt: crc16ccitt_default,
+    crc16modbus: crc16modbus_default,
+    crc16xmodem: crc16xmodem_default,
+    crc16kermit: crc16kermit_default,
+    crc24: crc24_default,
+    crc32: crc32_default,
+    crcjam: crcjam_default
+  };
+
+  // src/mnemonic/coin-encoders.mjs
+  etc.sha512Sync = (...messages) => sha512(etc.concatBytes(...messages));
+  var base58Check = base58check(sha256);
+  var UTXO_NETWORKS = {
+    "LTC - Litecoin": {
+      bech32: "ltc",
+      bip32: { public: 27108450, private: 27106558 },
+      pubKeyHash: 48,
+      scriptHash: 50,
+      wif: 176
+    },
+    "LTCt - Litecoin Testnet": {
+      bech32: "litecointestnet",
+      bip32: { public: 70617039, private: 70615956 },
+      pubKeyHash: 111,
+      scriptHash: 196,
+      wif: 239
+    },
+    "DOGE - Dogecoin": {
+      bip32: { public: 49990397, private: 49988504 },
+      pubKeyHash: 30,
+      scriptHash: 22,
+      wif: 158
+    },
+    "BCH - Bitcoin Cash": {
+      bip32: { public: 76067358, private: 76066276 },
+      pubKeyHash: 0,
+      scriptHash: 5,
+      wif: 128
+    }
+  };
+  function usesUtxoAddressEncoding(coinName) {
+    return coinName in UTXO_NETWORKS;
+  }
+  function utxoNetworkForCoin(coinName) {
+    const n = UTXO_NETWORKS[coinName];
+    if (!n) return null;
+    return n;
+  }
+  function decodeBase58CheckAddress(address) {
+    const data = base58Check.decode(address);
+    if (data.length !== 21) {
+      throw new Error("unexpected base58check payload");
+    }
+    return { version: data[0], hash: data.slice(1) };
+  }
+  function xrpAddressFromLegacy(legacyAddress) {
+    const raw = base58.decode(legacyAddress);
+    return base58xrp.encode(raw);
+  }
+  function xrpPrivkeyFromWif(wif) {
+    const raw = base58.decode(wif);
+    return bytesToHex(raw.slice(1, 33));
+  }
+  function tronAddressFromUncompressedPubkey(uncompressedPub) {
+    const pub = uncompressedPub instanceof Uint8Array ? uncompressedPub : new Uint8Array(uncompressedPub);
+    const body = pub.length === 65 && pub[0] === 4 ? pub.slice(1) : pub;
+    const hash = keccak_256(body);
+    const addr20 = hash.slice(-20);
+    const versioned = new Uint8Array(21);
+    versioned[0] = 65;
+    versioned.set(addr20, 1);
+    return base58Check.encode(versioned);
+  }
+  function cosmosAminoPubkey(compressedPub, hrp = "cosmos") {
+    const prefix = hexToBytes("EB5AE98721");
+    const payload = new Uint8Array(prefix.length + compressedPub.length);
+    payload.set(prefix, 0);
+    payload.set(compressedPub, prefix.length);
+    return bech32.encode(`${hrp}pub`, bech32.toWords(payload));
+  }
+  function cosmosAddress(compressedPub, hrp = "cosmos") {
+    const digest = ripemd160(sha256(compressedPub));
+    return bech32.encode(hrp, bech32.toWords(digest));
+  }
+  function cosmosPrivkeyBase64(priv32) {
+    let bin = "";
+    for (let i = 0; i < priv32.length; i++) bin += String.fromCharCode(priv32[i]);
+    return btoa(bin);
+  }
+  var STELLAR_VERSION = {
+    ed25519PublicKey: 6 << 3,
+    ed25519SecretSeed: 18 << 3
+  };
+  function crc16XModem(bytes) {
+    return crc_default.crc16xmodem(bytes);
+  }
+  function stellarEncodeCheck(versionByte, payload32) {
+    const versioned = new Uint8Array(1 + payload32.length);
+    versioned[0] = versionByte;
+    versioned.set(payload32, 1);
+    const checksum2 = new Uint8Array(2);
+    new DataView(checksum2.buffer).setUint16(0, crc16XModem(versioned), true);
+    const data = new Uint8Array(versioned.length + 2);
+    data.set(versioned, 0);
+    data.set(checksum2, versioned.length);
+    return base32.encode(data);
+  }
+  var ED25519_SEED = new TextEncoder().encode("ed25519 seed");
+  var HARDENED = 2147483648;
+  function slip10Ed25519Master(seedHex) {
+    const seed = hexToBytes(seedHex);
+    const I2 = hmac(sha512, ED25519_SEED, seed);
+    return { key: I2.slice(0, 32), chainCode: I2.slice(32) };
+  }
+  function slip10Ed25519Derive(parent, index) {
+    const indexBuffer = new Uint8Array(4);
+    new DataView(indexBuffer.buffer).setUint32(0, index);
+    const data = new Uint8Array(1 + parent.key.length + 4);
+    data[0] = 0;
+    data.set(parent.key, 1);
+    data.set(indexBuffer, 1 + parent.key.length);
+    const I2 = hmac(sha512, parent.chainCode, data);
+    return { key: I2.slice(0, 32), chainCode: I2.slice(32) };
+  }
+  function deriveEd25519Path(path, seedHex) {
+    let node = slip10Ed25519Master(seedHex);
+    const parts = path.split("/").slice(1);
+    for (const part of parts) {
+      const hardened = part.endsWith("'");
+      const index = parseInt(part.replace("'", ""), 10);
+      if (!Number.isFinite(index)) throw new Error(`bad path segment ${part}`);
+      const idx = hardened ? index + HARDENED : index;
+      if (!hardened) throw new Error("ed25519 path must be hardened");
+      node = slip10Ed25519Derive(node, idx);
+    }
+    return node.key;
+  }
+  function stellarRow(path, seedHex) {
+    const seed32 = deriveEd25519Path(path, seedHex);
+    const pub = getPublicKey(seed32);
+    return {
+      address: stellarEncodeCheck(STELLAR_VERSION.ed25519PublicKey, pub),
+      pubkey: stellarEncodeCheck(STELLAR_VERSION.ed25519PublicKey, pub),
+      privkey: stellarEncodeCheck(STELLAR_VERSION.ed25519SecretSeed, seed32)
+    };
+  }
+  var CASHADDR_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+  function polymod(values) {
+    const GENERATORS = [656907472481, 522768456162, 1044723512260, 748107326120, 130178868336];
+    let chk = 1n;
+    for (const value of values) {
+      const top = chk >> 35n;
+      chk = (chk & 0x07ffffffffn) << 5n ^ BigInt(value);
+      for (let i = 0; i < GENERATORS.length; i++) {
+        if (top >> BigInt(i) & 1n) chk ^= BigInt(GENERATORS[i]);
+      }
+    }
+    return chk ^ 1n;
+  }
+  function prefixToUint5(prefix) {
+    const out = [];
+    for (let i = 0; i < prefix.length; i++) out.push(prefix.charCodeAt(i) & 31);
+    return out;
+  }
+  function convertBits(data, from, to, pad = true) {
+    let acc = 0;
+    let bits = 0;
+    const ret = [];
+    const maxv = (1 << to) - 1;
+    for (const value of data) {
+      acc = acc << from | value;
+      bits += from;
+      while (bits >= to) {
+        bits -= to;
+        ret.push(acc >> bits & maxv);
+      }
+    }
+    if (pad && bits > 0) ret.push(acc << to - bits & maxv);
+    return ret;
+  }
+  function cashaddrEncode(prefix, type, hash20) {
+    const TYPE_P2PKH = 0;
+    const versionByte = TYPE_P2PKH + (hash20.length === 20 ? 0 : 8);
+    const payload = new Uint8Array(1 + hash20.length);
+    payload[0] = versionByte;
+    payload.set(hash20, 1);
+    const prefixData = [...prefixToUint5(prefix), 0];
+    const payloadData = convertBits(payload, 8, 5, true);
+    const checksumData = [...prefixData, ...payloadData, 0, 0, 0, 0, 0, 0, 0, 0];
+    const mod2 = polymod(checksumData);
+    const checksum2 = [];
+    for (let i = 0; i < 8; i++) checksum2.push(Number(mod2 >> BigInt(5 * (7 - i)) & 31n));
+    const combined = [...payloadData, ...checksum2];
+    let encoded = "";
+    for (const value of combined) encoded += CASHADDR_CHARSET[value];
+    return `${prefix}:${encoded}`;
+  }
+  function bchToCashAddress(legacyAddress) {
+    const { hash } = decodeBase58CheckAddress(legacyAddress);
+    return cashaddrEncode("bitcoincash", "P2PKH", hash);
+  }
+  function bchToBitpayAddress(legacyAddress) {
+    const { hash } = decodeBase58CheckAddress(legacyAddress);
+    const versioned = new Uint8Array(21);
+    versioned[0] = 28;
+    versioned.set(hash, 1);
+    return base58Check.encode(versioned);
   }
 
   // src/mnemonic/bip32-app.mjs
@@ -6125,7 +10826,7 @@ var __bip32ScureExports = (() => {
     return compatFromHd(hd, network);
   }
   function importPublic(pubkeyBytes) {
-    return secp256k1.Point.fromBytes(toU8(pubkeyBytes));
+    return secp256k1.Point.fromBytes(toU82(pubkeyBytes));
   }
   function publicToAddress(pubkey) {
     const uncompressed = pubkey.toBytes(false);
@@ -6161,7 +10862,10 @@ var __bip32ScureExports = (() => {
   function isBtcCoinName(name) {
     return name === "BTC - Bitcoin" || name === "BTC - Bitcoin Testnet" || name === "BTC - Bitcoin RegTest";
   }
-  function toU8(input) {
+  function usesScureBtcStyleAddresses(name) {
+    return isBtcCoinName(name) || usesUtxoAddressEncoding(name);
+  }
+  function toU82(input) {
     if (input instanceof Uint8Array) return input;
     if (input && typeof input.length === "number") return Uint8Array.from(input);
     throw new Error("Expected byte input");
@@ -6176,7 +10880,7 @@ var __bip32ScureExports = (() => {
     isP2wshInP2sh
   }) {
     const net = networkToBtcSigner(network);
-    const pub = toU8(pubkey);
+    const pub = toU82(pubkey);
     if (segwit) {
       if (isP2wpkh) {
         return p2wpkh(pub, net).address;
@@ -6199,9 +10903,22 @@ var __bip32ScureExports = (() => {
   }
   var HDNode = { fromSeedHex, fromBase58 };
   function uncompressedPubkeyFromPrivate(priv) {
-    const bytes = padPrivateKey32(toU8(priv));
+    const bytes = padPrivateKey32(toU82(priv));
     return secp256k1.getPublicKey(bytes, false);
   }
+  var coins = {
+    usesScureBtcStyleAddresses,
+    utxoNetworkForCoin,
+    xrpAddressFromLegacy,
+    xrpPrivkeyFromWif,
+    tronAddressFromUncompressedPubkey,
+    cosmosAddress,
+    cosmosAminoPubkey,
+    cosmosPrivkeyBase64,
+    stellarRow,
+    bchToCashAddress,
+    bchToBitpayAddress
+  };
   return __toCommonJS(bip32_app_exports);
 })();
 
