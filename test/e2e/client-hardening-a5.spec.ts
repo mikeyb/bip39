@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   GOLDEN_MNEMONIC,
+  clickTab,
   ensurePbkdf2Rounds2048,
   openApp,
   readAddressRows,
@@ -43,6 +44,7 @@ test.describe("A5 client hardening", () => {
       .getAttribute("content");
     expect(cspMeta).toContain("default-src 'none'");
     expect(cspMeta).toContain("connect-src 'none'");
+    expect(cspMeta).not.toContain("unsafe-eval");
 
     await page.locator(".generate").click();
     await expect
@@ -85,6 +87,100 @@ test.describe("A5 client hardening", () => {
     await expect(page.locator("#extended-priv-key")).toHaveValue("");
     await expect(page.locator("#account-xprv-bip49")).toHaveValue("");
     await expect(page.locator("#bip85Field")).toHaveValue("");
+    expect(await page.locator("tbody.addresses tr").count()).toBe(0);
+  });
+
+  test("invalid root key keeps the edited value and clears only derived output", async ({
+    page,
+  }) => {
+    await openApp(page);
+    const badRoot = "not-a-valid-extended-key";
+    await page.locator("#root-key").fill(badRoot);
+    await page.waitForTimeout(900);
+    await expect(page.locator("#root-key")).toHaveValue(badRoot);
+    await expect(page.locator("#extended-priv-key")).toHaveValue("");
+    expect(await page.locator("tbody.addresses tr").count()).toBe(0);
+  });
+
+  test("cancelled root-key edit restores base58 string not HDNode object", async ({ page }) => {
+    await openApp(page);
+    await setPhrase(page, GOLDEN_MNEMONIC);
+    const original = await page.locator("#root-key").inputValue();
+    expect(original).toMatch(/^xprv/);
+    await page.evaluate(() => {
+      window.confirm = () => false;
+    });
+    await page.locator("#root-key").fill("edited-root-key-value");
+    await page.waitForTimeout(900);
+    await expect(page.locator("#root-key")).toHaveValue(original);
+  });
+
+  test("invalid seed hex keeps seed field and clears derived output", async ({ page }) => {
+    await openApp(page);
+    await setPhrase(page, GOLDEN_MNEMONIC);
+    await page.evaluate(() => {
+      window.confirm = () => true;
+    });
+    const badSeed = "deadbeef";
+    await page.locator("#seed").fill(badSeed);
+    await page.waitForTimeout(900);
+    await expect(page.locator("#seed")).toHaveValue(badSeed);
+    await expect(page.locator("#extended-priv-key")).toHaveValue("");
+    expect(await page.locator("tbody.addresses tr").count()).toBe(0);
+  });
+
+  test("privacy toggle hides CSV and blocks QR display", async ({ page }) => {
+    await openApp(page);
+    await setPhrase(page, GOLDEN_MNEMONIC);
+    await clickTab(page, "#csv");
+    await expect(page.locator("textarea.csv")).toBeVisible();
+    await page.locator(".privacy-screen-toggle").check();
+    await expect(page.locator("textarea.csv")).toBeHidden();
+    await page.locator("#extended-pub-key").hover();
+    await expect(page.locator(".qr-container")).toBeHidden();
+  });
+
+  test("BIP38 encrypt accepts 32-byte scalar with leading zero", async ({ page }) => {
+    await openApp(page);
+    const encrypted = await page.evaluate(() => {
+      const libs = (window as unknown as { libs: { bip38: { encrypt: Function } } }).libs;
+      const hex = "0034c3528d87149bc402584e5dd7f752a60e47b97273f20e05af74f370274e10";
+      const scalar = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < scalar.length; i++) {
+        scalar[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      }
+      return libs.bip38.encrypt(scalar, false, "testingone", () => {});
+    });
+    expect(encrypted).toMatch(/^6P/);
+  });
+
+  test("generate requires crypto.getRandomValues", async ({ page }) => {
+    await openApp(page);
+    await page.evaluate(() => {
+      const c = window.crypto;
+      Object.defineProperty(window, "crypto", {
+        configurable: true,
+        value: { ...c, getRandomValues: undefined },
+      });
+    });
+    await page.locator(".generate").click();
+    await expect(page.locator(".feedback")).toContainText("strong randomness");
+    await expect(page.locator("#phrase")).toHaveValue("");
+  });
+
+  test("hardened addresses with xpub root rejected on BIP44 tab", async ({ page }) => {
+    await openApp(page);
+    await setPhrase(page, GOLDEN_MNEMONIC);
+    const xpub = await page.locator("#account-xpub-bip44").inputValue();
+    expect(xpub).toMatch(/^xpub/);
+    await page.evaluate(() => {
+      window.confirm = () => true;
+    });
+    await page.locator("#root-key").fill(xpub);
+    await page.waitForTimeout(1200);
+    await page.locator(".hardened-addresses").check();
+    await page.waitForTimeout(900);
+    await expect(page.locator(".feedback")).toContainText("invalid with xpub");
     expect(await page.locator("tbody.addresses tr").count()).toBe(0);
   });
 });

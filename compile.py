@@ -17,10 +17,17 @@ f.close()
 scriptsFinder = re.compile("""<script src="(.*)"></script>""")
 scripts = scriptsFinder.findall(page)
 
+protobuf_inquire_eval = 'eval("quire".replace(/^/,"re"))'
+
+
+def patch_script_content_for_csp(script_body):
+    return script_body.replace(protobuf_inquire_eval, "require")
+
+
 for script in scripts:
     filename = os.path.join("src", script)
     s = open(filename, "r", encoding="utf-8")
-    scriptContent = "<script>%s</script>" % s.read()
+    scriptContent = "<script>%s</script>" % patch_script_content_for_csp(s.read())
     s.close()
     scriptTag = """<script src="%s"></script>""" % script
     page = page.replace(scriptTag, scriptContent)
