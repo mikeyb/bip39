@@ -1,0 +1,60 @@
+{
+  "capturedFrom": "v0.5.6-legacy behavior (bitcoinjs HDNode.toBase58 after keyPair.network=bitcoin)",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "passphrase": "",
+  "bip85Application": "bip39",
+  "language": 0,
+  "words": 12,
+  "cases": [
+    {
+      "id": "bip44_xprv",
+      "coin": "BTC - Bitcoin",
+      "tab": "bip44",
+      "rootKeyPrefix": "xprv",
+      "index": 0,
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "bip49_yprv",
+      "coin": "BTC - Bitcoin",
+      "tab": "bip49",
+      "rootKeyPrefix": "yprv",
+      "index": 0,
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "bip84_zprv",
+      "coin": "BTC - Bitcoin",
+      "tab": "bip84",
+      "rootKeyPrefix": "zprv",
+      "index": 0,
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "testnet_vprv",
+      "coin": "BTC - Bitcoin Testnet",
+      "tab": "bip84",
+      "rootKeyPrefix": "vprv",
+      "index": 0,
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "ltc_ltub",
+      "coin": "LTC - Litecoin",
+      "tab": "bip44",
+      "rootKey": "Ltpv71G8qDifUiNetExQFUsQdYezsBDUaB814BhGZsphfZBrT3zqfeXTed3NqdFEoARcM1uJVNKbqmXwJscuMY753LZUtc36GiKqV5anTrnqWfr",
+      "rootKeyPrefix": "Ltpv",
+      "index": 0,
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "doge",
+      "coin": "DOGE - Dogecoin",
+      "tab": "bip44",
+      "rootKey": "dgpv51eADS3spNJh98bWAfYnAW8K1gMy86HKmH1dpyT8kLsUKBqssT3jsLLFWyK4zbruL51UjejFDzrFzBcwjjA57rSv6D2978QigKG4xbCfJV6",
+      "rootKeyPrefix": "dgpv",
+      "index": 0,
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    }
+  ]
+}

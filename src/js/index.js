@@ -7,6 +7,7 @@
     var bip32RootKey = null;
     var bip32ExtendedKey = null;
     var network = libs.bitcoin.networks.bitcoin;
+    var HDNode = Bip32Scure.HDNode;
     var addressRowTemplateEl = document.getElementById("address-row-template");
 
     var showIndex = true;
@@ -476,7 +477,7 @@
             }
         }
         else if (seed != "") {
-          bip32RootKey = libs.bitcoin.HDNode.fromSeedHex(seed, network);
+          bip32RootKey = HDNode.fromSeedHex(seed, network);
           var rootKeyBase58 = bip32RootKey.toBase58();
           DOM.rootKey.val(rootKeyBase58);
         }
@@ -606,7 +607,7 @@
         showPending();
         hideValidationError();
         seed = DOM.seed.val();
-        bip32RootKey = libs.bitcoin.HDNode.fromSeedHex(seed, network);
+        bip32RootKey = HDNode.fromSeedHex(seed, network);
         var rootKeyBase58 = bip32RootKey.toBase58();
         DOM.rootKey.val(rootKeyBase58);
         var errorText = validateRootKey(rootKeyBase58);
@@ -701,9 +702,12 @@
       try {
         // try parsing using base network params
         // The bip85 lib only understands xpubs, so compute it
-        var rootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, network);
-        rootKey.keyPair.network = libs.bitcoin.networks['bitcoin']
-        var master = libs.bip85.BIP85.fromBase58(rootKey.toBase58());
+        var rootKey = HDNode.fromBase58(rootKeyBase58, network);
+        var bip85RootBase58 = Bip32Scure.toBip85RootBase58(
+          rootKey,
+          libs.bitcoin.networks.bitcoin,
+        );
+        var master = libs.bip85.BIP85.fromBase58(bip85RootBase58);
 
         var result;
 
@@ -892,7 +896,7 @@
             return false;
         }
         seed = mnemonic.toSeed(phrase, passphrase);
-        bip32RootKey = libs.bitcoin.HDNode.fromSeedHex(seed, network);
+        bip32RootKey = HDNode.fromSeedHex(seed, network);
         return true;
     }
 
@@ -906,14 +910,14 @@
             }
             // try parsing using base network params
             try {
-                bip32RootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n);
+                bip32RootKey = HDNode.fromBase58(rootKeyBase58, n);
                 return;
             }
             catch (e) {}
             // try parsing using p2wpkh params
             if ("p2wpkh" in n) {
                 try {
-                    bip32RootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wpkh);
+                    bip32RootKey = HDNode.fromBase58(rootKeyBase58, n.p2wpkh);
                     return;
                 }
                 catch (e) {}
@@ -921,7 +925,7 @@
             // try parsing using p2wpkh-in-p2sh network params
             if ("p2wpkhInP2sh" in n) {
                 try {
-                    bip32RootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wpkhInP2sh);
+                    bip32RootKey = HDNode.fromBase58(rootKeyBase58, n.p2wpkhInP2sh);
                     return;
                 }
                 catch (e) {}
@@ -929,7 +933,7 @@
             // try parsing using p2wsh network params
             if ("p2wsh" in n) {
                 try {
-                    bip32RootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wsh);
+                    bip32RootKey = HDNode.fromBase58(rootKeyBase58, n.p2wsh);
                     return;
                 }
                 catch (e) {}
@@ -937,14 +941,14 @@
             // try parsing using p2wsh-in-p2sh network params
             if ("p2wshInP2sh" in n) {
                 try {
-                    bip32RootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wshInP2sh);
+                    bip32RootKey = HDNode.fromBase58(rootKeyBase58, n.p2wshInP2sh);
                     return;
                 }
                 catch (e) {}
             }
         }
         // try the network params as currently specified
-        bip32RootKey = libs.bitcoin.HDNode.fromBase58(rootKeyBase58, network);
+        bip32RootKey = HDNode.fromBase58(rootKeyBase58, network);
     }
 
 
@@ -1026,14 +1030,14 @@
             }
             // try parsing using base network params
             try {
-                libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n);
+                HDNode.fromBase58(rootKeyBase58, n);
                 return "";
             }
             catch (e) {}
             // try parsing using p2wpkh params
             if ("p2wpkh" in n) {
                 try {
-                    libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wpkh);
+                    HDNode.fromBase58(rootKeyBase58, n.p2wpkh);
                     return "";
                 }
                 catch (e) {}
@@ -1041,7 +1045,7 @@
             // try parsing using p2wpkh-in-p2sh network params
             if ("p2wpkhInP2sh" in n) {
                 try {
-                    libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wpkhInP2sh);
+                    HDNode.fromBase58(rootKeyBase58, n.p2wpkhInP2sh);
                     return "";
                 }
                 catch (e) {}
@@ -1049,7 +1053,7 @@
             // try parsing using p2wsh network params
             if ("p2wsh" in n) {
                 try {
-                    libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wsh);
+                    HDNode.fromBase58(rootKeyBase58, n.p2wsh);
                     return "";
                 }
                 catch (e) {}
@@ -1057,7 +1061,7 @@
             // try parsing using p2wsh-in-p2sh network params
             if ("p2wshInP2sh" in n) {
                 try {
-                    libs.bitcoin.HDNode.fromBase58(rootKeyBase58, n.p2wshInP2sh);
+                    HDNode.fromBase58(rootKeyBase58, n.p2wshInP2sh);
                     return "";
                 }
                 catch (e) {}
@@ -1065,7 +1069,7 @@
         }
         // try the network params as currently specified
         try {
-            libs.bitcoin.HDNode.fromBase58(rootKeyBase58, network);
+            HDNode.fromBase58(rootKeyBase58, network);
         }
         catch (e) {
             return "Invalid root key";
@@ -1346,10 +1350,25 @@
                 var customSlip44 = isCustomSlip44();
                 var useUncompressed = useBip38 && !customSlip44;
                 if (useUncompressed) {
-                    keyPair = new libs.bitcoin.ECPair(keyPair.d, null, { network: network, compressed: false });
+                    var uncompPub = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
+                    var uncompHex = uint8ArrayToHex(uncompPub);
+                    var uncompD = libs.BigInteger.BigInteger.parse(keyPair.d.toBuffer(32).toString("hex"), 16);
+                    keyPair = new libs.bitcoin.ECPair(uncompD, libs.buffer.Buffer.from(uncompHex, "hex"), { network: network, compressed: false });
                 }
                 // get address
-                var address = customSlip44 ? "N/A" : keyPair.getAddress().toString();
+                var address = customSlip44 ? "N/A" : (
+                    Bip32Scure.isBtcCoinName(networkName)
+                        ? Bip32Scure.btcAddressForRow({
+                            network: network,
+                            pubkey: key.getPublicKeyBuffer(),
+                            segwit: false,
+                            isP2wpkh: false,
+                            isP2wpkhInP2sh: false,
+                            isP2wsh: false,
+                            isP2wshInP2sh: false,
+                        })
+                        : keyPair.getAddress().toString()
+                );
                 // get privkey
                 var hasPrivkey = !key.isNeutered();
                 var privkey = "NA";
@@ -1369,8 +1388,8 @@
                 // get pubkey
                 var pubkey = keyPair.getPublicKeyBuffer().toString("hex");
                 if (customSlip44 && hasPrivkey) {
-                    var uncompressedPair = new libs.bitcoin.ECPair(keyPair.d, null, { network: network, compressed: false });
-                    pubkey = pubkey + " / " + uncompressedPair.getPublicKeyBuffer().toString("hex");
+                    var uncompHex = uint8ArrayToHex(Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair)));
+                    pubkey = pubkey + " / " + uncompHex;
                 }
                 var indexText = getDerivationPath() + "/" + index;
                 if (useHardenedAddresses) {
@@ -1386,22 +1405,21 @@
                 }
                 // Ethereum values are different
                 if (networkIsEthereum()) {
-                    var pubkeyBuffer = keyPair.getPublicKeyBuffer();
-                    var ethPubkey = libs.ethUtil.importPublic(pubkeyBuffer);
-                    var addressBuffer = libs.ethUtil.publicToAddress(ethPubkey);
-                    var hexAddress = addressBuffer.toString('hex');
-                    var checksumAddress = libs.ethUtil.toChecksumAddress(hexAddress);
-                    address = libs.ethUtil.addHexPrefix(checksumAddress);
-                    pubkey = libs.ethUtil.addHexPrefix(pubkey);
+                    var ethUtil = Bip32Scure.eth;
+                    var ethPubkey = ethUtil.importPublic(pubkeyBuffer(keyPair));
+                    var addressBuffer = ethUtil.publicToAddress(ethPubkey);
+                    var hexAddress = Bip32Scure.bytesToHex(addressBuffer);
+                    var checksumAddress = ethUtil.toChecksumAddress(hexAddress);
+                    address = ethUtil.addHexPrefix(checksumAddress);
+                    pubkey = ethUtil.addHexPrefix(pubkey);
                     if (hasPrivkey) {
-                        privkey = libs.ethUtil.bufferToHex(keyPair.d.toBuffer(32));
+                        privkey = ethUtil.bufferToHex(keyPair.d.toBuffer(32));
                     }
                 }
                 //TRX is different
                 if (networkName == "TRX - Tron") {
-                    keyPair = new libs.bitcoin.ECPair(keyPair.d, null, { network: network, compressed: false });
-                    var pubkeyBuffer = keyPair.getPublicKeyBuffer();
-                    var ethPubkey = libs.ethUtil.importPublic(pubkeyBuffer);
+                    var tronUncomp = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
+                    var ethPubkey = libs.ethUtil.importPublic(libs.buffer.Buffer.from(tronUncomp));
                     var addressBuffer = libs.ethUtil.publicToAddress(ethPubkey);
                     address = libs.bitcoin.address.toBase58Check(addressBuffer, 0x41);
                     if (hasPrivkey) {
@@ -1440,7 +1458,18 @@
 
                 // Segwit addresses are different
                 if (isSegwit && segwitAvailable) {
-                    if (isP2wpkh) {
+                    if (Bip32Scure.isBtcCoinName(networkName)) {
+                        address = Bip32Scure.btcAddressForRow({
+                            network: network,
+                            pubkey: key.getPublicKeyBuffer(),
+                            segwit: true,
+                            isP2wpkh: isP2wpkh,
+                            isP2wpkhInP2sh: isP2wpkhInP2sh,
+                            isP2wsh: isP2wsh,
+                            isP2wshInP2sh: isP2wshInP2sh,
+                        });
+                    }
+                    else if (isP2wpkh) {
                         var keyhash = libs.bitcoin.crypto.hash160(key.getPublicKeyBuffer());
                         var scriptpubkey = libs.bitcoin.script.witnessPubKeyHash.output.encode(keyhash);
                         address = libs.bitcoin.address.fromOutputScript(scriptpubkey, network)
@@ -1467,8 +1496,8 @@
 
                 if (networkName == "ATOM - Cosmos Hub") {
                     const hrp = "cosmos";
-                    address = CosmosBufferToAddress(keyPair.getPublicKeyBuffer(), hrp);
-                    pubkey = CosmosBufferToPublic(keyPair.getPublicKeyBuffer(), hrp);
+                    address = CosmosBufferToAddress(pubkeyBuffer(keyPair), hrp);
+                    pubkey = CosmosBufferToPublic(pubkeyBuffer(keyPair), hrp);
                     privkey = keyPair.d.toBuffer(32).toString("base64");
                 }
 
@@ -2179,6 +2208,16 @@
         var lastBit = pathBits[pathBits.length-1];
         var lastBitClean = lastBit.replace("'", "");
         return parseInt(lastBitClean);
+    }
+
+    function scalarBuffer(keyPair) {
+        var privHex = keyPair.d.toBuffer(32).toString("hex");
+        return libs.buffer.Buffer.from(privHex, "hex");
+    }
+
+    function pubkeyBuffer(keyPair) {
+        var hex = keyPair.getPublicKeyBuffer().toString("hex");
+        return libs.buffer.Buffer.from(hex, "hex");
     }
 
     function uint8ArrayToHex(a) {
