@@ -26,11 +26,25 @@
  * https://github.com/bitwiseshiftleft/sjcl
  */
 
+var PBKDF2_ROUNDS = 2048;
+
+function parsePbkdf2Rounds(rounds) {
+    if (rounds === undefined || rounds === null) {
+        throw new Error("PBKDF2 rounds must be a positive integer");
+    }
+    var text = String(rounds).trim();
+    if (!/^[1-9][0-9]*$/.test(text)) {
+        throw new Error("PBKDF2 rounds must be a positive integer");
+    }
+    var n = Number(text);
+    if (!isFinite(n) || Math.floor(n) !== n || String(n) !== text || n > 9007199254740991) {
+        throw new Error("PBKDF2 rounds must be a positive integer");
+    }
+    return n;
+}
+
 var Mnemonic = function(language) {
 
-    var DOM = {};
-    DOM.entropyContainer = $(".entropy-container");
-    PBKDF2_ROUNDS = DOM.entropyContainer.find(".pbkdf2-rounds").val();
     var RADIX = 2048;
 
     var self = this;
@@ -146,7 +160,8 @@ var Mnemonic = function(language) {
         passphrase = "mnemonic" + passphrase;
         var mnemonicBits = sjcl.codec.utf8String.toBits(mnemonicNormalized);
         var passphraseBits = sjcl.codec.utf8String.toBits(passphrase);
-        var result = sjcl.misc.pbkdf2(mnemonicBits, passphraseBits, PBKDF2_ROUNDS, 512, hmacSHA512);
+        var rounds = parsePbkdf2Rounds(PBKDF2_ROUNDS);
+        var result = sjcl.misc.pbkdf2(mnemonicBits, passphraseBits, rounds, 512, hmacSHA512);
         var hashHex = sjcl.codec.hex.fromBits(result);
         return hashHex;
     }

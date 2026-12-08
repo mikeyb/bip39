@@ -140,6 +140,72 @@
     DOM.qrHint = DOM.qrContainer.find(".qr-hint");
     DOM.showQrEls = $("[data-show-qr]");
 
+    function readPbkdf2RoundsRaw() {
+        if (DOM.pbkdf2Rounds.val() == "custom") {
+            var custom = String(DOM.pbkdf2CustomInput.val()).trim();
+            if (custom === "") {
+                return "2048";
+            }
+            return custom;
+        }
+        return String(DOM.pbkdf2Rounds.val());
+    }
+
+    function readPbkdf2Rounds() {
+        try {
+            return parsePbkdf2Rounds(readPbkdf2RoundsRaw());
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function clearDerivedStateFromInvalidEntropy() {
+        seed = null;
+        bip32RootKey = null;
+        bip32ExtendedKey = null;
+        DOM.seed.val("");
+        clearAddressesList();
+        clearKeys();
+        DOM.bip49accountXprv.val("");
+        DOM.bip49accountXpub.val("");
+        DOM.bip84accountXprv.val("");
+        DOM.bip84accountXpub.val("");
+        DOM.bip85Field.val("");
+    }
+
+    function rejectPbkdf2Rounds() {
+        PBKDF2_ROUNDS = null;
+        clearDerivedStateFromInvalidEntropy();
+        ispbkdf2Rounds2048();
+        showValidationError("PBKDF2 rounds must be a positive integer");
+    }
+
+    function applyPbkdf2Rounds() {
+        var rounds = readPbkdf2Rounds();
+        if (rounds == null) {
+            rejectPbkdf2Rounds();
+            return false;
+        }
+        PBKDF2_ROUNDS = rounds;
+        ispbkdf2Rounds2048();
+        return true;
+    }
+
+    function parseWholeDecimal(raw, min, max, label) {
+        var text = String(raw).trim();
+        if (!/^\d+$/.test(text)) {
+            throw new Error(label + " must be a whole decimal number");
+        }
+        var value = Number(text);
+        if (!isFinite(value) || Math.floor(value) !== value || String(value) !== text) {
+            throw new Error(label + " must be a whole decimal number");
+        }
+        if (value < min || value > max) {
+            throw new Error(label + " out of range");
+        }
+        return value;
+    }
+
     function init() {
         // Events
         DOM.privacyScreenToggle.on("change", privacyScreenToggled);
@@ -152,6 +218,7 @@
         DOM.entropyMnemonicLength.on("change", entropyChanged);
         DOM.pbkdf2Rounds.on("change", pbkdf2RoundsChanged);
         DOM.pbkdf2CustomInput.on("change", pbkdf2RoundsChanged);
+        DOM.pbkdf2CustomInput.on("input", pbkdf2RoundsChanged);
         DOM.entropyTypeInputs.on("change", entropyTypeChanged);
         DOM.phrase.on("input", delayedPhraseChanged);
         DOM.showSplitMnemonic.on("change", toggleSplitMnemonic);
@@ -193,6 +260,7 @@
         hideValidationError();
         populateNetworkSelect();
         populateClientSelect();
+        applyPbkdf2Rounds();
     }
 
     // Event handlers
@@ -297,7 +365,9 @@
         }
         // Calculate and display
         var passphrase = DOM.passphrase.val();
-        calcBip32RootKeyFromSeed(phrase, passphrase);
+        if (!calcBip32RootKeyFromSeed(phrase, passphrase)) {
+            return;
+        }
         calcForDerivationPath();
         calcBip85();
         // Show the word indexes
@@ -319,7 +389,9 @@
             }
             // Calculate and display
             var passphrase = DOM.passphrase.val();
-            calcBip32RootKeyFromSeed(phrase, passphrase);
+            if (!calcBip32RootKeyFromSeed(phrase, passphrase)) {
+                return;
+            }
         }
         else if (seed != "") {
           bip32RootKey = libs.bitcoin.HDNode.fromSeedHex(seed, network);
@@ -351,17 +423,17 @@
 
     function pbkdf2RoundsChanged() {
         if (DOM.pbkdf2Rounds.val() == "custom") {
-            PBKDF2_ROUNDS = DOM.pbkdf2CustomInput.val();
             DOM.pbkdf2CustomInput.removeClass("hidden");
         } else {
-            PBKDF2_ROUNDS = DOM.pbkdf2Rounds.val();
             DOM.pbkdf2CustomInput.addClass("hidden");
         }
-        ispbkdf2Rounds2048();
+        if (!applyPbkdf2Rounds()) {
+            return;
+        }
         phraseChanged();
     }
     function ispbkdf2Rounds2048() {
-        if (PBKDF2_ROUNDS == 2048) {
+        if (PBKDF2_ROUNDS === 2048) {
             DOM.pbkdf2InfosDanger.addClass("hidden");
         } else {
             DOM.pbkdf2InfosDanger.removeClass("hidden");
@@ -370,10 +442,10 @@
     function entropyChanged() {
         // If blank entropy, clear mnemonic, addresses, errors
         if (DOM.entropy.val().trim().length == 0) {
-            clearDisplay();
-            clearEntropyFeedback();
             DOM.phrase.val("");
             DOM.phraseSplit.val("");
+            clearEntropyFeedback();
+            clearDerivedStateFromInvalidEntropy();
             showValidationError("Blank entropy");
             return;
         }
@@ -385,7 +457,7 @@
         var newPhrase = DOM.phrase.val();
         if (newPhrase != phrase) {
             if (newPhrase.length == 0) {
-                clearDisplay();
+                clearDerivedStateFromInvalidEntropy();
             }
             else {
                 phraseChanged();
@@ -547,7 +619,8 @@
 
         var result;
 
-        const index = parseInt(DOM.bip85index.val(), 10);
+        const index = parseWholeDecimal(DOM.bip85index.val(), 0, 2147483647, "BIP85 index");
+        DOM.bip85index.val(String(index));
 
         if (app === 'bip39') {
           const language = parseInt(DOM.bip85mnemonicLanguage.val(), 10);
@@ -559,7 +632,8 @@
         } else if (app === 'xprv') {
           result = master.deriveXPRV(index).toXPRV();
         } else if (app === 'hex') {
-          const bytes = parseInt(DOM.bip85bytes.val(), 10);
+          const bytes = parseWholeDecimal(DOM.bip85bytes.val(), 16, 64, "BIP85 bytes");
+          DOM.bip85bytes.val(String(bytes));
 
           result = master.deriveHex(bytes, index).toEntropy();
         }
@@ -569,10 +643,21 @@
       } catch (e) {
         showValidationError('BIP85: ' + e.message);
         DOM.bip85Field.val('');
+        if (String(e.message).indexOf("BIP85 index") > -1) {
+          DOM.bip85index.val('');
+        }
+        if (String(e.message).indexOf("BIP85 bytes") > -1) {
+          DOM.bip85bytes.val('');
+        }
       }
     }
 
     function calcForDerivationPath() {
+        if (!bip32RootKey) {
+            clearDerivedKeys();
+            clearAddressesList();
+            return;
+        }
         clearDerivedKeys();
         clearAddressesList();
         showPending();
@@ -698,15 +783,20 @@
         DOM.entropy.val(entropyHex);
         // ensure entropy fields are consistent with what is being displayed
         DOM.entropyMnemonicLength.val("raw");
+        DOM.entropyTypeInputs.filter("[value='hexadecimal']").prop("checked", true);
+        entropyTypeAutoDetect = false;
         return words;
     }
 
     function calcBip32RootKeyFromSeed(phrase, passphrase) {
+        if (!applyPbkdf2Rounds()) {
+            return false;
+        }
         seed = mnemonic.toSeed(phrase, passphrase);
         bip32RootKey = libs.bitcoin.HDNode.fromSeedHex(seed, network);
         if(isGRS())
             bip32RootKey = libs.groestlcoinjs.HDNode.fromSeedHex(seed, network);
-
+        return true;
     }
 
     function calcBip32RootKeyFromBase58(rootKeyBase58) {
@@ -1051,15 +1141,18 @@
             }
             for (var depth = 1; depth<indexes.length; depth++) {
                 var index = indexes[depth];
+                if (index.length === 0) {
+                    return "Invalid empty segment at depth " + depth;
+                }
                 var invalidChars = index.replace(/^[0-9]+'?$/g, "")
                 if (invalidChars.length > 0) {
                     return "Invalid characters " + invalidChars + " found at depth " + depth;
                 }
-                var indexValue = parseInt(index.replace("'", ""));
-                if (isNaN(depth)) {
+                var indexValue = parseInt(index.replace("'", ""), 10);
+                if (isNaN(indexValue)) {
                     return "Invalid number at depth " + depth;
                 }
-                if (indexValue > maxIndexValue) {
+                if (indexValue < 0 || indexValue >= maxIndexValue) {
                     return "Value of " + indexValue + " at depth " + depth + " must be less than " + maxIndexValue;
                 }
             }
@@ -1885,6 +1978,10 @@
             entropy = Entropy.fromString(entropyStr, base);
         }
         if (entropy.binaryStr.length == 0) {
+            DOM.phrase.val("");
+            DOM.phraseSplit.val("");
+            clearDerivedStateFromInvalidEntropy();
+            showValidationError("Entropy contains no usable symbols");
             return;
         }
         // Show entropy details
