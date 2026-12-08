@@ -26,14 +26,16 @@ test.describe("audit known bugs (expected failures)", () => {
       await setPhrase(page, GOLDEN_MNEMONIC);
     });
 
-    test.fail("#4 BIP49 tab must not replace ETH address with Bitcoin segwit", async ({ page }) => {
+    test("#4 BIP49 tab must not replace ETH address with Bitcoin segwit", async ({ page }) => {
       await selectCoin(page, "ETH - Ethereum");
+      const bip44Address = (await firstAddressInTable(page)).trim();
+      expect(bip44Address).toBe(ETH_BIP44_ADDRESS);
       await clickTab(page, "#bip49");
-      const bip49Address = (await firstAddressInTable(page)).trim();
-      expect(bip49Address).toBe(ETH_BIP44_ADDRESS);
+      await expect(page.locator("#bip49 .unavailable")).toBeVisible();
+      expect(await page.locator("tbody.addresses tr").count()).toBe(0);
     });
 
-    test.fail("#9 BCH address after LTC must use BCH not Litecoin network params", async ({ page }) => {
+    test("#9 BCH address after LTC must use BCH not Litecoin network params", async ({ page }) => {
       await selectCoin(page, "LTC - Litecoin");
       await selectCoin(page, "BCH - Bitcoin Cash");
       const rows = await readAddressRows(page, 1);
@@ -41,7 +43,7 @@ test.describe("audit known bugs (expected failures)", () => {
       expect(address).toMatch(/^bitcoincash:/);
     });
 
-    test.fail("#13 Litecoin testnet Ltub checkbox must keep testnet addresses", async ({ page }) => {
+    test("#13 Litecoin testnet Ltub checkbox must keep testnet addresses", async ({ page }) => {
       await selectCoin(page, "LTCt - Litecoin Testnet");
       await page.evaluate(() => {
         const cb = document.querySelector<HTMLInputElement>("#litecoin-use-ltub");
