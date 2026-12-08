@@ -35,7 +35,7 @@ Individual targets:
 
 - **Official vectors (Vitest):** Trezor `vectors.json` (all shipped languages), BIP32 vectors 1–4 and invalid-key vector 5 from [bip-0032.mediawiki](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) (`test/fixtures/bip32-vectors.json` is not tool-generated), BIP44 path check, BIP85 examples, BIP38 encrypt/decrypt vectors. The app sjcl `Mnemonic` path is checked against the English Trezor seed.
 - **Golden snapshot (Playwright):** First three BIP44 rows (address, pubkey, privkey) for the eleven keep-list coins from issue #20, using the standard abandon mnemonic. Snapshot lives in `test/fixtures/golden-v0.5.6.json`.
-- **Known audit bugs (Playwright `test.fail`):** Issue #4, #9, #13 (still expected to fail until A2/A3).
+- **Audit regressions (Playwright):** Fixed issues #4, #9, #13 in `test/e2e/known-audit-failures.spec.ts`; A2 stale-state suite in `test/e2e/stale-state-a2.spec.ts`.
 - **Input validation regressions (Playwright):** PBKDF2 rounds, BIP85 index, derivation path, and entropy edge cases from audit A1 (`test/e2e/input-validation-a1.spec.ts`).
 
 ## Refresh golden output

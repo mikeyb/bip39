@@ -552,12 +552,17 @@
 
     function litecoinUseLtubChanged() {
         litecoinUseLtub = DOM.litecoinUseLtub.prop("checked");
-        if (litecoinUseLtub) {
+        var networkName = networks[DOM.network.val()].name;
+        if (networkName == "LTCt - Litecoin Testnet") {
+            network = libs.bitcoin.networks.litecointestnet;
+        }
+        else if (litecoinUseLtub) {
             network = libs.bitcoin.networks.litecoin;
         }
         else {
             network = libs.bitcoin.networks.litecoinXprv;
         }
+        adjustNetworkForSegwit();
         // Can't use rootKeyChanged because validation will fail as we changed
         // the network but the version bytes stayed as previously.
         seedChanged();
@@ -656,11 +661,18 @@
         if (!bip32RootKey) {
             clearDerivedKeys();
             clearAddressesList();
+            bip32ExtendedKey = null;
             return;
         }
         clearDerivedKeys();
         clearAddressesList();
+        bip32ExtendedKey = null;
         showPending();
+        if (isELA() && !bip44TabSelected()) {
+            showSegwitAvailable();
+            showValidationError("Elastos derivation uses the BIP44 tab path (m/44'/coin'/account'/change/index).");
+            return;
+        }
         // Don't show segwit if it's selected but network doesn't support it
         if (segwitSelected() && !networkHasSegwit()) {
             showSegwitUnavailable();
@@ -676,6 +688,10 @@
             return;
         }
         bip32ExtendedKey = calcBip32ExtendedKey(derivationPath);
+        if (!bip32ExtendedKey) {
+            showValidationError("Invalid derivation path");
+            return;
+        }
         if (bip44TabSelected()) {
             displayBip44Info();
         }
@@ -1392,7 +1408,7 @@
                     var addressBuffer = libs.ethUtil.publicToAddress(ethPubkey);
                     address = libs.bitcoin.address.toBase58Check(addressBuffer, 0x41);
                     if (hasPrivkey) {
-                        privkey = keyPair.d.toBuffer().toString('hex');
+                        privkey = keyPair.d.toBuffer(32).toString('hex');
                     }
                 }
 
@@ -1420,7 +1436,7 @@
                     address = libs.ethUtil.addHexPrefix(checksumAddress);
                     pubkey = libs.ethUtil.addHexPrefix(pubkey);
                     if (hasPrivkey) {
-                        privkey = libs.ethUtil.bufferToHex(keyPair.d.toBuffer());
+                        privkey = libs.ethUtil.bufferToHex(keyPair.d.toBuffer(32));
                     }
                 }
 
@@ -1513,10 +1529,7 @@
                 }
 
                 // Segwit addresses are different
-                if (isSegwit) {
-                    if (!segwitAvailable) {
-                        return;
-                    }
+                if (isSegwit && segwitAvailable) {
                     if (isP2wpkh) {
                         var keyhash = libs.bitcoin.crypto.hash160(key.getPublicKeyBuffer());
                         var scriptpubkey = libs.bitcoin.script.witnessPubKeyHash.output.encode(keyhash);
@@ -1566,14 +1579,14 @@
                     const hrp = "cosmos";
                     address = CosmosBufferToAddress(keyPair.getPublicKeyBuffer(), hrp);
                     pubkey = CosmosBufferToPublic(keyPair.getPublicKeyBuffer(), hrp);
-                    privkey = keyPair.d.toBuffer().toString("base64");
+                    privkey = keyPair.d.toBuffer(32).toString("base64");
                 }
 
                 if (networks[DOM.network.val()].name == "RUNE - THORChain") {
                      const hrp = "thor";
                      address = CosmosBufferToAddress(keyPair.getPublicKeyBuffer(), hrp);
                      pubkey = keyPair.getPublicKeyBuffer().toString("hex");
-                     privkey = keyPair.d.toBuffer().toString("hex");
+                     privkey = keyPair.d.toBuffer(32).toString("hex");
                 }
 
                 if (networks[DOM.network.val()].name == "XWC - Whitecoin"){
@@ -1586,14 +1599,14 @@
                     const hrp = "terra";
                     address = CosmosBufferToAddress(keyPair.getPublicKeyBuffer(), hrp);
                     pubkey = keyPair.getPublicKeyBuffer().toString("hex");
-                    privkey = keyPair.d.toBuffer().toString("hex");
+                    privkey = keyPair.d.toBuffer(32).toString("hex");
                 }
 
                 if (networks[DOM.network.val()].name == "IOV - Starname") {
                   const hrp = "star";
                   address = CosmosBufferToAddress(keyPair.getPublicKeyBuffer(), hrp);
                   pubkey = CosmosBufferToPublic(keyPair.getPublicKeyBuffer(), hrp);
-                  privkey = keyPair.d.toBuffer().toString("base64");
+                  privkey = keyPair.d.toBuffer(32).toString("base64");
                 }
 
               //Groestlcoin Addresses are different
@@ -1614,11 +1627,16 @@
                 }
 
                 if (isELA()) {
+                    var elaPurpose = parseIntNoNaN(DOM.bip44purpose.val(), 44);
+                    var elaCoin = parseIntNoNaN(DOM.bip44coin.val(), 0);
+                    var elaAccount = parseIntNoNaN(DOM.bip44account.val(), 0);
+                    var elaChange = parseIntNoNaN(DOM.bip44change.val(), 0);
+                    indexText = "m/" + elaPurpose + "'/" + elaCoin + "'/" + elaAccount + "'/" + elaChange + "/" + index;
                     let elaAddress = calcAddressForELA(
                         seed,
-                        parseIntNoNaN(DOM.bip44coin.val(), 0),
-                        parseIntNoNaN(DOM.bip44account.val(), 0),
-                        parseIntNoNaN(DOM.bip44change.val(), 0),
+                        elaCoin,
+                        elaAccount,
+                        elaChange,
                         index
                     );
                     address = elaAddress.address;
@@ -1639,6 +1657,14 @@
     }
 
     function showMore() {
+        var derivationPath = getDerivationPath();
+        var errorText = findDerivationPathErrors(derivationPath);
+        if (errorText || !bip32ExtendedKey) {
+            if (errorText) {
+                showValidationError(errorText);
+            }
+            return;
+        }
         var rowsToAdd = parseInt(DOM.rowsToAdd.val());
         if (isNaN(rowsToAdd)) {
             rowsToAdd = 20;
@@ -2220,7 +2246,41 @@
             || (name == "tR-BTC - RSK Testnet");
     }
 
+    function coinUsesNonBitcoinAddressEncoding() {
+        if (networkIsEthereum() || networkIsRsk()) {
+            return true;
+        }
+        var name = networks[DOM.network.val()].name;
+        return name == "TRX - Tron"
+            || name == "HNS - Handshake"
+            || name == "XLM - Stellar"
+            || name == "NANO - Nano"
+            || name == "NAS - Nebulas"
+            || name == "ZBC - ZooBlockchain"
+            || name == "XRP - Ripple"
+            || name == "SWTC - Jingtum"
+            || name == "CSC - CasinoCoin"
+            || name == "BCH - Bitcoin Cash"
+            || name == "SLP - Simple Ledger Protocol"
+            || name == "EOS - EOSIO"
+            || name == "FIO - Foundation for Interwallet Operability"
+            || name == "ATOM - Cosmos Hub"
+            || name == "RUNE - THORChain"
+            || name == "XWC - Whitecoin"
+            || name == "LUNA - Terra"
+            || name == "IOV - Starname"
+            || name == "ELA - Elastos"
+            || name == "CRW - Crown";
+    }
+
     function networkHasSegwit() {
+        var networkEntry = networks[DOM.network.val()];
+        if (networkEntry && networkEntry.segwitAvailable === false) {
+            return false;
+        }
+        if (coinUsesNonBitcoinAddressEncoding()) {
+            return false;
+        }
         var n = network;
         if ("baseNetwork" in network) {
             n = libs.bitcoin.networks[network.baseNetwork];
@@ -2460,6 +2520,7 @@
         {
             name: "BCH - Bitcoin Cash",
             onSelect: function() {
+                network = libs.bitcoin.networks.bitcoin;
                 DOM.bitcoinCashAddressTypeContainer.removeClass("hidden");
                 setHdCoin(145);
             },
@@ -3008,6 +3069,7 @@
         {
             name: "HNS - Handshake",
             onSelect: function() {
+                network = libs.bitcoin.networks.bitcoin;
                 setHdCoin(5353);
             },
         },
@@ -3542,6 +3604,7 @@
         {
             name: "SLP - Simple Ledger Protocol",
             onSelect: function() {
+                network = libs.bitcoin.networks.bitcoin;
                 DOM.bitcoinCashAddressTypeContainer.removeClass("hidden");
                 setHdCoin(245);
             },
@@ -3640,6 +3703,7 @@
         {
             name: "TRX - Tron",
             onSelect: function() {
+                network = libs.bitcoin.networks.bitcoin;
                 setHdCoin(195);
             },
         },
@@ -3954,7 +4018,8 @@
             return;
         }
 
-        var publicKey = libs.elastosjs.getDerivedPublicKey(libs.elastosjs.getMasterPublicKey(seed), change, index);
+        var accountXpub = libs.elastosjs.getAccountExtendedPublicKey(seed, coin, account);
+        var publicKey = libs.elastosjs.getDerivedPublicKey(accountXpub, change, index);
         return {
             privateKey: libs.elastosjs.getDerivedPrivateKey(seed, coin, account, change, index),
             publicKey: publicKey,
