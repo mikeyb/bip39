@@ -1349,8 +1349,9 @@
                 var networkName = networks[DOM.network.val()].name;
                 var customSlip44 = isCustomSlip44();
                 var useUncompressed = useBip38 && !customSlip44;
+                var uncompPub = null;
                 if (useUncompressed) {
-                    var uncompPub = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
+                    uncompPub = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
                     keyPair = new Bip32Scure.CompatKeyPair(
                         new Uint8Array(keyPair.d.toBuffer(32)),
                         uncompPub,
@@ -1358,12 +1359,13 @@
                         false
                     );
                 }
+                var pubkeyForAddress = useUncompressed ? uncompPub : key.getPublicKeyBuffer();
                 // get address
                 var address = customSlip44 ? "N/A" : (
                     Bip32Scure.usesScureBtcStyleAddresses(networkName)
                         ? Bip32Scure.btcAddressForRow({
                             network: network,
-                            pubkey: key.getPublicKeyBuffer(),
+                            pubkey: pubkeyForAddress,
                             segwit: false,
                             isP2wpkh: false,
                             isP2wpkhInP2sh: false,
@@ -1462,7 +1464,7 @@
                     if (Bip32Scure.usesScureBtcStyleAddresses(networkName)) {
                         address = Bip32Scure.btcAddressForRow({
                             network: network,
-                            pubkey: key.getPublicKeyBuffer(),
+                            pubkey: pubkeyForAddress,
                             segwit: true,
                             isP2wpkh: isP2wpkh,
                             isP2wpkhInP2sh: isP2wpkhInP2sh,

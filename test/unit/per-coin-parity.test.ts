@@ -131,7 +131,7 @@ describe("per-coin parity fixture", () => {
   });
 
   for (const c of cases) {
-    for (let row = 0; row < 10; row++) {
+    for (let row = 0; row < c.rows.length; row++) {
       it(`${c.scenarioId} ${c.coin} account ${c.account} row ${row}`, async () => {
         const expected = c.rows[row];
         const actual = await deriveRow(c, row);

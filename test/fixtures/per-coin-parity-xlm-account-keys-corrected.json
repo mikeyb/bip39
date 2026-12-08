@@ -1,0 +1,15 @@
+{
+  "label": "Corrected BIP44 account-level keys for XLM where the 1a4991a capture left account=0 (capture script skipped setAccount for Stellar).",
+  "capturedFrom": "bip39-standalone.html at PR #45 implementation",
+  "cases": [
+    {
+      "scenarioId": "abandon",
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "coin": "XLM - Stellar",
+      "account": 1,
+      "accountXprv": "11117BX4amPSLpZDXDzAzFdZVxG1dWk8ns7E4JJ5toTpaYDEmTEw8PuokL7CUdAoecPtGmPY3FfMxj1oKHqLZtPjoFfhJ7dR1UTKvjEWSXdTV4",
+      "accountXpub": "11117BX4amPSLpZDXDzAzFdZVxG1dWk8ns7E4JJ5toTpaYDEmTEw8PuokL7CY4vK4hdztN73U5v3Mt9d7J42GTLoj6tpv2vEC981ALgS4sgxag"
+    }
+  ]
+}
