@@ -803,10 +803,12 @@ sjcl.misc.hmac.prototype.digest = function () {
  * @return {bitArray} the derived key.
  */
 sjcl.misc.pbkdf2 = function (password, salt, count, length, Prff) {
-  count = count || 1000;
-
-  if (length < 0 || count < 0) {
-    throw sjcl.exception.invalid("invalid params to pbkdf2");
+  if (count === undefined) {
+    count = 1000;
+  }
+  count = Number(count);
+  if (!isFinite(count) || count < 1 || Math.floor(count) !== count || count > 9007199254740991 || length < 0) {
+    throw new sjcl.exception.invalid("invalid params to pbkdf2");
   }
 
   if (typeof password === "string") {
