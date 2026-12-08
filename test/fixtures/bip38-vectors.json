@@ -1,0 +1,20 @@
+[
+  {
+    "comment": "BIP38 Test 1 no compression",
+    "passphrase": "TestingOneTwoThree",
+    "encrypted": "6PRVWUbkzzsbcVac2qwfssoUJAN1Xhrg6bNk8J7Nzm5H7kxEbn2Nh2ZoGg",
+    "decrypted_wif": "5KN7MzqK5wt2TP1fQCYyHBtDrXdJuXbUzm4A9rKAteGu3Qi5CVR"
+  },
+  {
+    "comment": "BIP38 Test 2 no compression",
+    "passphrase": "Satoshi",
+    "encrypted": "6PRNFFkZc2NZ6dJqFfhRoFNMR9Lnyj7dYGrzdgXXVMXcxoKTePPX1dWByq",
+    "decrypted_wif": "5HtasZ6ofTHP6HCwTqTkLDuLQisYPah7aUnSKfC7h4hMUVw2gi5"
+  },
+  {
+    "comment": "BIP38 compression Test 1",
+    "passphrase": "TestingOneTwoThree",
+    "encrypted": "6PYNKZ1EAgYgmQfmNVamxyXVWHzK5s6DGhwP4J5o44cvXdoY7sRzhtpUeo",
+    "decrypted_wif": "L44B5gGEpqEDRS9vVPz7QT35jcBG2r3CZwSwQ4fCewXAhAhqGVpP"
+  }
+]

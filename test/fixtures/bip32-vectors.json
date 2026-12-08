@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "seed_hex": "000102030405060708090a0b0c0d0e0f",
+    "steps": [
+      {
+        "path": "m",
+        "xprv": "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi"
+      },
+      {
+        "path": "m/0'",
+        "xprv": "xprv9uHRZZhk6KAJC1avXpDAp4MDc3sQKNxDiPvvkX8Br5ngLNv1TxvUxt4cV1rGL5hj6KCesnDYUhd7oWgT11eZG7XnxHrnYeSvkzY7d2bhkJ7"
+      },
+      {
+        "path": "m/0'/1",
+        "xprv": "xprv9wTYmMFdV23N2TdNG573QoEsfRrWKQgWeibmLntzniatZvR9BmLnvSxqu53Kw1UmYPxLgboyZQaXwTCg8MSY3H2EU4pWcQDnRnrVA1xe8fs"
+      },
+      {
+        "path": "m/0'/1/2'",
+        "xprv": "xprv9z4pot5VBttmtdRTWfWQmoH1taj2axGVzFqSb8C9xaxKymcFzXBDptWmT7FwuEzG3ryjH4ktypQSAewRiNMjANTtpgP4mLTj34bhnZX7UiM"
+      },
+      {
+        "path": "m/0'/1/2'/2",
+        "xprv": "xprvA2JDeKCSNNZky6uBCviVfJSKyQ1mDYahRjijr5idH2WwLsEd4Hsb2Tyh8RfQMuPh7f7RtyzTtdrbdqqsunu5Mm3wDvUAKRHSC34sJ7in334"
+      },
+      {
+        "path": "m/0'/1/2'/2/1000000000",
+        "xprv": "xprvA41z7zogVVwxVSgdKUHDy1SKmdb533PjDz7J6N6mV6uS3ze1ai8FHa8kmHScGpWmj4WggLyQjgPie1rFSruoUihUZREPSL39UNdE3BBDu76"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "seed_hex": "fffcf9f6f3f0edeae7e2e8ecd9cc4ec7534d156d6c9fdb2a9421681d591ddf3568f0bd890a937b07aa9374fe3a8bd339",
+    "steps": [
+      {
+        "path": "m",
+        "xprv": "xprv9s21ZrQH143K3QHUdarfexhimj6qq88N7rxdY4x5VqVMJxoV2DvNNZ7SrVfQGJf1Bs44vBkKHMzcWnpKYM6NtAU88yZp8ek1jaz2Cesozhi"
+      },
+      {
+        "path": "m/0",
+        "xprv": "xprv9umaTx4NUrXBMvfb3oHvroK8Hq2YgSiZFGkpNrXRkGu1dDMkwTz3bcneBYrXh2fstFBPNraD4dn46gdZb8FrSd2E8icGzC9VG9FZDeGpr7X"
+      },
+      {
+        "path": "m/0/2147483647'",
+        "xprv": "xprv9wmtr3DRKC4nTCE2FAVduZJvzzRrCyJoWGep8SicJWTdH3bqtv1ov6GGmvd3fMzQoVa8Y1wgNiY2A6qirk4T1gSjcnVy3NMerrwqNYZBosP"
+      },
+      {
+        "path": "m/0/2147483647'/1",
+        "xprv": "xprv9yXY5PaxxDo7N8aC9CGTXNX4rY9KDsnoECZ4fCQvwDmof2o5Fay4EvdBGLkGW8uAujr3D5ruT4uGCY2pJxJ6xDtkDuaWMo56PRe4a4jDHUC"
+      },
+      {
+        "path": "m/0/2147483647'/1/2147483646'",
+        "xprv": "xprvA1Yi2vwHxJ8KoTUVaRbm1AxsvjmAUNiPbp66xVuEWeog5qmSXL8vhZgcZxmq3Xwkkqz7RdzuofiF9nPtxFbvuZUVdKfCGr34F2PT3dxzBXt"
+      },
+      {
+        "path": "m/0/2147483647'/1/2147483646'/2",
+        "xprv": "xprvA3qW92wZHCavUprtcgARqb3rzgEstz5Bc9oWbcbQULbM2HckBnYYTGCMTxfjyvv1SxT3CXq1TRsQzJmeTD372Ma9YvNS4VWHpRQLM7ua5Qx"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "seed_hex": "4b3819ddb581046dda29d2029488a0a67f260fb599feadff577f71991d9a308ef26b6db1267a5f138aae42f5966806366293645e29316c42fdd762775a1529495",
+    "steps": [
+      {
+        "path": "m",
+        "xprv": "xprv9s21ZrQH143K3dtCwCtwCJZCiJs2fmbkfDx7oErpCNBXLg9zxacnwhWLHne3Pwp4c4UvyQevhSfSgKNybcTbDRdjPb5tbRwu4UuAg1oMBTx"
+      },
+      {
+        "path": "m/0'",
+        "xprv": "xprv9uMw4bampCN1njCf2PgCSSKq9HUhhvxnADEBBYkNYA1zPbtVcniQ8fArDVovqBicV6kpB6wP8KwhdJkNC3Rt5qjXiahscBxYuF5MMad8quB"
+      },
+      {
+        "path": "m/0'/2147483647'",
+        "xprv": "xprv9w6abTwys8sn6EuY9Kavt439RSiNPZyTT3dwTku397BSoPLs4kRvwM2eYBF7eJPib5T65mXrExSrL38HG1qiDvV9hiF7oQNN4N4Ykw8fKG4"
+      },
+      {
+        "path": "m/0'/2147483647'/1'",
+        "xprv": "xprv9xhgaAKqJHuzqdKRcPnybpx7Hwqk5u6Yzrc7ZqPCQXEc2keyCzjyWM1h7kx5iaWfyEaEdWQ6Xre9QawZ4BJZGVMrRWiGxqfwuwgCT6fr2YC"
+      },
+      {
+        "path": "m/0'/2147483647'/1'/2147483646'",
+        "xprv": "xprv9zg6cwtpNpexkadCsWo9heVTcTCFC5pLExaCacrJCch15i6HxBy1EsnDwZN6sQb2Bjkiv3pnsbpvY2j6YYbuGVSUEyweGX8WHVGTNzELNiT"
+      },
+      {
+        "path": "m/0'/2147483647'/1'/2147483646'/2'",
+        "xprv": "xprvA42DswWhR5yAn1yafj5hdCJ7Mdtr8n1ctnJHbcHARRmV52MEMf3H77nE1h4GPrK1DC1g3gBaB6VivqEZHaZAsr3ufX4dwPt1DzP5DNNBXYR"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "seed_hex": "18e14a7b6a307f426a94d8118fe58a6d81337b13af49dcc92d1ded9368f6b576f9166738e23adbc06584fdecf9d4869d",
+    "steps": [
+      {
+        "path": "m/0/2147483647'/1/2147483646'/2/1000000000",
+        "xprv": "xprvA5GVMXYCVQvm1XVQQ15hQN9iP8MifnH3r9b4KarBvki9b1AqQSbp9ZqPSmAWsYpEhckDk7sbvGi2K94qb8MpHHGywJYWa9og34gHaGvn6uY"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "seed_hex": "211bf457fde23de82d9564efeb5b7c71ce6cb0665eec6cf9837b71f928ea9dde27695e9171d16df8940496fa3ddf9987",
+    "steps": [
+      {
+        "path": "m/2147483646'/2002/1000000000",
+        "xprv": "xprv9zAJP1GMaLHy84CatzqmaRtr2fwyvcT4qfT1HsyWkjB3Sqz3t1hk776vwuWKJb5ubKo8Cuf9MeiwkyVpPuwWSQi3T7NCvy95k2P2sXjH3Xj"
+      }
+    ]
+  }
+]
