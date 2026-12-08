@@ -26,9 +26,28 @@ export const KEEP_LIST_COINS = [
   "TRX - Tron",
 ] as const;
 
+/** Reset in-page PBKDF2 to the default (guards against order-dependent global state). */
+export async function ensurePbkdf2Rounds2048(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    if (typeof w.PBKDF2_ROUNDS !== "undefined") {
+      w.PBKDF2_ROUNDS = 2048;
+    }
+    const select = document.querySelector<HTMLSelectElement>(".pbkdf2-rounds");
+    if (select) {
+      select.value = "2048";
+      if (w.$) {
+        w.$(".pbkdf2-rounds").trigger("change");
+      }
+    }
+  });
+}
+
 export async function openApp(page: Page): Promise<void> {
   await page.goto(standalonePageUrl());
   await page.waitForSelector(".phrase");
+  await ensurePbkdf2Rounds2048(page);
   await page.waitForFunction(() => {
     const select = document.querySelector<HTMLSelectElement>(".network");
     return select && select.options.length > 10;

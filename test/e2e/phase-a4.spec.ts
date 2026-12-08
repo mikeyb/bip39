@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { openApp, setPhrase, standalonePageUrl } from "../helpers/playwright-app.js";
+import {
+  ensurePbkdf2Rounds2048,
+  openApp,
+  setPhrase,
+  standalonePageUrl,
+} from "../helpers/playwright-app.js";
 
 type TrezorVectors = Record<string, Array<[string, string, string, string]>>;
 const trezor: TrezorVectors = JSON.parse(
@@ -15,11 +20,15 @@ const trezor: TrezorVectors = JSON.parse(
 const koreanZeroEntropy = trezor.korean?.[0];
 const GOLDEN_MNEMONIC =
   "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+const TREZOR_PASSPHRASE = "TREZOR";
 
-function toNfc(mnemonic: string): string {
+function phraseWithNormalization(
+  mnemonic: string,
+  form: "NFC" | "NFD",
+): string {
   return mnemonic
     .split(/\s+/)
-    .map((w) => w.normalize("NFC"))
+    .map((w) => w.normalize(form))
     .join(" ");
 }
 
@@ -27,42 +36,28 @@ function countHiddenWords(cardLines: string): number {
   return (cardLines.match(/\bXXXX\b/g) ?? []).length;
 }
 
-async function waitForNonEmptySeed(page: import("@playwright/test").Page): Promise<string> {
-  await expect
-    .poll(async () => page.locator("#seed").inputValue(), { timeout: 8_000 })
-    .not.toBe("");
-  return page.locator("#seed").inputValue();
-}
-
 test.describe("phase A4 fixes", () => {
-  test("NFC Korean mnemonic is accepted with #korean and matches NFKD seed in the app", async ({
-    page,
-  }) => {
-    if (!koreanZeroEntropy) {
-      throw new Error("missing Korean Trezor vector");
-    }
-    const [, nfkdMnemonic] = koreanZeroEntropy;
-    const nfcMnemonic = toNfc(nfkdMnemonic);
+  test.describe.configure({ mode: "serial" });
 
-    await page.goto(`${standalonePageUrl()}#korean`);
-    await page.waitForSelector(".phrase");
+  for (const form of ["NFC", "NFD"] as const) {
+    test(`Korean ${form} mnemonic matches Trezor BIP39 seed (#korean)`, async ({ page }) => {
+      if (!koreanZeroEntropy) {
+        throw new Error("missing Korean Trezor vector");
+      }
+      const [, nfkdMnemonic, seedHex] = koreanZeroEntropy;
+      const input = phraseWithNormalization(nfkdMnemonic, form);
 
-    await setPhrase(page, nfkdMnemonic);
-    const seedNfkd = await waitForNonEmptySeed(page);
+      await page.goto(`${standalonePageUrl()}#korean`);
+      await page.waitForSelector(".phrase");
+      await ensurePbkdf2Rounds2048(page);
+      await setPhrase(page, input, TREZOR_PASSPHRASE);
 
-    if (nfcMnemonic === nfkdMnemonic) {
-      test.skip(true, "ICU builds NFC identical to fixture NFKD; covered by unit NFC tests");
-    }
-
-    await page.locator(".phrase").fill("");
-    await page.waitForTimeout(500);
-    await setPhrase(page, nfcMnemonic);
-
-    await expect(page.locator("#feedback")).toBeHidden();
-    await expect
-      .poll(async () => page.locator("#seed").inputValue(), { timeout: 8_000 })
-      .toBe(seedNfkd);
-  });
+      await expect(page.locator(".feedback")).toBeHidden();
+      await expect
+        .poll(async () => page.locator("#seed").inputValue(), { timeout: 8_000 })
+        .toBe(seedHex);
+    });
+  }
 
   test("split cards hide words on each card for a valid mnemonic", async ({ page }) => {
     await openApp(page);

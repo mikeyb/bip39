@@ -15,10 +15,14 @@ const ABANDON_ENTROPY_HEX = "00000000000000000000000000000000";
 function abandonSeedWithRounds(rounds: number): string {
   const { Mnemonic, setPbkdf2Rounds } = loadAppMnemonic();
   setPbkdf2Rounds(rounds);
-  const m = new Mnemonic("english");
-  return m.toSeed(
-    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
-  );
+  try {
+    const m = new Mnemonic("english");
+    return m.toSeed(
+      "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    );
+  } finally {
+    setPbkdf2Rounds(2048);
+  }
 }
 
 async function setCustomPbkdf2Rounds(page: import("@playwright/test").Page, value: string) {
