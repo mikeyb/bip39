@@ -1,0 +1,230 @@
+{
+  "version": "v0.5.6",
+  "capturedFrom": "bip39-standalone.html",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "passphrase": "",
+  "tab": "bip44",
+  "rowLimit": 3,
+  "coins": {
+    "BTC - Bitcoin": [
+      {
+        "index": "m/44'/0'/0'/0/0",
+        "address": "1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA",
+        "pubkey": "03aaeb52dd7494c361049de67cc680e83ebcbbbdbeb13637d92cd845f70308af5e",
+        "privkey": "L4p2b9VAf8k5aUahF1JCJUzZkgNEAqLfq8DDdQiyAprQAKSbu8hf"
+      },
+      {
+        "index": "m/44'/0'/0'/0/1",
+        "address": "1Ak8PffB2meyfYnbXZR9EGfLfFZVpzJvQP",
+        "pubkey": "02dfcaec532010d704860e20ad6aff8cf3477164ffb02f93d45c552dadc70ed24f",
+        "privkey": "KzJgGiEeGUVWmPR97pVWDnCVraZvM2fnrCVrg2irV4353HciE6Un"
+      },
+      {
+        "index": "m/44'/0'/0'/0/2",
+        "address": "1MNF5RSaabFwcbtJirJwKnDytsXXEsVsNb",
+        "pubkey": "0338994349b3a804c44bbec55c2824443ebb9e475dfdad14f4b1a01a97d42751b3",
+        "privkey": "L4BL9ZGzuQJFoRqGfjsgHeYzD1C72y2VmJaY6sqdtaRkfxUFrJXu"
+      }
+    ],
+    "BTC - Bitcoin Testnet": [
+      {
+        "index": "m/44'/1'/0'/0/0",
+        "address": "mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV",
+        "pubkey": "02a7451395735369f2ecdfc829c0f774e88ef1303dfe5b2f04dbaab30a535dfdd6",
+        "privkey": "cV6NTLu255SZ5iCNkVHezNGDH5qv6CanJpgBPqYgJU13NNKJhRs1"
+      },
+      {
+        "index": "m/44'/1'/0'/0/1",
+        "address": "mzpbWabUQm1w8ijuJnAof5eiSTep27deVH",
+        "pubkey": "03589ae7c835ce76e23cf8feb32f1adf4a7f2ba0ed2ad70801802b0bcd70e99c1c",
+        "privkey": "cUATcNZMgKQn5vUYuVvKVnoQUKcvyJuZvHyHFHfoi5mm4E1T7Gs3"
+      },
+      {
+        "index": "m/44'/1'/0'/0/2",
+        "address": "mnTkxhNkgx7TsZrEdRcPti564yQTzynGJp",
+        "pubkey": "03be3878cb32ea37037b6d906ca8dfadc8bf511305194e24093379e19ea8fce04e",
+        "privkey": "cNREak6acZyFCozMdabAUDCYaGmksJYgkG2i7QAWB4JcsyFaEhST"
+      }
+    ],
+    "BTC - Bitcoin RegTest": [
+      {
+        "index": "m/44'/1'/0'/0/0",
+        "address": "mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV",
+        "pubkey": "02a7451395735369f2ecdfc829c0f774e88ef1303dfe5b2f04dbaab30a535dfdd6",
+        "privkey": "cV6NTLu255SZ5iCNkVHezNGDH5qv6CanJpgBPqYgJU13NNKJhRs1"
+      },
+      {
+        "index": "m/44'/1'/0'/0/1",
+        "address": "mzpbWabUQm1w8ijuJnAof5eiSTep27deVH",
+        "pubkey": "03589ae7c835ce76e23cf8feb32f1adf4a7f2ba0ed2ad70801802b0bcd70e99c1c",
+        "privkey": "cUATcNZMgKQn5vUYuVvKVnoQUKcvyJuZvHyHFHfoi5mm4E1T7Gs3"
+      },
+      {
+        "index": "m/44'/1'/0'/0/2",
+        "address": "mnTkxhNkgx7TsZrEdRcPti564yQTzynGJp",
+        "pubkey": "03be3878cb32ea37037b6d906ca8dfadc8bf511305194e24093379e19ea8fce04e",
+        "privkey": "cNREak6acZyFCozMdabAUDCYaGmksJYgkG2i7QAWB4JcsyFaEhST"
+      }
+    ],
+    "ETH - Ethereum": [
+      {
+        "index": "m/44'/60'/0'/0/0",
+        "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+        "pubkey": "0x0237b0bb7a8288d38ed49a524b5dc98cff3eb5ca824c9f9dc0dfdb3d9cd600f299",
+        "privkey": "0x1ab42cc412b618bdea3a599e3c9bae199ebf030895b039e9db1e30dafb12b727"
+      },
+      {
+        "index": "m/44'/60'/0'/0/1",
+        "address": "0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0",
+        "pubkey": "0x039fd0991d0222b4e1339c1a1a5b5f6d9f6a96672a3247b638ee6156d9ea877a2f",
+        "privkey": "0x9a983cb3d832fbde5ab49d692b7a8bf5b5d232479c99333d0fc8e1d21f1b55b6"
+      },
+      {
+        "index": "m/44'/60'/0'/0/2",
+        "address": "0xb6716976A3ebe8D39aCEB04372f22Ff8e6802D7A",
+        "pubkey": "0x03880bcb4bf46b49bdb071e307e282b11b9166907d9708f8c706092c44743f3e67",
+        "privkey": "0x5b824bd1104617939cd07c117ddc4301eb5beeca0904f964158963d69ab9d831"
+      }
+    ],
+    "LTC - Litecoin": [
+      {
+        "index": "m/44'/2'/0'/0/0",
+        "address": "LUWPbpM43E2p7ZSh8cyTBEkvpHmr3cB8Ez",
+        "pubkey": "030fe9d8d0e15d432d1ae9b3c52f4cb6e37e3c7a41af0139783da09eab85a182dc",
+        "privkey": "T5b4RiWRs7XG8xZ2bCHBoJcn4JrpMTbGRFYXgoZHd7nD8izwqhMK"
+      },
+      {
+        "index": "m/44'/2'/0'/0/1",
+        "address": "Ldatw8ZjgMGNUo5HMN6RgCrjmh7q494Si3",
+        "pubkey": "0203ad530f7e87938f70848f383b5c2be35e3d3cec5b34b9e0a107fcb268b94019",
+        "privkey": "T4QBn73zHJgjKQ6cFGBqfiz52rHs4UYJHrhVRBdCzSepMjb9stje"
+      },
+      {
+        "index": "m/44'/2'/0'/0/2",
+        "address": "LX4YojYdeBk3TtUcryCcgAqYxjicKfK7AD",
+        "pubkey": "02a233494d46445b70a7bc3c5b376f1233e6a3acdc866b1566473984518e275dbc",
+        "privkey": "T8p29oRNZpvaE1QbpQ2Fr3kQcrgfzT9KjvzwapwgsqBdMotY6kQW"
+      }
+    ],
+    "DOGE - Dogecoin": [
+      {
+        "index": "m/44'/3'/0'/0/0",
+        "address": "DBus3bamQjgJULBJtYXpEzDWQRwF5iwxgC",
+        "pubkey": "02cc6b0dc33aabcf3a23643e5e2919a80c50fb3dd2129ce409bbc5f0d4643d05e0",
+        "privkey": "QPkeC1ZfHx3c9g7WTj9cQ8gnvk2iSAfAcbq1aVAWjNTwDAKfZUzx"
+      },
+      {
+        "index": "m/44'/3'/0'/0/1",
+        "address": "DAcDAtJRztxBHyA6D6h8du1HguyTR43Mas",
+        "pubkey": "025a8ad8881f6facdc949c4a4d03257414153faea67e96acf57344660080610788",
+        "privkey": "QP3j5SpiwZk9k8z9kaV2S6gbrVkoPaWyfW1Wy4x1WUQoyTab9VfH"
+      },
+      {
+        "index": "m/44'/3'/0'/0/2",
+        "address": "D8K3KyDQ9FXeC3ADCuWW7cnWC7RvjHjV8H",
+        "pubkey": "03fe19b65ecafe39cc63894f23991a97c0a7f416080cb85da583ed49c5c4cf14ba",
+        "privkey": "QSnP9ZrYTcs3iu5x2uft3mGsnFMMisgshuhAMxYLaES6cndEdopn"
+      }
+    ],
+    "BCH - Bitcoin Cash": [
+      {
+        "index": "m/44'/145'/0'/0/0",
+        "address": "bitcoincash:qqyx49mu0kkn9ftfj6hje6g2wfer34yfnq5tahq3q6",
+        "pubkey": "02bbe7dbcdf8b2261530a867df7180b17a90b482f74f2736b8a30d3f756e42e217",
+        "privkey": "KxbEv3FeYig2afQp7QEA9R3gwqdTBFwAJJ6Ma7j1SkmZoxC9bAXZ"
+      },
+      {
+        "index": "m/44'/145'/0'/0/1",
+        "address": "bitcoincash:qp8sfdhgjlq68hlzka9lcsxtcnvuvnd0xqxugfzzc5",
+        "pubkey": "0262f8bf1ab1d25111c569da0133c30f8b3fa411e2f8af2565d3f0111cb34ae7f6",
+        "privkey": "L2pVLGemH51g7BCgofKYxKJJThh1GBbwfNMCje2WjDBQwRqaKau5"
+      },
+      {
+        "index": "m/44'/145'/0'/0/2",
+        "address": "bitcoincash:qqkuy34ntrye9a2h4xpdstcu4aq5wfrwscjtaphenr",
+        "pubkey": "03e3ec1540bc6f7731d99cbb02448c1fa323c29aaa258b9fde5f4f339f2f975547",
+        "privkey": "L1EVJEKcer8tQrvikQwso5GzJEK2GkoeuFEKY1ry3DbPfCDwwheu"
+      }
+    ],
+    "XRP - Ripple": [
+      {
+        "index": "m/44'/144'/0'/0/0",
+        "address": "rHsMGQEkVNJmpGWs8XUBoTBiAAbwxZN5v3",
+        "pubkey": "031d68bc1a142e6766b2bdfb006ccfe135ef2e0e2e94abb5cf5c9ab6104776fbae",
+        "privkey": "90802a50aa84efb6cdb225f17c27616ea94048c179142fecf03f4712a07ea7a4"
+      },
+      {
+        "index": "m/44'/144'/0'/0/1",
+        "address": "r3AgF9mMBFtaLhKcg96weMhbbEFLZ3mx17",
+        "pubkey": "038bf420b5271ada2d7479358ff98a29954cf18dc25155184aead05796da737e89",
+        "privkey": "0974b4cfe004a2e6c4364cbf3510a36a352796728d0861f6b555ed7e54a70389"
+      },
+      {
+        "index": "m/44'/144'/0'/0/2",
+        "address": "r4Sh61HP7nxB6mQxXSSeN2DCkG3sTrzb2c",
+        "pubkey": "0394513a2b9ba598b397200f64dc3e434cdd0d178d64b9d1a30b2b554d99088ba2",
+        "privkey": "b653940f7ca63462e8e90100d285c429792d42645d7e4dba5ab46217b2032a0b"
+      }
+    ],
+    "XLM - Stellar": [
+      {
+        "index": "m/44'/148'/0'",
+        "address": "GB3JDWCQJCWMJ3IILWIGDTQJJC5567PGVEVXSCVPEQOTDN64VJBDQBYX",
+        "pubkey": "GB3JDWCQJCWMJ3IILWIGDTQJJC5567PGVEVXSCVPEQOTDN64VJBDQBYX",
+        "privkey": "SBUV3MRWKNS6AYKZ6E6MOUVF2OYMON3MIUASWL3JLY5E3ISDJFELYBRZ"
+      },
+      {
+        "index": "m/44'/148'/1'",
+        "address": "GDVSYYTUAJ3ACHTPQNSTQBDQ4LDHQCMNY4FCEQH5TJUMSSLWQSTG42MV",
+        "pubkey": "GDVSYYTUAJ3ACHTPQNSTQBDQ4LDHQCMNY4FCEQH5TJUMSSLWQSTG42MV",
+        "privkey": "SCHDCVCWGAKGIMTORV6K5DYYV3BY4WG3RA4M6MCBGJLHUCWU2MC6DL66"
+      },
+      {
+        "index": "m/44'/148'/2'",
+        "address": "GBFPWBTN4AXHPWPTQVQBP4KRZ2YVYYOGRMV2PEYL2OBPPJDP7LECEVHR",
+        "pubkey": "GBFPWBTN4AXHPWPTQVQBP4KRZ2YVYYOGRMV2PEYL2OBPPJDP7LECEVHR",
+        "privkey": "SAPLVTLUXSDLFRDGCCFLPDZMTCEVMP3ZXTM74EBJCVKZKM34LGQPF7K3"
+      }
+    ],
+    "ATOM - Cosmos Hub": [
+      {
+        "index": "m/44'/118'/0'/0/0",
+        "address": "cosmos19rl4cm2hmr8afy4kldpxz3fka4jguq0auqdal4",
+        "pubkey": "cosmospub1addwnpepqf85u2kens6dvzum5c5re9p34pqc47r8xgffv8uh5aakxalu6pdky2qr0sc",
+        "privkey": "xKSOL84Ugc0ylLRJD2Z4CQ6pjT0OXNmEVYqwlodBsQQ="
+      },
+      {
+        "index": "m/44'/118'/0'/0/1",
+        "address": "cosmos1jrkmdcwgq94uaamx6zax2luewlhf7u4kucx3kz",
+        "pubkey": "cosmospub1addwnpepqw56qamp2lcaac0794jk9p68qkdg09k7ngme7vq4cnw0fqlkfpq2vz5r9h3",
+        "privkey": "ybqOGBi69M6wY0INztx6SCBWoVgOTb55evNISv97hlE="
+      },
+      {
+        "index": "m/44'/118'/0'/0/2",
+        "address": "cosmos1kng7tv83qesgvv2ze7hxlw4urfrjk8vqqnpqdt",
+        "pubkey": "cosmospub1addwnpepqtssan48cerexnkcffxx7k4nymrxn62jvcnqp9hy6x3e4cfn89jy2mxeg8d",
+        "privkey": "QstnGhRZA/y1vp3SokRu7Gdr0ADGPrCn79GByfpaKKw="
+      }
+    ],
+    "TRX - Tron": [
+      {
+        "index": "m/44'/195'/0'/0/0",
+        "address": "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH",
+        "pubkey": "03ff21f8e64d3a3c0198edfbb7afdc79be959432e92e2f8a1984bb436a414b8edc",
+        "privkey": "b5a4cea271ff424d7c31dc12a3e43e401df7a40d7412a15750f3f0b6b5449a28"
+      },
+      {
+        "index": "m/44'/195'/0'/0/1",
+        "address": "TSeJkUh4Qv67VNFwY8LaAxERygNdy6NQZK",
+        "pubkey": "0209b9854ad6e016c5d72aee08f763821bd5e32489c12bcc078a935a14f29dbed6",
+        "privkey": "edb728e259afca2ddcc428459e7681b8414668649aedbc8d25c0872da219b2e6"
+      },
+      {
+        "index": "m/44'/195'/0'/0/2",
+        "address": "TYJPRrdB5APNeRs4R7fYZSwW3TcrTKw2gx",
+        "pubkey": "02f988243bb0c75357d9d269098b08fe8a8f18a470a37e250528c67600272bd06f",
+        "privkey": "0e5684898be2d272d54eb2be3fd41a12f720db6358cee02c2d23043eed4bf7a2"
+      }
+    ]
+  }
+}

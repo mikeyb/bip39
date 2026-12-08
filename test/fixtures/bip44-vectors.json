@@ -1,0 +1,19 @@
+[
+  {
+    "comment": "BIP44 / BIP32 path m/44'/0'/0'/0/0 for abandon mnemonic (standard 2048 rounds, empty passphrase)",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "",
+    "path": "m/44'/0'/0'/0/0",
+    "address_p2pkh": "1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA",
+    "private_key_wif": "L4p2b9VAf8k5aUahF1JCJUzZkgNEAqLfq8DDdQiyAprQAKSbu8hf"
+  },
+  {
+    "comment": "Ethereum BIP44 account 0 address 0",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "",
+    "coin": "ETH",
+    "path": "m/44'/60'/0'/0/0",
+    "address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+    "private_key_hex": "0x1ab42cc412b618bdea3a599e3c9bae199ebf030895b039e9db1e30dafb12b727"
+  }
+]
