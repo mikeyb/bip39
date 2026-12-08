@@ -36,5 +36,12 @@ jobs:
       - name: Build standalone HTML for tests
         run: npm run build:standalone
 
+      - name: Assert standalone build is deterministic
+        run: |
+          FIRST=$(sha256sum bip39-standalone.html | awk '{print $1}')
+          npm run build:standalone
+          SECOND=$(sha256sum bip39-standalone.html | awk '{print $1}')
+          test "$FIRST" = "$SECOND"
+
       - name: Run unit and E2E tests
         run: npm run test && npm run test:e2e

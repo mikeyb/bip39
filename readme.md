@@ -9,7 +9,15 @@ https://iancoleman.io/bip39/
 ## Standalone offline version
 
 Download `bip39-standalone.html` from
-[the releases](https://github.com/iancoleman/bip39/releases).
+[the releases](https://github.com/mikeyb/bip39/releases), along with
+`bip39-standalone.html.sha256` and `bip39-standalone.html.asc`.
+
+Verify before opening (see [release_process.md](release_process.md#consumer-verification)):
+
+```bash
+sha256sum -c bip39-standalone.html.sha256
+gpg --verify bip39-standalone.html.asc bip39-standalone.html
+```
 
 Open the file in a browser by double clicking it.
 
@@ -63,29 +71,16 @@ please do not commit changes to `bip39-standalone.html`
 
 # Tests
 
-Tests depend on
+See [TESTING.md](TESTING.md). Quick start:
 
-* nodejs
-* selenium webdriver - cd /path/to/bip39/tests; npm install
-* selenium driver for firefox ([geckodriver](https://github.com/mozilla/geckodriver/releases)) and / or chrome ([chromedriver](https://sites.google.com/a/chromium.org/chromedriver/downloads))
-* jasmine - npm install --global jasmine
-
-Before running tests, the site must be served at http://localhost:8000.
-
-```
-$ cd /path/to/bip39/src
-$ python -m http.server
-
-or for python2
-$ python -m SimpleHTTPServer
+```bash
+npm ci
+npx playwright install chromium
+npm run test:ci
 ```
 
-Run tests from the command-line
-
-```
-$ cd /path/to/bip39/tests
-$ jasmine spec/tests.js
-```
+The legacy Jasmine/Selenium suite under `tests/` is optional; CI uses Vitest and
+Playwright only.
 
 # License
 

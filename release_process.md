@@ -1,23 +1,82 @@
 Once all code changes for this version have been committed, a release can be
-created with the following steps:
+created with the following steps.
 
-1. Run tests and ensure all tests pass
-1. Set the version in index.html
-1. Update changelog
-1. Run `python compile.py`
-1. Commit these changes with message `Release vX.Y.Z`
-1. Tag the commit `git tag X.Y.Z`
-1. Get the hash of the file `sha256sum bip39-standalone.html`
-1. Create the text for the release notes (see prior releases)
-1. Sign the release notes `gpg --clearsign /tmp/signature.txt`
-1. Push the changes `git push`
-1. Push the new tag `git push --tags`
-1. Create a release on github from the tagged commit
-    1. include the signed release notes as text for the release
-    1. include the changelog for this release as text for the release
-    1. attach signature.txt.asc
-    1. attach the bip39-standalone.html file
-1. Download the file from the release and confirm it hashes to the expected value `sha256sum bip39-standalone.html`
-1. Download the signature from the release and verify it. `gpg --verify signature.txt.asc`
-1. Publish to any hosted locations (eg iancoleman.github.io/bip39)
-1. Add a new post to twitter from @bip39tool with the version, link and hash
+## Releaser steps
+
+1. Run the full test suite and ensure it passes:
+
+   ```bash
+   npm ci
+   npx playwright install chromium
+   npm run test:ci
+   ```
+
+2. Set the version in `src/index.html`.
+3. Update `changelog.md`.
+4. Build the standalone artifact reproducibly from a clean tree:
+
+   ```bash
+   python3 compile.py
+   ```
+
+5. Record and sign the artifact bytes (not only release notes):
+
+   ```bash
+   sha256sum bip39-standalone.html > bip39-standalone.html.sha256
+   gpg --armor --detach-sign bip39-standalone.html
+   ```
+
+   This produces `bip39-standalone.html.asc`. Signing key: Mikey's release key
+   (**REPLACE_WITH_MIKEY_RELEASE_KEY_FINGERPRINT** — full fingerprint here).
+
+6. Optional but recommended: write release notes that include the same
+   SHA-256 line from `bip39-standalone.html.sha256`, then clearsign that text
+   for human-readable provenance on GitHub:
+
+   ```bash
+   gpg --clearsign /tmp/release-notes.txt
+   ```
+
+7. Commit with message `Release vX.Y.Z` (do not commit `bip39-standalone.html`;
+   it is gitignored).
+8. Tag the commit: `git tag X.Y.Z`
+9. Push commits and tag: `git push && git push --tags`
+10. Create a GitHub release from the tag. Attach:
+
+    - `bip39-standalone.html`
+    - `bip39-standalone.html.sha256`
+    - `bip39-standalone.html.asc`
+    - Clearsigned release notes (if used)
+    - Changelog excerpt for this version
+
+11. Before mirroring or announcing, download the **release assets** (not a
+    local copy) and verify:
+
+    ```bash
+    sha256sum -c bip39-standalone.html.sha256
+    gpg --verify bip39-standalone.html.asc bip39-standalone.html
+    ```
+
+12. Publish to any hosted locations (e.g. iancoleman.github.io/bip39) only
+    after verification succeeds.
+13. Announce (e.g. from @bip39tool) with version, download link, and SHA-256.
+
+## Consumer verification
+
+After downloading `bip39-standalone.html`, `bip39-standalone.html.sha256`, and
+`bip39-standalone.html.asc` from the release:
+
+```bash
+sha256sum -c bip39-standalone.html.sha256
+gpg --verify bip39-standalone.html.asc bip39-standalone.html
+```
+
+Import the maintainer's public key first if needed:
+
+```bash
+gpg --recv-keys REPLACE_WITH_MIKEY_RELEASE_KEY_FINGERPRINT
+```
+
+Both commands must succeed before opening the HTML file offline. The detached
+signature binds the file you open; a checksum file alone does not prove who
+published the artifact.
