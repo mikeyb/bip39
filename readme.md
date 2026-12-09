@@ -24,7 +24,7 @@ Open the file in a browser by double clicking it.
 Need a coin removed from the default list? Use the unmaintained archive at git tag
 [`v0.5.6-legacy`](https://github.com/mikeyb/bip39/releases/tag/v0.5.6-legacy) (full pre-B1 coin list; no security updates).
 
-This can be compiled from source using the command `python compile.py`
+This can be compiled from source using `npm ci` and `npm run build`
 
 ## Usage
 
@@ -65,11 +65,11 @@ at 1PC9aZC4hNX2rmmrt7uHTfYAS3hRbph4UN
 ## Making changes
 
 Please do not make modifications to `bip39-standalone.html`, since they will
-be overwritten by `compile.py`.
+be overwritten by `npm run build`.
 
 Make changes in `src/*`.
 
-Changes are applied during release using the command `python compile.py`, so
+Changes are applied during release using `npm run build`, so
 please do not commit changes to `bip39-standalone.html`
 
 # Tests

@@ -16,7 +16,7 @@ created with the following steps.
 4. Build the standalone artifact reproducibly from a clean tree:
 
    ```bash
-   python3 compile.py
+   npm run build
    ```
 
 5. Record and sign the artifact bytes (not only release notes):
