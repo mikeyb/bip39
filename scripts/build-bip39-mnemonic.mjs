@@ -1,24 +1,25 @@
 #!/usr/bin/env node
-import * as esbuild from "esbuild";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { esbuildAtomic } from "./build-utils.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const entry = path.join(repoRoot, "src/mnemonic/bip39-app.mjs");
 const outfile = path.join(repoRoot, "src/js/bip39-mnemonic.js");
 
-await esbuild.build({
-  entryPoints: [entry],
-  bundle: true,
-  format: "iife",
-  globalName: "__bip39MnemonicExports",
-  platform: "browser",
-  target: ["es2020"],
+await esbuildAtomic(
   outfile,
-  legalComments: "none",
-  minify: false,
-  footer: {
-    js: `
+  {
+    entryPoints: [entry],
+    bundle: true,
+    format: "iife",
+    globalName: "__bip39MnemonicExports",
+    platform: "browser",
+    target: ["es2020"],
+    legalComments: "none",
+    minify: false,
+    footer: {
+      js: `
 ; (function (exports) {
   if (typeof window !== "undefined") {
     window.__bip39MnemonicExports = exports;
@@ -36,7 +37,9 @@ await esbuild.build({
   }
 })(__bip39MnemonicExports);
 `,
+    },
   },
-});
+  { minBytes: 250_000, label: "bip39-mnemonic.js" },
+);
 
 console.log("wrote", outfile);
