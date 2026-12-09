@@ -2,6 +2,8 @@
 
 const HASH_RATE = 1e10;
 const LOG10_2 = Math.log10(2);
+const LOG10_SECONDS_PER_CENTURY = Math.log10(60 * 60 * 24 * 365.25 * 100);
+const NO_USABLE_ENTROPY_WARNING = "no usable entropy (all repeated or predictable)";
 
 export function shortestRepeatingPeriod(text) {
   if (!text) {
@@ -151,6 +153,25 @@ export function formatSeconds(seconds) {
   return "less than a second";
 }
 
+export function formatCenturiesFromLog10Seconds(log10s) {
+  const log10Centuries = log10s - LOG10_SECONDS_PER_CENTURY;
+  if (!isFinite(log10Centuries)) {
+    return "more than 10^100 centuries";
+  }
+  if (log10Centuries >= 100) {
+    return "more than 10^100 centuries";
+  }
+  if (log10Centuries >= 6) {
+    return `10^${Math.floor(log10Centuries)} centuries`;
+  }
+  const centuries = Math.pow(10, log10Centuries);
+  if (!isFinite(centuries) || centuries <= 0) {
+    return `10^${Math.max(0, Math.floor(log10Centuries))} centuries`;
+  }
+  const rounded = centuries >= 10 ? Math.round(centuries) : Math.round(centuries * 10) / 10;
+  return `${rounded} centuries`;
+}
+
 export function formatCrackTimeFromBits(bits) {
   const b = Math.max(0, Number(bits) || 0);
   if (b === 0) {
@@ -158,12 +179,13 @@ export function formatCrackTimeFromBits(bits) {
   }
   const log10s = log10SecondsFromBits(b);
   if (log10s >= 20) {
-    const centuries = Math.pow(10, log10s) / (60 * 60 * 24 * 365.25 * 100);
-    const rounded =
-      centuries >= 10 ? Math.round(centuries) : Math.round(centuries * 10) / 10;
-    return `${rounded} centuries`;
+    return formatCenturiesFromLog10Seconds(log10s);
   }
-  return formatSeconds(secondsFromBits(b));
+  const formatted = formatSeconds(secondsFromBits(b));
+  if (formatted.includes("Infinity") || formatted.includes("NaN")) {
+    return formatCenturiesFromLog10Seconds(log10s);
+  }
+  return formatted;
 }
 
 export function estimateEntropyCrackTime(filteredEntropyBits, filteredJoin) {
@@ -172,7 +194,12 @@ export function estimateEntropyCrackTime(filteredEntropyBits, filteredJoin) {
   const bits = effectiveEntropyBits(rawBits, join);
   const display = formatCrackTimeFromBits(bits);
   let warning = patternWarnings(join).join("; ");
-  if (rawBits > 0 && rawBits < 128) {
+  if (bits === 0 && (join.length > 0 || rawBits > 0)) {
+    warning = warning
+      ? `${NO_USABLE_ENTROPY_WARNING}; ${warning}`
+      : NO_USABLE_ENTROPY_WARNING;
+  }
+  if (rawBits > 0 && rawBits < 128 && bits > 0) {
     warning = warning ? `${warning}; low bit entropy` : "low bit entropy";
   }
   return { display, warning, effectiveBits: bits };
