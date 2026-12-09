@@ -8,15 +8,14 @@ https://iancoleman.io/bip39/
 
 ## Standalone offline version
 
-Download `bip39-standalone.html` from
-[the releases](https://github.com/mikeyb/bip39/releases), along with
-`bip39-standalone.html.sha256` and `bip39-standalone.html.asc`.
+Download `bip39-standalone.html` and `SHA256SUMS` from
+[the releases](https://github.com/mikeyb/bip39/releases).
 
 Verify before opening (see [release_process.md](release_process.md#consumer-verification)):
 
 ```bash
-sha256sum -c bip39-standalone.html.sha256
-gpg --verify bip39-standalone.html.asc bip39-standalone.html
+sha256sum -c SHA256SUMS
+gh attestation verify bip39-standalone.html --repo mikeyb/bip39
 ```
 
 Open the file in a browser by double clicking it.
