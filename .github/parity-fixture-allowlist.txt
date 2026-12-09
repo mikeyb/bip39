@@ -1,0 +1,2 @@
+# Optional paths under test/fixtures/ (one per line) that may change without the
+# parity-fixture-update label. Leave empty so every *parity*.json change needs review.

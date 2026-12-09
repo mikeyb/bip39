@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "requiredPullRequestLabel": "parity-fixture-update",
+  "files": {
+    "test/fixtures/bip32-bitcoin-evm-parity.json": "fa7ae5dee373b80a941595fb99e04cb12de9fec0e84ee86b17d8fa7a1ebb0078",
+    "test/fixtures/bip38-bip85-parity-bip38-corrected.json": "1807bcc84c4a03193b29e13963ee62e7aebde3975a3b450ca2f2b7741cf2b89c",
+    "test/fixtures/bip38-bip85-parity-decrypted-wif-sidecar.json": "0e8fc742807d908be5445db191540cbfc57b95fd1847566e0124c734e282e548",
+    "test/fixtures/bip38-bip85-parity.json": "9cdbdd0778086f7c5725b2fdf9ab720a0256e16a3f0caaacab8476f1975f3585",
+    "test/fixtures/per-coin-parity-xlm-account-keys-corrected.json": "c74befb22bc9b50733cfbb89cf8cd4905fb9da696dbfed7bcc027ba7f20abb70",
+    "test/fixtures/per-coin-parity.json": "1f8b19873785b0a9fd207b4d042611e8f23a904a0782cbedd77da40a74ce2ae3",
+    "test/fixtures/sjcl-mnemonic-parity.json": "4c1125d7df129cb098db0d251c4be0609296de2cd19b6664ee85fe1890c40610"
+  }
+}

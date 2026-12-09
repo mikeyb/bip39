@@ -5,7 +5,7 @@
  */
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -55,5 +55,67 @@ if (first !== EXPECTED_SHA256) {
   console.error(`BYTE IDENTITY FAIL: ${first} !== ${EXPECTED_SHA256}`);
   process.exit(1);
 }
+
+function isTracked(relPath) {
+  try {
+    execSync(`git ls-files --error-unmatch -- ${relPath}`, {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function parseSha256SumFile(contents) {
+  const line = contents
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l.length > 0);
+  if (!line) {
+    return null;
+  }
+  const match = line.match(/^([0-9a-f]{64})\s+/i);
+  return match ? match[1].toLowerCase() : null;
+}
+
+function assertMatchesCommittedStandalone(digest) {
+  const trackedHtml = ["bip39-standalone.html", "dist/bip39-standalone.html"].filter(isTracked);
+  for (const rel of trackedHtml) {
+    const committedDigest = sha256File(path.join(repoRoot, rel));
+    if (committedDigest !== digest) {
+      console.error(`COMMITTED STANDALONE FAIL: ${rel} is ${committedDigest}, built ${digest}`);
+      process.exit(1);
+    }
+    console.log(`committed ${rel} matches built standalone`);
+    return;
+  }
+
+  const sha256Sidecars = ["bip39-standalone.html.sha256", "dist/bip39-standalone.html.sha256"].filter(
+    isTracked,
+  );
+  for (const rel of sha256Sidecars) {
+    const abs = path.join(repoRoot, rel);
+    const expected = parseSha256SumFile(readFileSync(abs, "utf8"));
+    if (!expected) {
+      console.error(`COMMITTED STANDALONE FAIL: could not parse ${rel}`);
+      process.exit(1);
+    }
+    if (expected !== digest) {
+      console.error(`COMMITTED STANDALONE FAIL: ${rel} expects ${expected}, built ${digest}`);
+      process.exit(1);
+    }
+    console.log(`committed checksum ${rel} matches built standalone`);
+    return;
+  }
+
+  if (existsSync(standalone)) {
+    console.log("no committed standalone or checksum file tracked; skipping committed-byte check");
+  }
+}
+
+assertMatchesCommittedStandalone(first);
 
 console.log(`\nREPRO OK (offline builds): ${first}`);
