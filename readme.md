@@ -1,79 +1,52 @@
 # BIP39 Tool
 
-A tool for converting BIP39 mnemonic phrases to addresses and private keys.
+Convert BIP39 mnemonic phrases to addresses and private keys in the browser.
 
-## Online Version
+## Standalone offline page
 
-https://iancoleman.io/bip39/
+1. Open [GitHub Releases](https://github.com/mikeyb/bip39/releases) and download
+   `bip39-standalone.html` and `SHA256SUMS` for the version you want.
+2. On a machine with network access, verify the download before you trust it:
 
-## Standalone offline version
+   ```bash
+   sha256sum -c SHA256SUMS
+   gh attestation verify bip39-standalone.html --repo mikeyb/bip39
+   ```
 
-Download `bip39-standalone.html` and `SHA256SUMS` from
-[the releases](https://github.com/mikeyb/bip39/releases).
+   ([GitHub CLI](https://cli.github.com/) required for attestation verification.)
+   Or run `scripts/verify-release.sh` from the directory containing both files.
+   See [release_process.md](release_process.md#consumer-verification).
 
-Verify before opening (see [release_process.md](release_process.md#consumer-verification)):
+3. Copy the verified `bip39-standalone.html` to an air-gapped machine (USB or other
+   transfer). Open it from disk in a browser (double-click or file → open). No
+   server or internet connection is required.
+
+Need a coin removed from the default list? Use tag
+[`v0.5.6-legacy`](https://github.com/mikeyb/bip39/releases/tag/v0.5.6-legacy)
+(full pre-B1 coin list; unmaintained).
+
+## Build from source
 
 ```bash
-sha256sum -c SHA256SUMS
-gh attestation verify bip39-standalone.html --repo mikeyb/bip39
+npm ci
+npm run build
+npm run verify:repro
 ```
 
-Open the file in a browser by double clicking it.
+`npm run build` writes `bip39-standalone.html` (gitignored). Do not edit that
+file directly; change `src/*` instead.
 
-Need a coin removed from the default list? Use the unmaintained archive at git tag
-[`v0.5.6-legacy`](https://github.com/mikeyb/bip39/releases/tag/v0.5.6-legacy) (full pre-B1 coin list; no security updates).
-
-This can be compiled from source using `npm ci` and `npm run build`
+Bundled third-party libraries are listed in [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).
 
 ## Usage
 
-Enter your BIP39 phrase into the 'BIP39 Phrase' field, or press
-'Generate Random Phrase'
+Enter a BIP39 phrase in **BIP39 Phrase**, or use **Generate Random Phrase**.
+Adjust the derivation path if needed. The table lists derived addresses and keys.
+Use column toggles to hide fields you do not need when copying.
 
-If required, set the derivation path, although the defaults are quite usable.
+## Tests
 
-See the table for a list of addresses generated from the phrase.
-
-Toggle columns to blank to easily copy/paste a single column of data, eg to
-import private keys into a wallet or supply someone with a list of addresses.
-
-The BIP32 keys can be used at [bip32.org](https://bip32.org) if desired.
-
-## Donations
-
-Since this project is the efforts of many people, most of which don't appear in
-the obvious places like code or issues, donating to the project itself causes
-significant operational difficulties.
-
-As a result, if you would like to support this project financially you are
-encouraged to donate to one of the many groups that makes the internet a place
-amenable to projects such as this one.
-
-[Donation-accepting organizations and projects](https://en.bitcoin.it/wiki/Donation-accepting_organizations_and_projects)
-
-If the list is too difficult to choose from, the EFF is a good choice.
-
-[Electronic Frontier Foundation](https://supporters.eff.org/donate)
-
-or for a direct bitcoin address, consider donating to the
-[Free Software Foundation](https://www.fsf.org/about/ways-to-donate/)
-at 1PC9aZC4hNX2rmmrt7uHTfYAS3hRbph4UN
-
-![alt text](https://static.fsf.org/nosvn/images/bitcoin_qrcodes/fsf.png "FSF Bitcoin Address")
-
-## Making changes
-
-Please do not make modifications to `bip39-standalone.html`, since they will
-be overwritten by `npm run build`.
-
-Make changes in `src/*`.
-
-Changes are applied during release using `npm run build`, so
-please do not commit changes to `bip39-standalone.html`
-
-# Tests
-
-See [TESTING.md](TESTING.md). Quick start:
+See [TESTING.md](TESTING.md).
 
 ```bash
 npm ci
@@ -82,9 +55,8 @@ npm run test:ci
 ```
 
 The legacy Jasmine/Selenium suite under `tests/` is optional; CI uses Vitest and
-Playwright only.
+Playwright.
 
-# License
+## License
 
-This BIP39 tool is released under the terms of the MIT license. See LICENSE for
-more information or see https://opensource.org/licenses/MIT.
+MIT. See [LICENSE](LICENSE). Third-party notices: [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).
