@@ -5,7 +5,6 @@ This repository uses **Vitest** for official BIP vectors and **Playwright** (hea
 ## Requirements
 
 - Node.js 20 or newer
-- Python 3 (for `compile.py` when exercising the standalone bundle)
 - Chromium (installed via Playwright on first run)
 
 ## Install
@@ -29,7 +28,8 @@ Individual targets:
 |---------|----------------|
 | `npm test` | Vitest unit and vector tests |
 | `npm run test:e2e` | Playwright golden and audit regression suite |
-| `npm run build:standalone` | `python3 compile.py` |
+| `npm run build` | Esbuild bundles + deterministic standalone HTML (`postinstall` installs `libs/combined` from its lockfile) |
+| `npm run verify:repro` | Two clean installs; same `bip39-standalone.html` sha256 |
 
 ## What is covered
 

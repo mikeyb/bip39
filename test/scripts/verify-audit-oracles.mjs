@@ -64,7 +64,7 @@ function buildPatchedStandalone() {
   });
   cpSync(path.join(repoRoot, "node_modules"), path.join(work, "node_modules"), { recursive: true });
   applyIssue2Pbkdf2Patch(path.join(work, "src/js/index.js"));
-  execSync("python3 compile.py", { cwd: work, stdio: "pipe" });
+  execSync("node scripts/inline-standalone.mjs", { cwd: work, stdio: "pipe" });
   return { dir, html: path.join(work, "bip39-standalone.html") };
 }
 

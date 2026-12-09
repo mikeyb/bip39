@@ -1,4 +1,9 @@
 node_modules
 bip39-standalone.html
+src/js/bip39-libs.js
+src/js/bip39-mnemonic.js
+src/js/bip32-scure.js
+src/js/bip38-bip85-scure.js
+src/js/entropy-crack-time.js
 test-results
 playwright-report

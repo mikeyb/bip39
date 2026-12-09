@@ -15,6 +15,11 @@ const source = target
       process.stdin.on("error", reject);
     });
 
+if (!source || source.length < 1000) {
+  console.error("patch-bip39-libs: input too small or empty");
+  process.exit(1);
+}
+
 const INQUIRE_EVAL = 'eval("quire".replace(/^/,"re"))';
 const patched = source.split(INQUIRE_EVAL).join("require");
 if (patched === source) {
