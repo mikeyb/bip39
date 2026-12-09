@@ -9,7 +9,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const lockPath = path.join(repoRoot, "test/fixtures/parity-fixtures.lock.json");
+const lockRel = ".github/parity-fixtures.lock.json";
+const lockPath = path.join(repoRoot, lockRel);
 const allowlistPath = path.join(repoRoot, ".github/parity-fixture-allowlist.txt");
 const parityGlob = "test/fixtures/*parity*.json";
 
@@ -120,9 +121,10 @@ if (notAllowlisted.length === 0) {
 
 const requiredLabel = lock.requiredPullRequestLabel ?? "parity-fixture-update";
 if (isPullRequest && prHasRequiredLabel(labels, requiredLabel)) {
-  if (!changed.includes("test/fixtures/parity-fixtures.lock.json")) {
+  const lockChanged = Boolean(git(`diff --name-only ${base} ${head} -- ${lockRel}`));
+  if (!lockChanged) {
     console.error(
-      `PARITY POLICY: label ${requiredLabel} present but parity-fixtures.lock.json was not updated`,
+      `PARITY POLICY: label ${requiredLabel} present but ${lockRel} was not updated`,
     );
     process.exit(1);
   }
@@ -136,6 +138,6 @@ if (isPullRequest && prHasRequiredLabel(labels, requiredLabel)) {
 console.error(
   `PARITY POLICY: ${parityGlob} changed without ${requiredLabel} label or allowlist entry:\n` +
     `  ${notAllowlisted.join("\n  ")}\n` +
-    `Add label "${requiredLabel}" and update test/fixtures/parity-fixtures.lock.json, or list path in .github/parity-fixture-allowlist.txt`,
+    `Add label "${requiredLabel}" and update ${lockRel}, or list path in .github/parity-fixture-allowlist.txt`,
 );
 process.exit(1);

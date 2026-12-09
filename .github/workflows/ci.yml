@@ -142,6 +142,9 @@ jobs:
             package-lock.json
             libs/combined/package-lock.json
 
+      - name: Prime npm cache (offline verify:repro uses only-if-cached installs)
+        run: npm ci
+
       - name: verify:repro (offline double build + committed artifact check)
         run: npm run verify:repro
 
