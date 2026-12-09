@@ -28,7 +28,7 @@ Individual targets:
 |---------|----------------|
 | `npm test` | Vitest unit and vector tests |
 | `npm run test:e2e` | Playwright golden and audit regression suite |
-| `npm run build` | Esbuild bundles + deterministic standalone HTML |
+| `npm run build` | Esbuild bundles + deterministic standalone HTML (`postinstall` installs `libs/combined` from its lockfile) |
 | `npm run verify:repro` | Two clean installs; same `bip39-standalone.html` sha256 |
 
 ## What is covered

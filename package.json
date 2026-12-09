@@ -5,6 +5,7 @@
   "private": true,
   "description": "BIP39 mnemonic converter (maintained fork)",
   "scripts": {
+    "postinstall": "npm ci --prefix libs/combined",
     "build": "node scripts/build.mjs",
     "build:libs": "node scripts/build-bip39-libs.mjs",
     "build:mnemonic": "node scripts/build-bip39-mnemonic.mjs",

@@ -1,5 +1,4 @@
 node_modules
-libs/combined/node_modules
 bip39-standalone.html
 src/js/bip39-libs.js
 src/js/bip39-mnemonic.js
