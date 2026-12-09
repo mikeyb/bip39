@@ -22,6 +22,3 @@ module.exports.kjua = require('kjua')
 
 module.exports.unorm = require('unorm')
 
-/* zxcvbn */
-
-module.exports.zxcvbn = require('zxcvbn')

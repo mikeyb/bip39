@@ -1963,21 +1963,16 @@
 
     function showEntropyFeedback(entropy) {
         var numberOfBits = entropy.binaryStr.length;
-        var timeToCrack = "unknown";
-        try {
-            var z = libs.zxcvbn(entropy.base.events.join(""));
-            timeToCrack = z.crack_times_display.offline_fast_hashing_1e10_per_second;
-            if (z.feedback.warning != "") {
-                timeToCrack = timeToCrack + " - " + z.feedback.warning;
-            };
-        }
-        catch (e) {
-            console.log("Error detecting entropy strength with zxcvbn:");
-            console.log(e);
+        var filteredJoin = entropy.base.events.join("");
+        var crack = estimateEntropyCrackTime(numberOfBits, filteredJoin);
+        var timeToCrack = crack.display;
+        if (crack.warning != "") {
+            timeToCrack = timeToCrack + " - " + crack.warning;
         }
         var entropyTypeStr = getEntropyTypeStr(entropy);
-        DOM.entropyTypeInputs.attr("checked", false);
-        DOM.entropyTypeInputs.filter("[value='" + entropyTypeStr + "']").attr("checked", true);
+        var entropyRadioValue = entropyTypeInputValue(entropy);
+        DOM.entropyTypeInputs.prop("checked", false);
+        DOM.entropyTypeInputs.filter("[value='" + entropyRadioValue + "']").prop("checked", true);
         var wordCount = Math.floor(numberOfBits / 32) * 3;
         var bitsPerEvent = entropy.bitsPerEvent.toFixed(2);
         var spacedBinaryStr = addSpacesEveryElevenBits(entropy.binaryStr);
@@ -1999,6 +1994,14 @@
         else {
             DOM.entropyFilterWarning.addClass('hidden');
         }
+    }
+
+    function entropyTypeInputValue(entropy) {
+        var baseStr = entropy.base.str;
+        if (baseStr == "base 6 (dice)") {
+            return "dice";
+        }
+        return baseStr;
     }
 
     function getEntropyTypeStr(entropy) {
