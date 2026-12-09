@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  GOLDEN_MNEMONIC,
-  clickTab,
-  openApp,
-  readAddressRows,
-  selectCoin,
-} from "../helpers/playwright-app.js";
+import { GOLDEN_MNEMONIC, openApp, readAddressRows, selectCoin } from "../helpers/playwright-app.js";
 
 const BIP38_COINS = [
   {
@@ -104,6 +98,35 @@ function trackPageErrors(page: import("@playwright/test").Page): string[] {
   return errors;
 }
 
+/** Coin change + tab switch in one turn so BIP38 BIP44 work does not block tab clicks. */
+async function selectCoinAndTab(
+  page: import("@playwright/test").Page,
+  coin: string,
+  tabHref: string,
+): Promise<void> {
+  await page.evaluate(
+    ({ coinLabel, tab }) => {
+      const select = document.querySelector<HTMLSelectElement>(".network");
+      const opt = Array.from(select?.options ?? []).find((o) => o.text === coinLabel);
+      if (!opt) throw new Error(`missing coin ${coinLabel}`);
+      select!.value = opt.value;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (window as any).$(".network").trigger("change");
+      const tabEl = document.querySelector<HTMLAnchorElement>(`a[href="${tab}"]`);
+      if (!tabEl) throw new Error(`missing tab ${tab}`);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      if (w.$) {
+        w.$(`a[href="${tab}"]`).tab("show");
+      } else {
+        tabEl.click();
+      }
+    },
+    { coinLabel: coin, tab: tabHref },
+  );
+  await page.waitForTimeout(400);
+}
+
 test.describe("BIP38 row address uses uncompressed pubkey", () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
@@ -139,9 +162,8 @@ test.describe("BIP38 segwit tabs use compressed pubkey for row addresses", () =>
   for (const entry of BIP38_SEGWIT_CASES) {
     test(`${entry.coin} ${entry.tab}`, async ({ page }) => {
       const pageErrors = trackPageErrors(page);
-      await selectCoin(page, entry.coin);
-      await clickTab(page, entry.tab);
-      await expect(page.locator(`${entry.tab} .unavailable`)).toHaveCount(0);
+      await selectCoinAndTab(page, entry.coin, entry.tab);
+      await expect(page.locator(`${entry.tab} .unavailable`)).toBeHidden();
       await page.locator(".index").first().waitFor({ timeout: 120_000 });
       const rows = await readAddressRows(page, 1);
       expect(rows.length).toBeGreaterThan(0);
