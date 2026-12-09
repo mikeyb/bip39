@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Canonical list of npm packages bundled into bip39-standalone.html.
- * - Esbuild bundles: metafile inputs under root node_modules/
+ * - Esbuild bundles: metafile inputs (deepest node_modules/<pkg> per file path)
  * - Legacy libs global: browserify --list on libs/combined (actual module graph)
  */
 import * as esbuild from "esbuild";
@@ -20,16 +20,6 @@ const ESBUILD_ENTRIES = [
   "src/mnemonic/bip38-bip85-app.mjs",
 ];
 
-function versionFromLock(lockPath, name) {
-  const lock = JSON.parse(readFileSync(lockPath, "utf8"));
-  const key = `node_modules/${name}`;
-  const entry = lock.packages?.[key];
-  if (!entry?.version) {
-    throw new Error(`No version for ${name} in ${lockPath}`);
-  }
-  return entry.version;
-}
-
 function packageNameFromNodeModulesTail(tail) {
   const segments = tail.split("/");
   if (segments[0].startsWith("@")) {
@@ -38,7 +28,7 @@ function packageNameFromNodeModulesTail(tail) {
   return segments[0];
 }
 
-/** Deepest npm package name referenced by an absolute file path. */
+/** Deepest npm package name referenced by a file path. */
 export function packageNameFromBundledFilePath(filePath) {
   const marker = "node_modules/";
   let idx = filePath.indexOf(marker);
@@ -67,8 +57,48 @@ export function packageRootFromBundledFilePath(filePath, name) {
   return best;
 }
 
-async function esbuildPackageNames() {
-  const names = new Set();
+function resolveAbsoluteBundledPath(filePath, rootDir) {
+  return path.isAbsolute(filePath) ? filePath : path.join(rootDir, filePath);
+}
+
+/**
+ * Resolve one bundled module path to name, version, and package root.
+ * @param {string} filePath absolute or root-relative path containing node_modules/
+ * @param {string} rootDir repository root for relative paths
+ * @param {{ bitcoinjsCommit?: string }} [options]
+ */
+export function packageEntryFromBundledFilePath(filePath, rootDir = repoRoot, options = {}) {
+  const absPath = resolveAbsoluteBundledPath(filePath, rootDir);
+  const name = packageNameFromBundledFilePath(absPath);
+  if (!name) return null;
+  const npmDir = packageRootFromBundledFilePath(absPath, name);
+  if (!npmDir) return null;
+  const packageJsonPath = path.join(npmDir, "package.json");
+  if (!existsSync(packageJsonPath)) return null;
+  const pj = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+  let version = pj.version;
+  if (name === "bitcoinjs-lib" && options.bitcoinjsCommit) {
+    version = options.bitcoinjsCommit;
+  }
+  const id = `${name}@${version}`;
+  return { id, name, version, npmDir };
+}
+
+function collectEntriesFromFilePaths(filePaths, rootDir, options = {}) {
+  /** @type {Map<string, { id: string, name: string, version: string, npmDir: string }>} */
+  const byId = new Map();
+  for (const filePath of filePaths) {
+    const entry = packageEntryFromBundledFilePath(filePath, rootDir, options);
+    if (!entry) continue;
+    if (!byId.has(entry.id)) {
+      byId.set(entry.id, entry);
+    }
+  }
+  return [...byId.values()];
+}
+
+async function esbuildBundledPackages() {
+  const filePaths = [];
   for (const entry of ESBUILD_ENTRIES) {
     const build = await esbuild.build({
       entryPoints: [path.join(repoRoot, entry)],
@@ -78,11 +108,12 @@ async function esbuildPackageNames() {
       platform: "browser",
     });
     for (const inp of Object.keys(build.metafile.inputs)) {
-      const match = inp.match(/node_modules\/((?:@[^/]+\/[^/]+)|[^/]+)\//);
-      if (match) names.add(match[1]);
+      if (inp.includes("node_modules/")) {
+        filePaths.push(inp);
+      }
     }
   }
-  return names;
+  return collectEntriesFromFilePaths(filePaths, repoRoot);
 }
 
 function browserifyBundledPackages() {
@@ -98,42 +129,14 @@ function browserifyBundledPackages() {
     throw new Error(`browserify --list failed: ${result.stderr || result.stdout}`);
   }
 
-  /** @type {Map<string, { name: string, version: string, npmDir: string }>} */
-  const byId = new Map();
+  const lines = result.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 
-  for (const line of result.stdout.split("\n")) {
-    const filePath = line.trim();
-    if (!filePath) continue;
-    const name = packageNameFromBundledFilePath(filePath);
-    if (!name) continue;
-    const root = packageRootFromBundledFilePath(filePath, name);
-    const packageJsonPath = root ? path.join(root, "package.json") : "";
-    if (!root || !existsSync(packageJsonPath)) continue;
-    const pj = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-    let version = pj.version;
-    if (name === "bitcoinjs-lib") {
-      version = BITCOINJS_LIB_COMMIT;
-    }
-    const id = `${name}@${version}`;
-    if (!byId.has(id)) {
-      byId.set(id, { name, version, npmDir: root });
-    }
-  }
-
-  return [...byId.values()];
-}
-
-function resolveEsbuildVersion(name) {
-  return versionFromLock(path.join(repoRoot, "package-lock.json"), name);
-}
-
-function npmRootForEsbuild(name) {
-  const base = path.join(repoRoot, "node_modules");
-  if (name.startsWith("@")) {
-    const [scope, pkg] = name.split("/");
-    return path.join(base, scope, pkg);
-  }
-  return path.join(base, name);
+  return collectEntriesFromFilePaths(lines, combinedDir, {
+    bitcoinjsCommit: BITCOINJS_LIB_COMMIT,
+  });
 }
 
 function entryFromBrowserify(pkg) {
@@ -141,23 +144,12 @@ function entryFromBrowserify(pkg) {
   return { id, name: pkg.name, version: pkg.version, npmDir: pkg.npmDir };
 }
 
-function entryFromEsbuild(name) {
-  const version = resolveEsbuildVersion(name);
-  const id = `${name}@${version}`;
-  return {
-    id,
-    name,
-    version,
-    npmDir: npmRootForEsbuild(name),
-  };
-}
-
 /**
  * @returns {Array<{ id: string, name: string, version: string, npmDir: string }>}
  */
 export async function listBundledDependencies() {
-  const [esbuildNames, browserifyPkgs] = await Promise.all([
-    esbuildPackageNames(),
+  const [esbuildPkgs, browserifyPkgs] = await Promise.all([
+    esbuildBundledPackages(),
     Promise.resolve(browserifyBundledPackages()),
   ]);
 
@@ -169,10 +161,9 @@ export async function listBundledDependencies() {
     byId.set(entry.id, entry);
   }
 
-  for (const name of esbuildNames) {
-    const entry = entryFromEsbuild(name);
-    if (!byId.has(entry.id)) {
-      byId.set(entry.id, entry);
+  for (const pkg of esbuildPkgs) {
+    if (!byId.has(pkg.id)) {
+      byId.set(pkg.id, pkg);
     }
   }
 
