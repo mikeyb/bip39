@@ -82,8 +82,16 @@ function getAddress(privateKey, compressed) {
   return bs58check.encode(payload);
 }
 
+function assertNonZeroPrivateKey(priv) {
+  for (let i = 0; i < priv.length; i++) {
+    if (priv[i] !== 0) return;
+  }
+  throw new Error("BIP38 refuses all-zero private key");
+}
+
 function encryptRaw(buffer, compressed, passphrase, progressCallback, scryptParams) {
   const priv = padPrivateKey32(buffer);
+  assertNonZeroPrivateKey(priv);
   const address = getAddress(priv, compressed);
   const secret = new TextEncoder().encode(passphrase.normalize("NFC"));
   const salt = hash256(new TextEncoder().encode(address)).slice(0, 4);

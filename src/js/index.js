@@ -1356,7 +1356,7 @@
                 if (useUncompressed) {
                     uncompPub = Bip32Scure.uncompressedPubkeyFromPrivate(scalarBuffer(keyPair));
                     keyPair = new Bip32Scure.CompatKeyPair(
-                        new Uint8Array(keyPair.d.toBuffer(32)),
+                        new Uint8Array(scalarBuffer(keyPair)),
                         uncompPub,
                         network,
                         false
@@ -1388,7 +1388,7 @@
                         privkey = keyPair.toWIF();
                         // BIP38 encode private key if required
                         if (useBip38) {
-                            privkey = Bip38Bip85Scure.bip38.encrypt(keyPair.d.toBuffer(32), false, bip38password, function(p) {
+                            privkey = Bip38Bip85Scure.bip38.encrypt(scalarBuffer(keyPair), false, bip38password, function(p) {
                                 console.log("Progressed " + p.percent.toFixed(1) + "% for index " + index);
                             });
                         }
@@ -1506,7 +1506,7 @@
                     const pubBytes = new Uint8Array(pubkeyBuffer(keyPair));
                     address = Bip32Scure.coins.cosmosAddress(pubBytes, hrp);
                     pubkey = Bip32Scure.coins.cosmosAminoPubkey(pubBytes, hrp);
-                    privkey = Bip32Scure.coins.cosmosPrivkeyBase64(new Uint8Array(keyPair.d.toBuffer(32)));
+                    privkey = Bip32Scure.coins.cosmosPrivkeyBase64(new Uint8Array(scalarBuffer(keyPair)));
                 }
 
                 addAddressToList(indexText, address, pubkey, privkey);

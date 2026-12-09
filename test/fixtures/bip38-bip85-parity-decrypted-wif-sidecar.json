@@ -1,4 +1,5 @@
 {
-  "label": "bip38-bip85-parity.json decryptedWif fields",
-  "evidence": "At capture (7421c15 standalone + libs.bip38), libs.bip38.decrypt(encrypted, bip38Password) yielded an all-zero 32-byte private key (WIF 5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU). The encrypted column still reflects the UI row privkey at capture. Do not rewrite the parity blob; parity tests use decrypt→encrypt round-trip on encrypted only."
+  "label": "test/fixtures/bip38-bip85-parity.json bip38 section (blob b482b7e1)",
+  "historicalOnly": true,
+  "evidence": "The pre-B2d capture at 7421c15 recorded UI ciphertext produced while B2c #45 built the uncompressed BIP38 keypair via `new Uint8Array(keyPair.d.toBuffer(32))`. `ScalarRef.toBuffer()` returns a bufferLike object without numeric indices, so `Uint8Array(...)` and `bip38.encrypt` saw an all-zero scalar. Every legacy row shares encrypted `6PRUjoVw…` decrypting to WIF `5HpHagT6…` (zero key). That is a bug, not the expected derived row key. Use `test/fixtures/bip38-bip85-parity-bip38-corrected.json` for assertions."
 }

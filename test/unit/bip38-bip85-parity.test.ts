@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { decode as wifDecode, encode as wifEncode } from "wif";
 import { bip38 } from "../../src/mnemonic/bip38-app.mjs";
 import { BIP85 } from "../../src/mnemonic/bip85-app.mjs";
 import { HDNode, toBip85RootBase58 } from "../../src/mnemonic/bip32-app.mjs";
 import parityFixture from "../fixtures/bip32-bitcoin-evm-parity.json";
 import nonXprvLegacy from "../fixtures/bip85-non-xprv-roots-legacy.json";
+import bip38Corrected from "../fixtures/bip38-bip85-parity-bip38-corrected.json";
 
 const fixture = JSON.parse(
   readFileSync(
@@ -14,14 +16,7 @@ const fixture = JSON.parse(
     "utf8",
   ),
 ) as {
-  bip38Password: string;
   mnemonic: string;
-  passphrase: string;
-  bip38: Array<{
-    coin: string;
-    encrypted: string;
-    decryptedWif: string;
-  }>;
   bip85: Array<Record<string, unknown> & { id: string; application: string; output: string }>;
 };
 
@@ -85,24 +80,43 @@ function networkForNonXprv(id: string) {
   }
 }
 
-function rootFromParity(tab: string, coin: string): string {
+function rootFromParity(tab: string, coin: string, mnemonic: string): string {
   const row = (
     parityFixture as { cases: Array<{ mnemonic: string; tab: string; coin: string; rootKey: string }> }
-  ).cases.find((c) => c.mnemonic === fixture.mnemonic && c.tab === tab && c.coin === coin);
+  ).cases.find((c) => c.mnemonic === mnemonic && c.tab === tab && c.coin === coin);
   if (!row?.rootKey) throw new Error(`parity root missing for ${coin} ${tab}`);
   return row.rootKey;
 }
 
-describe("BIP38/BIP85 pre-swap parity fixture", () => {
-  for (const row of fixture.bip38) {
-    it(`BIP38 decrypt→encrypt round-trip for ${row.coin}`, () => {
-      const decrypted = bip38.decrypt(row.encrypted, fixture.bip38Password);
-      expect(decrypted.compressed).toBe(false);
-      const encrypted = bip38.encrypt(decrypted.privateKey, false, fixture.bip38Password, () => {});
+describe("BIP38 corrected row keys", () => {
+  const { bip38Password, cases } = bip38Corrected as {
+    bip38Password: string;
+    cases: Array<{ coin: string; rowWif: string; encrypted: string }>;
+  };
+
+  for (const row of cases) {
+    it(`${row.coin}: encrypt(rowWif) matches fixture ciphertext`, () => {
+      const { privateKey, compressed } = wifDecode(row.rowWif);
+      expect(compressed).toBe(false);
+      const encrypted = bip38.encrypt(privateKey, false, bip38Password, () => {});
       expect(encrypted).toBe(row.encrypted);
     });
-  }
 
+    it(`${row.coin}: decrypt(encrypted) round-trips to rowWif`, () => {
+      const expected = wifDecode(row.rowWif);
+      const decrypted = bip38.decrypt(row.encrypted, bip38Password);
+      expect(decrypted.compressed).toBe(false);
+      const wif = wifEncode({
+        version: expected.version,
+        privateKey: Buffer.from(decrypted.privateKey),
+        compressed: false,
+      });
+      expect(wif).toBe(row.rowWif);
+    });
+  }
+});
+
+describe("BIP85 pre-swap parity fixture", () => {
   for (const row of fixture.bip85) {
     it(`BIP85 parity ${row.id}`, () => {
       let rootXprv: string;
@@ -116,7 +130,7 @@ describe("BIP38/BIP85 pre-swap parity fixture", () => {
         const coin = row.coin as string;
         const tabHref = String(row.tabHref).replace(/^#/, "");
         const rootKeyB58 =
-          legacyCase?.rootKey ?? rootFromParity(tabHref, coin);
+          legacyCase?.rootKey ?? rootFromParity(tabHref, coin, fixture.mnemonic);
         const net = networkForNonXprv(id);
         const root = HDNode.fromBase58(rootKeyB58, net);
         rootXprv = toBip85RootBase58(root, BITCOIN_BIP32);
