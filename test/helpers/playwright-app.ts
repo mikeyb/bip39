@@ -38,9 +38,7 @@ export async function ensurePbkdf2Rounds2048(page: Page): Promise<void> {
     const select = document.querySelector<HTMLSelectElement>(".pbkdf2-rounds");
     if (select) {
       select.value = "2048";
-      if (w.$) {
-        w.$(".pbkdf2-rounds").trigger("change");
-      }
+      select.dispatchEvent(new Event("change", { bubbles: true }));
     }
   });
 }
@@ -70,14 +68,7 @@ export async function selectCoin(page: Page, coinLabel: string): Promise<void> {
     const opt = Array.from(select.options).find((o) => o.text === label);
     if (!opt) throw new Error(`coin not found: ${label}`);
     select.value = opt.value;
-    // jQuery listens for change on .network
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = window as any;
-    if (w.$) {
-      w.$(".network").trigger("change");
-    } else {
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    select.dispatchEvent(new Event("change", { bubbles: true }));
   }, coinLabel);
   await page.waitForTimeout(2500);
 }
