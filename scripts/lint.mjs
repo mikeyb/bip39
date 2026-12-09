@@ -56,6 +56,8 @@ execSync("npx tsc -p tsconfig.lint.json --noEmit", { cwd: repoRoot, stdio: "inhe
 
 const workflowFileCount = lintWorkflowActionPins();
 
+execSync("node scripts/check-third-party-licenses.mjs", { cwd: repoRoot, stdio: "inherit" });
+
 console.log(
-  `lint OK (${scriptFiles.length} scripts, tsconfig.lint.json, ${workflowFileCount} workflow files)`,
+  `lint OK (${scriptFiles.length} scripts, tsconfig.lint.json, ${workflowFileCount} workflow files, third-party licenses)`,
 );

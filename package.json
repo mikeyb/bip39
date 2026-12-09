@@ -15,6 +15,7 @@
     "build:js": "npm run build:libs && npm run build:mnemonic && npm run build:bip32 && npm run build:bip38-bip85 && npm run build:entropy-crack",
     "build:standalone": "npm run build",
     "verify:repro": "node scripts/verify-repro.mjs",
+    "verify:licenses": "node scripts/check-third-party-licenses.mjs",
     "verify:parity-fixtures": "node scripts/parity-fixture-policy.mjs",
     "lint": "node scripts/lint.mjs",
     "test": "npm run build:js && vitest run",
