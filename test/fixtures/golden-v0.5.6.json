@@ -225,6 +225,26 @@
         "pubkey": "02f988243bb0c75357d9d269098b08fe8a8f18a470a37e250528c67600272bd06f",
         "privkey": "0e5684898be2d272d54eb2be3fd41a12f720db6358cee02c2d23043eed4bf7a2"
       }
+    ],
+    "LTCt - Litecoin Testnet": [
+      {
+        "index": "m/44'/1'/0'/0/0",
+        "address": "mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV",
+        "pubkey": "02a7451395735369f2ecdfc829c0f774e88ef1303dfe5b2f04dbaab30a535dfdd6",
+        "privkey": "cV6NTLu255SZ5iCNkVHezNGDH5qv6CanJpgBPqYgJU13NNKJhRs1"
+      },
+      {
+        "index": "m/44'/1'/0'/0/1",
+        "address": "mzpbWabUQm1w8ijuJnAof5eiSTep27deVH",
+        "pubkey": "03589ae7c835ce76e23cf8feb32f1adf4a7f2ba0ed2ad70801802b0bcd70e99c1c",
+        "privkey": "cUATcNZMgKQn5vUYuVvKVnoQUKcvyJuZvHyHFHfoi5mm4E1T7Gs3"
+      },
+      {
+        "index": "m/44'/1'/0'/0/2",
+        "address": "mnTkxhNkgx7TsZrEdRcPti564yQTzynGJp",
+        "pubkey": "03be3878cb32ea37037b6d906ca8dfadc8bf511305194e24093379e19ea8fce04e",
+        "privkey": "cNREak6acZyFCozMdabAUDCYaGmksJYgkG2i7QAWB4JcsyFaEhST"
+      }
     ]
   }
 }
