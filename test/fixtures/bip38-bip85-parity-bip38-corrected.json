@@ -1,0 +1,57 @@
+{
+  "label": "BIP38 corrected row keys (post B2c scalarBuffer fix)",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "bip38Password": "bip38-parity-pass",
+  "replacesLegacyBip38RowsIn": "test/fixtures/bip38-bip85-parity.json",
+  "cases": [
+    {
+      "coin": "BTC - Bitcoin",
+      "tab": "bip44",
+      "path": "m/44'/0'/0'/0/0",
+      "rowWif": "5KY3dHRWNnFkBJaTnmUTaR1oqs9tU9goQbG19FSNLSo5oAxLokG",
+      "encrypted": "6PRPCRkHWsHhaTjXXDyDq6Q34uC2oHUDdmCfE7GWxDEeMRDDniDy3sB6c2"
+    },
+    {
+      "coin": "BTC - Bitcoin Testnet",
+      "tab": "bip44",
+      "path": "m/44'/1'/0'/0/0",
+      "rowWif": "93Hd8L1TXNrHnUTbP63sJ5N7rs329t7J4auq7zDce33Gwi6aF3M",
+      "encrypted": "6PRTWtEHnrBi7C741pgqdGFEhY1RTaz99eZq9hZXLT8NKQija2p4cJfMNX"
+    },
+    {
+      "coin": "BTC - Bitcoin RegTest",
+      "tab": "bip44",
+      "path": "m/44'/1'/0'/0/0",
+      "rowWif": "93Hd8L1TXNrHnUTbP63sJ5N7rs329t7J4auq7zDce33Gwi6aF3M",
+      "encrypted": "6PRTWtEHnrBi7C741pgqdGFEhY1RTaz99eZq9hZXLT8NKQija2p4cJfMNX"
+    },
+    {
+      "coin": "LTC - Litecoin",
+      "tab": "bip44",
+      "path": "m/44'/2'/0'/0/0",
+      "rowWif": "6uhLoqNczaCPTj3GmT7qfau4Qrp5qb7riHtYshudPgbiGSx3bVs",
+      "encrypted": "6PRJoMAbU5MwDS1PowhbQ1XPXC4cARBQusnCvfQLiycwbux6XW3bW2bF59"
+    },
+    {
+      "coin": "LTCt - Litecoin Testnet",
+      "tab": "bip44",
+      "path": "m/44'/1'/0'/0/0",
+      "rowWif": "93Hd8L1TXNrHnUTbP63sJ5N7rs329t7J4auq7zDce33Gwi6aF3M",
+      "encrypted": "6PRTWtEHnrBi7C741pgqdGFEhY1RTaz99eZq9hZXLT8NKQija2p4cJfMNX"
+    },
+    {
+      "coin": "DOGE - Dogecoin",
+      "tab": "bip44",
+      "path": "m/44'/3'/0'/0/0",
+      "rowWif": "6JPaMAeJjouhb8xPzFzETYCHJAJ9wBoFsCyC1LXFSTcZDmHgy6L",
+      "encrypted": "6PRQ4cnJhmrAmg1DBZp2yd4iZ2Mo3qsncRyeYET1HcC3JKGpLJLwjgZd3H"
+    },
+    {
+      "coin": "BCH - Bitcoin Cash",
+      "tab": "bip44",
+      "path": "m/44'/145'/0'/0/0",
+      "rowWif": "5J8JeqzhE5TWp3p5nQPTzeAfxUL8k76vmFJ5D2yeFu4JQS84MmJ",
+      "encrypted": "6PRTVb6Rbf3BXv8V6VKToVt8HrEzgWSDctmGhhSX3Mh1pRSCaj6BsfaTWZ"
+    }
+  ]
+}

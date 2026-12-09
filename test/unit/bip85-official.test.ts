@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { BIP85 } from "bip85";
+import { BIP85 } from "../../src/mnemonic/bip85-app.mjs";
 import { deriveBip85MnemonicFromXprv } from "../helpers/bip85.js";
 
 const vectors = JSON.parse(
@@ -12,7 +12,7 @@ const vectors = JSON.parse(
   ),
 ) as Array<Record<string, unknown>>;
 
-describe("BIP85 official examples (bip85 package)", () => {
+describe("BIP85 official examples (@scure/@noble)", () => {
   it("derives 12-word child mnemonic from BIP xprv", () => {
     const v = vectors[0] as {
       root_xprv: string;
