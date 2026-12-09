@@ -1,0 +1,249 @@
+{
+  "capturedFrom": "7421c15 master (pre-B2d @scure BIP38/BIP85)",
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "passphrase": "",
+  "bip38Password": "bip38-parity-pass",
+  "bip38": [
+    {
+      "coin": "BTC - Bitcoin",
+      "tab": "bip44",
+      "path": "m/44'/0'/0'/0/0",
+      "address": "18LhnLKXjcTw5xJFiTxntnKit2Gd63eWFm",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    },
+    {
+      "coin": "BTC - Bitcoin Testnet",
+      "tab": "bip44",
+      "path": "m/44'/1'/0'/0/0",
+      "address": "mmaEXSEzQ9yFhTmSJT7VAFnSWdDUD4iKQ3",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    },
+    {
+      "coin": "BTC - Bitcoin RegTest",
+      "tab": "bip44",
+      "path": "m/44'/1'/0'/0/0",
+      "address": "mmaEXSEzQ9yFhTmSJT7VAFnSWdDUD4iKQ3",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    },
+    {
+      "coin": "LTC - Litecoin",
+      "tab": "bip44",
+      "path": "m/44'/2'/0'/0/0",
+      "address": "LSFmGJugHwcwq6N6sWGJ1oJFZomSLWh9Va",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    },
+    {
+      "coin": "LTCt - Litecoin Testnet",
+      "tab": "bip44",
+      "path": "m/44'/1'/0'/0/0",
+      "address": "mmaEXSEzQ9yFhTmSJT7VAFnSWdDUD4iKQ3",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    },
+    {
+      "coin": "DOGE - Dogecoin",
+      "tab": "bip44",
+      "path": "m/44'/3'/0'/0/0",
+      "address": "DDKHC5VfJ36c9BhX8YP3X4nQ7GDxUZZWP8",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    },
+    {
+      "coin": "BCH - Bitcoin Cash",
+      "tab": "bip44",
+      "path": "m/44'/145'/0'/0/0",
+      "address": "bitcoincash:qrenm4jcqsvkwvu5ud7zmfngd4hptkepaurqppkc5c",
+      "encrypted": "6PRUjoVwKnezdYWwJKaCXsqUsDHPAdYcztniPgsCPfvJN47Bq66kf15Xkb",
+      "decryptedWif": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU"
+    }
+  ],
+  "bip85": [
+    {
+      "id": "btc_bip39_12w_0",
+      "application": "bip39",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "btc_bip39_12w_5",
+      "application": "bip39",
+      "words": 12,
+      "language": 0,
+      "index": 5,
+      "output": "ceiling fringe unknown start royal quarter segment wet glide fiscal behind scheme"
+    },
+    {
+      "id": "btc_bip39_12w_42",
+      "application": "bip39",
+      "words": 12,
+      "language": 0,
+      "index": 42,
+      "output": "amazing labor cheese pottery future game fantasy produce jewel giggle used spare"
+    },
+    {
+      "id": "btc_bip39_18w_0",
+      "application": "bip39",
+      "words": 18,
+      "language": 0,
+      "index": 0,
+      "output": "winter brother stamp provide uniform useful doctor prevent venue upper peasant auto view club next clerk tone fox"
+    },
+    {
+      "id": "btc_bip39_18w_5",
+      "application": "bip39",
+      "words": 18,
+      "language": 0,
+      "index": 5,
+      "output": "pair tomorrow until answer common pretty hurry logic capable very survey mouse pet pride orphan friend sand enough"
+    },
+    {
+      "id": "btc_bip39_18w_42",
+      "application": "bip39",
+      "words": 18,
+      "language": 0,
+      "index": 42,
+      "output": "girl evolve tissue prefer echo ritual lion cancel stairs prize firm half bean print decrease omit huge gentle"
+    },
+    {
+      "id": "btc_bip39_24w_0",
+      "application": "bip39",
+      "words": 24,
+      "language": 0,
+      "index": 0,
+      "output": "stick exact spice sock filter ginger museum horse kit multiply manual wear grief demand derive alert quiz fault december lava picture immune decade jaguar"
+    },
+    {
+      "id": "btc_bip39_24w_5",
+      "application": "bip39",
+      "words": 24,
+      "language": 0,
+      "index": 5,
+      "output": "peanut quiz kick bright right actual cart idea twelve ready parade brief whisper pull three lonely rifle apology access visual turtle million box eight"
+    },
+    {
+      "id": "btc_bip39_24w_42",
+      "application": "bip39",
+      "words": 24,
+      "language": 0,
+      "index": 42,
+      "output": "make radar scrub someone video first manage wait train hero bless work portion model charge bounce wink cream blur credit group solid sustain gasp"
+    },
+    {
+      "id": "btc_wif_0",
+      "application": "wif",
+      "index": 0,
+      "output": "L5ZHSrU5auKHKJuK4KnyJM85gERCxjRnBTBe7ZTBdFmSCUjPNArr"
+    },
+    {
+      "id": "btc_wif_3",
+      "application": "wif",
+      "index": 3,
+      "output": "Kwu62brPo1QztiSBF4uYzxNJHgsin6dtSpuM6cT1MTKYnAXaZ9Rf"
+    },
+    {
+      "id": "btc_xprv_0",
+      "application": "xprv",
+      "index": 0,
+      "output": "xprv9s21ZrQH143K378o2qoTfJeZGMSGHRkfuyoSebTPGQBH1dsMbt4tBWXVgLYbWkv7PK9C2RvYkJA3VfBjkgdS5rFSagbFicZunndqdRfmmmG"
+    },
+    {
+      "id": "btc_xprv_2",
+      "application": "xprv",
+      "index": 2,
+      "output": "xprv9s21ZrQH143K2paQT4qUVhozsZcufxpfrXXMTJ2vh7HTJQH6i7VoLWK3qybKCmA7HRmR3QWpXLYf3GCiqcjQ2kZ8qttAWpJxs6LyMnN686G"
+    },
+    {
+      "id": "btc_hex_16b_0",
+      "application": "hex",
+      "bytes": 16,
+      "index": 0,
+      "output": "866a12e42e31a09aa8ca4f25a02e999e"
+    },
+    {
+      "id": "btc_hex_32b_0",
+      "application": "hex",
+      "bytes": 32,
+      "index": 0,
+      "output": "e477d4694160a384b28ee2f72b54edcf0822fd6e1ee1780447455cdbed8f8c45"
+    },
+    {
+      "id": "btc_hex_64b_0",
+      "application": "hex",
+      "bytes": 64,
+      "index": 0,
+      "output": "379f3ff670bf391ca62e6fbd62359a753e89c46bcb02751066ee5897c292487accbfb091d2b59002086eb13d0f9d6746e7ab74d4a60a5f4998cfba3d3687f89a"
+    },
+    {
+      "id": "non_xprv_bip44_xprv",
+      "application": "bip39",
+      "coin": "BTC - Bitcoin",
+      "tabHref": "#bip44",
+      "rootKeyPrefix": "xprv",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "non_xprv_bip49_yprv",
+      "application": "bip39",
+      "coin": "BTC - Bitcoin",
+      "tabHref": "#bip49",
+      "rootKeyPrefix": "yprv",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "non_xprv_bip84_zprv",
+      "application": "bip39",
+      "coin": "BTC - Bitcoin",
+      "tabHref": "#bip84",
+      "rootKeyPrefix": "zprv",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "non_xprv_testnet_vprv",
+      "application": "bip39",
+      "coin": "BTC - Bitcoin Testnet",
+      "tabHref": "#bip84",
+      "rootKeyPrefix": "vprv",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "non_xprv_ltc_ltub",
+      "application": "bip39",
+      "coin": "LTC - Litecoin",
+      "tabHref": "#bip44",
+      "rootKeyPrefix": "Ltpv",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    },
+    {
+      "id": "non_xprv_doge",
+      "application": "bip39",
+      "coin": "DOGE - Dogecoin",
+      "tabHref": "#bip44",
+      "rootKeyPrefix": "dgpv",
+      "words": 12,
+      "language": 0,
+      "index": 0,
+      "output": "prosper short ramp prepare exchange stove life snack client enough purpose fold"
+    }
+  ]
+}
