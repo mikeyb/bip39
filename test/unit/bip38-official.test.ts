@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import bip38 from "bip38";
 import { encode as wifEncode } from "wif";
+import { bip38 } from "../../src/mnemonic/bip38-app.mjs";
 
 const vectors = JSON.parse(
   readFileSync(

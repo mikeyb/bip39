@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BIP85 } from "bip85";
+import { BIP85 } from "../../src/mnemonic/bip85-app.mjs";
 import { describe, expect, it } from "vitest";
 import { HDNode, toBip85RootBase58 } from "../../src/mnemonic/bip32-app.mjs";
 import parityFixture from "../fixtures/bip32-bitcoin-evm-parity.json";

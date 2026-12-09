@@ -1,4 +1,4 @@
-import { BIP85 } from "bip85";
+import { BIP85 } from "../../src/mnemonic/bip85-app.mjs";
 
 export function deriveBip85MnemonicFromXprv(
   rootXprv: string,

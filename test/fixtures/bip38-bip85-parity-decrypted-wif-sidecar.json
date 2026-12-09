@@ -1,0 +1,4 @@
+{
+  "label": "bip38-bip85-parity.json decryptedWif fields",
+  "evidence": "At capture (7421c15 standalone + libs.bip38), libs.bip38.decrypt(encrypted, bip38Password) yielded an all-zero 32-byte private key (WIF 5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAbuatmU). The encrypted column still reflects the UI row privkey at capture. Do not rewrite the parity blob; parity tests use decrypt→encrypt round-trip on encrypted only."
+}

@@ -7,17 +7,20 @@
   "scripts": {
     "build:mnemonic": "node scripts/build-bip39-mnemonic.mjs",
     "build:bip32": "node scripts/build-bip32-scure.mjs",
-    "build:standalone": "npm run build:mnemonic && npm run build:bip32 && python3 compile.py",
-    "test": "npm run build:mnemonic && npm run build:bip32 && vitest run",
+    "build:bip38-bip85": "node scripts/build-bip38-bip85-scure.mjs",
+    "build:standalone": "npm run build:mnemonic && npm run build:bip32 && npm run build:bip38-bip85 && python3 compile.py",
+    "test": "npm run build:mnemonic && npm run build:bip32 && npm run build:bip38-bip85 && vitest run",
     "test:unit": "vitest run --project unit",
     "test:known": "vitest run --project known",
     "test:e2e": "playwright test",
     "test:ci": "npm run build:standalone && npm run test && npm run test:e2e",
     "capture:golden": "node test/scripts/capture-golden.mjs",
     "capture:bip32-parity": "node test/scripts/capture-bip32-parity.mjs",
-    "capture:per-coin-parity": "node test/scripts/capture-per-coin-parity.mjs"
+    "capture:per-coin-parity": "node test/scripts/capture-per-coin-parity.mjs",
+    "capture:bip38-bip85-parity": "node test/scripts/capture-bip38-bip85-parity.mjs"
   },
   "devDependencies": {
+    "@noble/ciphers": "2.4.0",
     "@noble/curves": "2.4.0",
     "@noble/ed25519": "2.2.3",
     "@noble/hashes": "2.4.0",
@@ -27,8 +30,6 @@
     "@scure/bip39": "2.4.0",
     "@scure/btc-signer": "2.4.1",
     "@types/node": "22.19.1",
-    "bip38": "3.1.0",
-    "bip85": "1.0.0",
     "crc": "^3.8.0",
     "esbuild": "0.25.12",
     "happy-dom": "20.0.10",
