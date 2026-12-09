@@ -214,10 +214,21 @@
     return this.each(function () {
       if (value === false || value == null) {
         this.removeAttribute(name);
+        if (name === "checked") {
+          this.checked = false;
+        } else if (name === "disabled") {
+          this.disabled = false;
+        } else if (name === "selected") {
+          this.selected = false;
+        }
       } else {
         this.setAttribute(name, String(value));
         if (name === "checked") {
           this.checked = value === true || value === "checked";
+        } else if (name === "disabled") {
+          this.disabled = true;
+        } else if (name === "selected") {
+          this.selected = true;
         }
       }
     });

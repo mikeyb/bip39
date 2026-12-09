@@ -1970,8 +1970,9 @@
             timeToCrack = timeToCrack + " - " + crack.warning;
         }
         var entropyTypeStr = getEntropyTypeStr(entropy);
-        DOM.entropyTypeInputs.attr("checked", false);
-        DOM.entropyTypeInputs.filter("[value='" + entropyTypeStr + "']").attr("checked", true);
+        var entropyRadioValue = entropyTypeInputValue(entropy);
+        DOM.entropyTypeInputs.prop("checked", false);
+        DOM.entropyTypeInputs.filter("[value='" + entropyRadioValue + "']").prop("checked", true);
         var wordCount = Math.floor(numberOfBits / 32) * 3;
         var bitsPerEvent = entropy.bitsPerEvent.toFixed(2);
         var spacedBinaryStr = addSpacesEveryElevenBits(entropy.binaryStr);
@@ -1993,6 +1994,14 @@
         else {
             DOM.entropyFilterWarning.addClass('hidden');
         }
+    }
+
+    function entropyTypeInputValue(entropy) {
+        var baseStr = entropy.base.str;
+        if (baseStr == "base 6 (dice)") {
+            return "dice";
+        }
+        return baseStr;
     }
 
     function getEntropyTypeStr(entropy) {
