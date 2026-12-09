@@ -1332,6 +1332,7 @@
 
         function calculateValues() {
             setTimeout(function() {
+                try {
                 if (!self.shouldGenerate) {
                     return;
                 }
@@ -1359,13 +1360,14 @@
                         false
                     );
                 }
-                var pubkeyForAddress = useUncompressed ? uncompPub : key.getPublicKeyBuffer();
+                var compressedPubkey = key.getPublicKeyBuffer();
+                var pubkeyForLegacyAddress = useUncompressed ? uncompPub : compressedPubkey;
                 // get address
                 var address = customSlip44 ? "N/A" : (
                     Bip32Scure.usesScureBtcStyleAddresses(networkName)
                         ? Bip32Scure.btcAddressForRow({
                             network: network,
-                            pubkey: pubkeyForAddress,
+                            pubkey: pubkeyForLegacyAddress,
                             segwit: false,
                             isP2wpkh: false,
                             isP2wpkhInP2sh: false,
@@ -1464,7 +1466,7 @@
                     if (Bip32Scure.usesScureBtcStyleAddresses(networkName)) {
                         address = Bip32Scure.btcAddressForRow({
                             network: network,
-                            pubkey: pubkeyForAddress,
+                            pubkey: compressedPubkey,
                             segwit: true,
                             isP2wpkh: isP2wpkh,
                             isP2wpkhInP2sh: isP2wpkhInP2sh,
@@ -1509,6 +1511,14 @@
                 if (isLast) {
                     hidePending();
                     updateCsv();
+                }
+                } catch (rowErr) {
+                    console.error("Address row generation failed:", rowErr);
+                    showValidationError(String(rowErr && rowErr.message ? rowErr.message : rowErr));
+                    if (isLast) {
+                        hidePending();
+                    }
+                    throw rowErr;
                 }
             }, 50)
         }

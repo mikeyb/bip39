@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { GOLDEN_MNEMONIC, openApp, readAddressRows } from "../helpers/playwright-app.js";
+import {
+  GOLDEN_MNEMONIC,
+  clickTab,
+  openApp,
+  readAddressRows,
+  selectCoin,
+} from "../helpers/playwright-app.js";
 
 const BIP38_COINS = [
   {
@@ -29,6 +35,75 @@ const BIP38_COINS = [
   },
 ] as const;
 
+const BIP38_SEGWIT_CASES = [
+  {
+    coin: "BTC - Bitcoin",
+    tab: "#bip49",
+    expectedPath: "m/49'/0'/0'/0/0",
+    expectedAddress: "37VucYSaXLCAsxYyAPfbSi9eh4iEcbShgf",
+  },
+  {
+    coin: "BTC - Bitcoin",
+    tab: "#bip84",
+    expectedPath: "m/84'/0'/0'/0/0",
+    expectedAddress: "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+  },
+  {
+    coin: "BTC - Bitcoin Testnet",
+    tab: "#bip49",
+    expectedPath: "m/49'/1'/0'/0/0",
+    expectedAddress: "2Mww8dCYPUpKHofjgcXcBCEGmniw9CoaiD2",
+  },
+  {
+    coin: "BTC - Bitcoin Testnet",
+    tab: "#bip84",
+    expectedPath: "m/84'/1'/0'/0/0",
+    expectedAddress: "tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl",
+  },
+  {
+    coin: "BTC - Bitcoin RegTest",
+    tab: "#bip49",
+    expectedPath: "m/49'/1'/0'/0/0",
+    expectedAddress: "2Mww8dCYPUpKHofjgcXcBCEGmniw9CoaiD2",
+  },
+  {
+    coin: "BTC - Bitcoin RegTest",
+    tab: "#bip84",
+    expectedPath: "m/84'/1'/0'/0/0",
+    expectedAddress: "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk",
+  },
+  {
+    coin: "LTC - Litecoin",
+    tab: "#bip49",
+    expectedPath: "m/49'/2'/0'/0/0",
+    expectedAddress: "M7wtsL7wSHDBJVMWWhtQfTMSYYkyooAAXM",
+  },
+  {
+    coin: "LTC - Litecoin",
+    tab: "#bip84",
+    expectedPath: "m/84'/2'/0'/0/0",
+    expectedAddress: "ltc1qjmxnz78nmc8nq77wuxh25n2es7rzm5c2rkk4wh",
+  },
+  {
+    coin: "LTCt - Litecoin Testnet",
+    tab: "#bip49",
+    expectedPath: "m/49'/1'/0'/0/0",
+    expectedAddress: "2Mww8dCYPUpKHofjgcXcBCEGmniw9CoaiD2",
+  },
+  {
+    coin: "LTCt - Litecoin Testnet",
+    tab: "#bip84",
+    expectedPath: "m/84'/1'/0'/0/0",
+    expectedAddress: "tb1q6rz28mcfaxtmd6v789l9rrlrusdprr9pqcpvkl",
+  },
+] as const;
+
+function trackPageErrors(page: import("@playwright/test").Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  return errors;
+}
+
 test.describe("BIP38 row address uses uncompressed pubkey", () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
@@ -40,18 +115,39 @@ test.describe("BIP38 row address uses uncompressed pubkey", () => {
 
   for (const entry of BIP38_COINS) {
     test(entry.coin, async ({ page }) => {
-      await page.evaluate((coin) => {
-        const select = document.querySelector<HTMLSelectElement>(".network");
-        const opt = Array.from(select?.options ?? []).find((o) => o.text === coin);
-        if (!opt) throw new Error(`missing coin ${coin}`);
-        select!.value = opt.value;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (window as any).$(".network").trigger("change");
-      }, entry.coin);
+      const pageErrors = trackPageErrors(page);
+      await selectCoin(page, entry.coin);
       await page.waitForTimeout(4000);
       const rows = await readAddressRows(page, 1);
+      expect(rows.length).toBeGreaterThan(0);
       expect(rows[0]?.index).toBe(entry.expectedPath);
       expect(rows[0]?.address).toBe(entry.expectedAddress);
+      expect(pageErrors).toEqual([]);
+    });
+  }
+});
+
+test.describe("BIP38 segwit tabs use compressed pubkey for row addresses", () => {
+  test.beforeEach(async ({ page }) => {
+    await openApp(page);
+    await page.locator(".phrase").fill(GOLDEN_MNEMONIC);
+    await page.waitForTimeout(500);
+    await page.locator(".use-bip38").check();
+    await page.waitForTimeout(300);
+  });
+
+  for (const entry of BIP38_SEGWIT_CASES) {
+    test(`${entry.coin} ${entry.tab}`, async ({ page }) => {
+      const pageErrors = trackPageErrors(page);
+      await selectCoin(page, entry.coin);
+      await clickTab(page, entry.tab);
+      await expect(page.locator(`${entry.tab} .unavailable`)).toHaveCount(0);
+      await page.locator(".index").first().waitFor({ timeout: 120_000 });
+      const rows = await readAddressRows(page, 1);
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows[0]?.index).toBe(entry.expectedPath);
+      expect(rows[0]?.address).toBe(entry.expectedAddress);
+      expect(pageErrors).toEqual([]);
     });
   }
 });
