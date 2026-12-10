@@ -76,5 +76,5 @@ jobs:
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
             --title "$tag" \
-            --notes "Standalone offline build for ${tag}. Verify with [scripts/verify-release.sh](https://github.com/mikeyb/bip39/blob/master/scripts/verify-release.sh)." \
+            --notes "Standalone offline build for ${tag}. Verify with [scripts/verify-release.sh](https://github.com/BuiltByGoat/bip39/blob/master/scripts/verify-release.sh)." \
             bip39-standalone.html SHA256SUMS

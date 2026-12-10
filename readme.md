@@ -4,13 +4,13 @@ Convert BIP39 mnemonic phrases to addresses and private keys in the browser.
 
 ## Standalone offline page
 
-1. Open [GitHub Releases](https://github.com/mikeyb/bip39/releases) and download
+1. Open [GitHub Releases](https://github.com/BuiltByGoat/bip39/releases) and download
    `bip39-standalone.html` and `SHA256SUMS` for the version you want.
 2. On a machine with network access, verify the download before you trust it:
 
    ```bash
    sha256sum -c SHA256SUMS
-   gh attestation verify bip39-standalone.html --repo mikeyb/bip39
+   gh attestation verify bip39-standalone.html --repo BuiltByGoat/bip39
    ```
 
    ([GitHub CLI](https://cli.github.com/) required for attestation verification.)
@@ -22,7 +22,7 @@ Convert BIP39 mnemonic phrases to addresses and private keys in the browser.
    server or internet connection is required.
 
 Need a coin removed from the default list? Use tag
-[`v0.5.6-legacy`](https://github.com/mikeyb/bip39/releases/tag/v0.5.6-legacy)
+[`v0.5.6-legacy`](https://github.com/BuiltByGoat/bip39/releases/tag/v0.5.6-legacy)
 (full pre-B1 coin list; unmaintained).
 
 ## Build from source

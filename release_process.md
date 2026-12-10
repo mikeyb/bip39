@@ -38,7 +38,7 @@ After downloading `bip39-standalone.html` and `SHA256SUMS` from the release:
 
 ```bash
 sha256sum -c SHA256SUMS
-gh attestation verify bip39-standalone.html --repo mikeyb/bip39
+gh attestation verify bip39-standalone.html --repo BuiltByGoat/bip39
 ```
 
 Or run `scripts/verify-release.sh` from the download directory ([GitHub CLI](https://cli.github.com/) required).
