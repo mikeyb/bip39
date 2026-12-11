@@ -10,7 +10,7 @@ import {
 
 /**
  * These tests assert the *correct* behavior. They are expected to fail until the linked issue is fixed.
- * github.com/mikeyb/bip39 issues #4, #9, #13 (#2 and #5 fixed in A1)
+ * github.com/BuiltByGoat/bip39 issues #4, #9, #13 (#2 and #5 fixed in A1)
  */
 
 const ETH_BIP44_ADDRESS = "0x9858EfFD232B4033E47d90003D41EC34EcaEda94";

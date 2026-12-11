@@ -8,5 +8,5 @@ if [[ ! -f bip39-standalone.html || ! -f SHA256SUMS ]]; then
 fi
 
 sha256sum -c SHA256SUMS
-gh attestation verify bip39-standalone.html --repo mikeyb/bip39
+gh attestation verify bip39-standalone.html --repo BuiltByGoat/bip39
 echo "Checksum and GitHub artifact attestation OK."
